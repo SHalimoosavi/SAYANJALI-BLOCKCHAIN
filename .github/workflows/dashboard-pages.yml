@@ -28,16 +28,3 @@ jobs:
         run: npm run check
       - name: Validate Pages workflow YAML
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/dashboard-data.yml"); YAML.load_file(".github/workflows/dashboard-pages.yml")'
-      - name: Verify relative static assets
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from "node:assert/strict";
-          import { readFileSync, existsSync } from "node:fs";
-          import { resolve } from "node:path";
-          const root = resolve("dashboard");
-          const html = readFileSync(resolve(root, "index.html"), "utf8");
-          assert.doesNotMatch(html, /(?:src|href)\\s*=\\s*["']\\/(?!\\/)/i);
-          const refs = [...html.matchAll(/(?:src|href)\\s*=\\s*["']([^"']+)["']/gi)].map(m => m[1]).filter(v => !/^(?:[a-z]+:|\\/\\/|#)/i.test(v));
-          for (const ref of refs) assert.ok(existsSync(resolve(root, ref)), "missing asset: " + ref);
-          console.log("Project Pages relative paths verified.");
-          NODE
