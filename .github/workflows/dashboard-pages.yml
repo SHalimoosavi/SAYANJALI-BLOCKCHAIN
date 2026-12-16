@@ -1,6 +1,11 @@
 name: Dashboard GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-pages.yml"
   push:
     branches: [main]
     paths:
@@ -16,32 +21,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Validate and package dashboard
+  validate:
+    name: Validate dashboard and Pages workflow
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
     steps:
       - name: Reject non-main manual deployments
+        if: github.event_name != 'pull_request'
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::GitHub Pages deployment is restricted to the main branch."
             exit 1
           fi
 
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@v7.0.1
-        with:
-          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v7.2.0
         with:
           node-version: "22"
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6.0.0
 
       - name: Run dashboard tests
         working-directory: dashboard
@@ -69,7 +69,7 @@ jobs:
             .filter(value => !/^(?:[a-z]+:|\/\/|#)/i.test(value));
           assert.ok(localRefs.length > 0, "expected local static assets");
           for (const ref of localRefs) {
-            assert.ok(existsSync(resolve(root, ref)), `missing dashboard asset: ${ref}`);
+            assert.ok(existsSync(resolve(root, ref)), "missing dashboard asset: " + ref);
           }
 
           const css = readFileSync(resolve(root, "styles.css"), "utf8");
@@ -81,6 +81,23 @@ jobs:
           console.log("Static dashboard paths are valid for /SAYANJALI-BLOCKCHAIN/.");
           NODE
 
+  package:
+    name: Package dashboard for Pages
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+
       - name: Upload dashboard directory as Pages artifact
         uses: actions/upload-pages-artifact@v5.0.0
         with:
@@ -88,7 +105,8 @@ jobs:
 
   deploy:
     name: Deploy dashboard to GitHub Pages
-    needs: build
+    needs: package
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
