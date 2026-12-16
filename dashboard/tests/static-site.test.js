@@ -74,3 +74,65 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.match(workflow,/if: github.ref == 'refs\/heads\/main'/);
   assert.match(publisher,/writeSnapshotAtomically/);
 });
+
+
+const sitemap = readFileSync(resolve(dashboard, "sitemap.xml"), "utf8");
+const llms = readFileSync(resolve(dashboard, "llms.txt"), "utf8");
+const robots = readFileSync(resolve(dashboard, "../docs/seo/robots.txt"), "utf8");
+const socialImage = readFileSync(resolve(dashboard, "og-image.png"));
+const workflow = readFileSync(resolve(dashboard, "../.github/workflows/dashboard-data.yml"), "utf8");
+const canonicalUrl = "https://shalimoosavi.github.io/SAYANJALI-BLOCKCHAIN/";
+
+test("canonical, Open Graph and X metadata use the deployed Pages URL", () => {
+  assert.ok(html.includes('<link rel="canonical" href="' + canonicalUrl + '">'));
+  assert.ok(html.includes('<meta property="og:url" content="' + canonicalUrl + '">'));
+  assert.ok(html.includes('<meta property="og:image" content="' + canonicalUrl + 'og-image.png">'));
+  assert.ok(html.includes('<meta name="twitter:image" content="' + canonicalUrl + 'og-image.png">'));
+  assert.match(html, /<meta property="og:image:type" content="image\/png">/);
+  assert.match(html, /<meta property="og:image:width" content="1200">/);
+  assert.match(html, /<meta property="og:image:height" content="630">/);
+});
+
+test("JSON-LD is valid and its website and page URLs are canonical", () => {
+  const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(match, "JSON-LD script is present");
+  const graph = JSON.parse(match[1])["@graph"];
+  assert.ok(Array.isArray(graph));
+  const website = graph.find(item => item["@type"] === "WebSite");
+  const page = graph.find(item => item["@type"] === "WebPage");
+  assert.equal(website.url, canonicalUrl);
+  assert.equal(page.url, canonicalUrl);
+  assert.equal(page.image, canonicalUrl + "og-image.png");
+});
+
+test("sitemap, robots and llms discovery files use the same canonical origin", () => {
+  assert.ok(sitemap.includes("<loc>" + canonicalUrl + "</loc>"));
+  assert.equal(robots.trim(), "User-agent: *\nAllow: /\n\nSitemap: " + canonicalUrl + "sitemap.xml");
+  assert.ok(llms.includes("Canonical page: " + canonicalUrl));
+});
+
+test("social preview is a valid 1200 by 630 PNG", () => {
+  assert.deepEqual([...socialImage.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(socialImage.readUInt32BE(16), 1200);
+  assert.equal(socialImage.readUInt32BE(20), 630);
+});
+
+test("Pages artifact assembles dashboard SEO files and root robots.txt", () => {
+  assert.ok(workflow.includes("dashboard/llms.txt dashboard/sitemap.xml _site/"));
+  assert.ok(workflow.includes("cp docs/seo/robots.txt _site/robots.txt"));
+  assert.ok(workflow.includes("dashboard/data.json _site/"));
+  assert.match(workflow, /path: _site\//);
+});
+
+test("SEO deployment changes preserve the scheduled data snapshot fallback contract", () => {
+  assert.match(workflow, /schedule:\s*\n\s*- cron: "\*\/30 \* \* \* \*"/);
+  assert.match(workflow, /branches: \[main\]/);
+  assert.match(workflow, /workflow_dispatch/);
+  assert.ok(workflow.includes('gh run download "$previous_run" --name dashboard-data-snapshot --dir dashboard'));
+  assert.ok(workflow.includes("No previous published snapshot exists; a successful first fetch is required"));
+  assert.ok(workflow.includes("No previous good dashboard snapshot exists; refusing to publish empty data"));
+  assert.match(workflow, /if \[ ! -s dashboard\/data\.json \]/);
+  assert.match(workflow, /path: dashboard\/data\.json/);
+  assert.match(workflow, /GITHUB_TOKEN: \$\{\{ github\.token \}\}/);
+  assert.doesNotMatch(workflow, /secrets\.[A-Z_]+|contents: write/);
+});
