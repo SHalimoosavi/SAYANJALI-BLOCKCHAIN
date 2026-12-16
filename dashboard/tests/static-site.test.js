@@ -56,7 +56,9 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.match(html,/Data generated/);
   assert.match(app,/PUBLISHED_STALE_AFTER_MS = 45 \* 60 \* 1000/);
   assert.match(workflow,/cron: ".*30/);
-  assert.match(workflow,/workflow_dispatch/);\n  assert.match(workflow,/npm --prefix dashboard test/);\n  assert.match(workflow,/persist-credentials: false/);
+  assert.match(workflow,/workflow_dispatch/);
+  assert.match(workflow,/npm --prefix dashboard test/);
+  assert.match(workflow,/persist-credentials: false/);
   assert.match(workflow,/branches: \[main\]/);
   assert.match(workflow,/contents: read/);
   assert.match(workflow,/pull-requests: read/);
