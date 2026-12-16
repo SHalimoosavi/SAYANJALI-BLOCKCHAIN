@@ -51,7 +51,7 @@ function renderOverview() {
   setText("last-updated", formatDate(stamp));
   const age = freshness(stamp, Date.now(), snapshot?.published ? PUBLISHED_STALE_AFTER_MS : 5 * 60 * 1000);
   setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
-  setText("rate-limit", rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
+  setText("rate-limit", snapshot?.published ? "GitHub Actions" : rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
   const resetNote = $("rate-reset");
   if (resetNote) { resetNote.hidden = !rate?.reset; resetNote.textContent = rate?.reset ? "Reset " + formatDate(rate.reset) : ""; }
   const repo = data.repository ?? {};
