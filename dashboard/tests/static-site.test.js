@@ -70,5 +70,7 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.doesNotMatch(workflow,/contents: write|secrets\.[A-Z_]+/);
   assert.doesNotMatch(publisher,/code-scanning\/alerts|dependabot\/alerts/);
   assert.match(publisher,/Authorization: "Bearer " \+ token/);
+  assert.match(publisher,/repository.visibility === "public"/);
+  assert.match(workflow,/if: github.ref == 'refs\/heads\/main'/);
   assert.match(publisher,/writeSnapshotAtomically/);
 });
