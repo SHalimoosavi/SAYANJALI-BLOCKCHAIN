@@ -118,7 +118,7 @@ test("social preview is a valid 1200 by 630 PNG", () => {
 });
 
 test("Pages artifact assembles dashboard SEO files and root robots.txt", () => {
-  assert.ok(workflow.includes("dashboard/llms.txt dashboard/sitemap.xml _site/"));
+  assert.ok(workflow.includes("dashboard/llms.txt dashboard/sitemap.xml dashboard/og-image.png _site/"));
   assert.ok(workflow.includes("cp docs/seo/robots.txt _site/robots.txt"));
   assert.ok(workflow.includes("dashboard/data.json _site/"));
   assert.match(workflow, /path: _site\//);
