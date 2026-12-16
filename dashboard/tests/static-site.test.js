@@ -60,6 +60,9 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.match(workflow,/workflow_dispatch/);
   assert.match(workflow,/npm --prefix dashboard test/);
   assert.match(workflow,/persist-credentials: false/);
+  assert.match(workflow,/mkdir -p _site/);
+  assert.match(workflow,/dashboard\/data\.json _site\//);
+  assert.match(workflow,/path: _site\//);
   assert.match(workflow,/branches: \[main\]/);
   assert.match(workflow,/contents: read/);
   assert.match(workflow,/pull-requests: read/);
