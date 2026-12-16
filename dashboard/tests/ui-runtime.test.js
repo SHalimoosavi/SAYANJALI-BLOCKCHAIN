@@ -76,6 +76,8 @@ await test("first screen renders actual repository status, freshness and metrics
   assert.match(elements.get("overall-status").textContent,/Published snapshot/);
   assert.equal(seen.length,0);
   assert.match(elements.get("data-source-state").textContent,/no visitor GitHub API calls/);
+  assert.notEqual(elements.get("last-updated").textContent,"Unknown");
+  assert.equal(elements.get("freshness-note").textContent,"Fresh");
 });
 await test("refresh does not eagerly request PR reviews, workflow jobs or security alerts",()=>{
   assert.equal(seen.some(path=>path.endsWith("/reviews") || path.endsWith("/jobs") || path.includes("/security/") || path.endsWith("/code-scanning/alerts") || path.endsWith("/dependabot/alerts")),false);
