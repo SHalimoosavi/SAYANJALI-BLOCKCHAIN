@@ -226,7 +226,7 @@ export async function refresh() {
     snapshot = {
       data, errors, fetchedAt: result.fetchedAt ?? previous?.fetchedAt ?? null,
       rateLimit: result.rateLimit, requestCount: result.requestCount,
-      cached: false, rateLimited: Object.values(errors).some(message => /rate limit|temporarily rate-limited/i.test(message)),
+      cached: false, rateLimited: Boolean(result.rateLimited),
       details: previous?.details ?? {}
     };
     if (Object.keys(errors).length) {
