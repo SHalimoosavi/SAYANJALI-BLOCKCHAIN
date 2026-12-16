@@ -19,3 +19,27 @@ test("dashboard provides responsive layout and visible keyboard focus", () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /table\{min-width:0/);
 });
+
+
+test("Phase 10.3 navigation links resolve to all nine real sections", () => {
+  const sectionIds = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]));
+  const navTargets = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match => match[1]);
+  assert.equal(navTargets.length, 18, "desktop and mobile navigation expose nine destinations each");
+  for (const target of navTargets) assert.ok(sectionIds.has(target), "missing section target: " + target);
+  assert.match(html, /id="mobile-nav-toggle"[^>]*aria-controls="mobile-nav"/);
+  assert.match(html, /aria-expanded="false"/);
+});
+
+test("command center distinguishes GitHub API evidence from blockchain-node connectivity", () => {
+  assert.match(html, /GitHub REST API/);
+  assert.match(html, /No blockchain node connection is implied/);
+  assert.match(html, /id="readiness-status"/);
+  assert.match(html, /NOT MAINNET-READY/);
+});
+
+test("reduced-motion mode disables decorative motion without hiding content", () => {
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /motion-ready \.reveal-section/);
+  assert.match(css, /\.reveal-section\{opacity:1!important/);
+  assert.match(css, /@keyframes status-pulse/);
+});

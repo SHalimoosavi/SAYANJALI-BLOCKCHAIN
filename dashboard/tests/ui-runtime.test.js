@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 class FakeElement {
-  constructor(id) { this.id = id; this.innerHTML = ""; this.textContent = ""; this.value = ({ "pr-state": "open", "pr-readiness": "all", "pr-checks": "all", "pr-author": "all", "pr-draft": "all", "pr-label": "all", "run-filter": "all", "refresh-interval": "0" })[id] ?? ""; this.hidden = false; this.disabled = false; this.className = ""; this.listeners = {}; }
+  constructor(id) { this.id = id; this.innerHTML = ""; this.textContent = ""; this.value = ({ "pr-state": "open", "pr-readiness": "all", "pr-checks": "all", "pr-author": "all", "pr-draft": "all", "pr-label": "all", "run-filter": "all", "refresh-interval": "0" })[id] ?? ""; this.hidden = false; this.disabled = false; this.className = ""; this.listeners = {}; this.attributes = {}; }\n  setAttribute(name, value) { this.attributes[name] = String(value); }\n  getAttribute(name) { return this.attributes[name] ?? null; }
   addEventListener(type, callback) { this.listeners[type] = callback; }
 }
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
-const elements = new Map(ids.map(id => [id, new FakeElement(id)]));
+const elements = new Map(ids.map(id => [id, new FakeElement(id)]));\nelements.get("mobile-nav").hidden = true;
 globalThis.document = { visibilityState: "visible", getElementById: id => elements.get(id) ?? new FakeElement(id) };
 globalThis.setInterval = () => 1;
 globalThis.clearInterval = () => {};
@@ -66,4 +66,17 @@ await test("manual refresh preserves last successful data and surfaces API failu
   assert.match(elements.get("alert").textContent, /GitHub is unavailable|Partial GitHub API response/);
   assert.match(elements.get("pr-list").innerHTML, /Draft dashboard API test/);
   assert.equal(elements.get("connection").textContent, "Partial data");
+});
+
+
+test("mobile navigation toggle updates visibility and its accessible expanded state", () => {
+  const toggle = elements.get("mobile-nav-toggle");
+  const menu = elements.get("mobile-nav");
+  assert.equal(menu.hidden, true);
+  toggle.listeners.click();
+  assert.equal(menu.hidden, false);
+  assert.equal(toggle.getAttribute("aria-expanded"), "true");
+  toggle.listeners.click();
+  assert.equal(menu.hidden, true);
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
 });

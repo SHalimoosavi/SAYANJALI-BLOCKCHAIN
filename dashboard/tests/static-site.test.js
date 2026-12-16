@@ -24,3 +24,14 @@ test("CSS and JavaScript do not use root-relative or mixed-content asset paths",
   assert.match(html, /href=["']\.\/styles\.css["']/);
   assert.match(html, /src=["']\.\/app\.js["']/);
 });
+
+
+test("dashboard adds no external runtime dependencies or remote asset imports", async () => {
+  const packageJson = JSON.parse(readFileSync(resolve(dashboard, "package.json"), "utf8"));
+  assert.deepEqual(packageJson.dependencies ?? {}, {});
+  assert.deepEqual(packageJson.devDependencies ?? {}, {});
+  const css = readFileSync(resolve(dashboard, "styles.css"), "utf8");
+  assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\/\//i);
+  assert.doesNotMatch(css, /@import\s+url\(/i);
+  assert.doesNotMatch(html, /id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
+});

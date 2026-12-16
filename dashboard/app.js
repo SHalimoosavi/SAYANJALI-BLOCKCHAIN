@@ -112,11 +112,12 @@ function renderOverview() {
   $("default-branch").textContent = repo.default_branch || "Unknown";
   $("visibility").textContent = repo.visibility ? `${repo.visibility} repository` : "Visibility unavailable";
   $("main-sha").textContent = shortSha(commit.sha);
+  $("hero-main-sha").textContent = commit.sha ? shortSha(commit.sha) : "Unavailable";
   $("main-date").textContent = date(commit.commit?.author?.date || commit.commit?.committer?.date);
-  $("open-pr-count").textContent = Array.isArray(data.pulls) ? data.pulls.filter(pr => pr.state === "open").length : "Unknown";
+  setMetric("open-pr-count", Array.isArray(data.pulls) ? data.pulls.filter(pr => pr.state === "open").length : "Unknown");
   const issues = Array.isArray(data.issues) ? data.issues.filter(i => !i.pull_request) : null;
-  $("open-issue-count").textContent = issues ? issues.length : "Unknown";
-  $("branch-count").textContent = Array.isArray(data.branches) ? `${data.branches.length}${data.branches.length >= 100 ? "+" : ""}` : "Unknown";
+  setMetric("open-issue-count", issues ? issues.length : "Unknown");
+  setMetric("branch-count", Array.isArray(data.branches) ? `${data.branches.length}${data.branches.length >= 100 ? "+" : ""}` : "Unknown");
   $("rate-limit").textContent = rateLimit.remaining === null ? "Unknown" : `${rateLimit.remaining} / ${rateLimit.limit ?? "?"}`;
   $("rate-reset").textContent = rateLimit.reset ? `Resets ${date(rateLimit.reset)}` : "Reset time unavailable";
   const mainBranch = Array.isArray(data.branches) ? data.branches.find(branch => branch.name === "main") : null;
@@ -124,7 +125,100 @@ function renderOverview() {
   $("security-posture").textContent = errors.codeScanning || errors.dependabot ? "UNKNOWN — alert access incomplete" : "Alert endpoints responded; workflow and source review still required";
   renderMainChecks(data, errors);
 }
-function renderAll() { renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderSecurity(); }
+
+function setMetric(id, value) {
+  const element = $(id);
+  if (!element) return;
+  const next = String(value ?? "Unknown");
+  if (!/^[0-9]+$/.test(next)) { element.textContent = next; return; }
+  const target = Number(next);
+  const currentText = String(element.textContent ?? "").trim();
+  const start = /^[0-9]+$/.test(currentText) ? Number(currentText) : 0;
+  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  if (reduced || typeof globalThis.requestAnimationFrame !== "function" || start === target) { element.textContent = next; return; }
+  const began = globalThis.performance?.now?.() ?? Date.now();
+  const tick = now => {
+    const progress = Math.min(1, (now - began) / 420);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = String(Math.round(start + (target - start) * eased));
+    if (progress < 1) globalThis.requestAnimationFrame(tick);
+  };
+  globalThis.requestAnimationFrame(tick);
+}
+
+function renderReadiness() {
+  const { data, errors } = snapshot;
+  const pr = (data.pulls || []).find(item => item.number === 34);
+  const statusEl = $("readiness-status");
+  const summaryEl = $("readiness-summary");
+  const evidenceEl = $("readiness-evidence");
+  if (!pr) {
+    statusEl.textContent = "UNKNOWN";
+    statusEl.className = "status-pill status-unknown";
+    summaryEl.textContent = "PR #34 was not present in the retrieved pull-request data. No readiness conclusion is available.";
+    evidenceEl.innerHTML = "<li>Pull-request data unavailable or PR #34 was outside the retrieved result set.</li>";
+    for (const id of ["readiness-checks", "readiness-mergeability", "readiness-freshness", "readiness-draft"]) $(id).textContent = "UNKNOWN";
+    return;
+  }
+  const model = getPrModel(pr, data, errors);
+  statusEl.textContent = model.readiness.classification;
+  statusEl.className = "status-pill status-" + model.readiness.classification.toLowerCase().replaceAll(" ", "-");
+  summaryEl.textContent = "PR #34 · " + (pr.title || "Untitled pull request") + " · " + (pr.draft ? "Draft" : "Ready for review");
+  $("readiness-checks").textContent = model.checkStatus;
+  $("readiness-mergeability").textContent = pr.mergeable === true ? "MERGEABLE" : pr.mergeable === false ? "NOT MERGEABLE" : "UNKNOWN";
+  $("readiness-freshness").textContent = model.behindBy === null ? "UNKNOWN" : model.behindBy > 0 ? model.behindBy + " commit(s) behind" : "Current with base";
+  $("readiness-draft").textContent = pr.draft ? "DRAFT" : "READY FOR REVIEW";
+  const reasons = [...model.readiness.reasons, ...model.detailError];
+  evidenceEl.innerHTML = reasons.map(reason => "<li>" + esc(reason) + "</li>").join("") || "<li>No additional reasons were returned.</li>";
+}
+
+function setupNavigationAndMotion() {
+  const toggle = $("mobile-nav-toggle");
+  const mobileNav = $("mobile-nav");
+  if (toggle && mobileNav) {
+    toggle.addEventListener("click", () => {
+      mobileNav.hidden = !mobileNav.hidden;
+      toggle.setAttribute("aria-expanded", String(!mobileNav.hidden));
+      toggle.setAttribute("aria-label", mobileNav.hidden ? "Open section navigation" : "Close section navigation");
+    });
+    for (const anchor of (mobileNav.querySelectorAll?.("a") ?? [])) {
+      anchor.addEventListener("click", () => {
+        mobileNav.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open section navigation");
+      });
+    }
+  }
+  const links = [...(document.querySelectorAll?.("[data-section-link]") ?? [])];
+  const sections = [...(document.querySelectorAll?.(".reveal-section[id]") ?? [])];
+  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const activate = id => {
+    for (const linkElement of links) {
+      const active = linkElement.getAttribute("href") === "#" + id;
+      linkElement.classList.toggle("is-active", active);
+      if (active) linkElement.setAttribute("aria-current", "location");
+      else linkElement.removeAttribute("aria-current");
+    }
+  };
+  if (links.length) {
+    for (const linkElement of links) linkElement.addEventListener("click", () => activate(linkElement.getAttribute("href")?.slice(1) || ""));
+    activate("overview");
+  }
+  if (!reduced && typeof globalThis.IntersectionObserver === "function" && sections.length) {
+    document.documentElement.classList.add("motion-ready");
+    const observer = new globalThis.IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        activate(entry.target.id);
+      }
+    }, { rootMargin: "-12% 0px -58% 0px", threshold: [0, 0.15, 0.35] });
+    for (const section of sections) observer.observe(section);
+  } else {
+    for (const section of sections) section.classList.add("is-visible");
+  }
+}
+
+function renderAll() { renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderSecurity(); renderReadiness(); }
 
 export async function refresh() {
   if (refreshing) return;
@@ -146,6 +240,7 @@ export async function refresh() {
     $("connection").textContent = partial ? "Partial data" : "Connected";
     $("connection").className = `status-pill ${partial ? "status-unknown" : "status-passing"}`;
     $("last-updated").textContent = lastSuccess ? date(lastSuccess) : "No complete refresh yet";
+    $("hero-refresh").textContent = lastSuccess ? date(lastSuccess) : "No successful refresh";
     $("freshness-note").textContent = stale.state === "STALE" ? "Snapshot is stale (>5 minutes)." : partial ? "Some API sources are unavailable." : "Data refresh completed.";
     $("data-source-state").textContent = `API refresh ${date(result.fetchedAt)} · ${Object.keys(result.errors).length} unavailable sub-source(s).`;
   } catch (error) {
@@ -159,6 +254,7 @@ $("refresh").addEventListener("click", refresh);
 for (const id of ["pr-state", "pr-readiness", "pr-checks", "pr-author", "pr-draft", "pr-label"]) $(id).addEventListener("change", renderPullRequests);
 $("run-filter").addEventListener("change", renderWorkflows);
 renderCapabilities();
+setupNavigationAndMotion();
 let refreshTimer = null;
 function configureAutoRefresh() { if (refreshTimer) clearInterval(refreshTimer); const interval = Number($("refresh-interval").value); if (interval > 0) refreshTimer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, interval); }
 $("refresh-interval").addEventListener("change", configureAutoRefresh);
