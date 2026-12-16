@@ -56,13 +56,13 @@ async function waitFor(predicate) {
   throw new Error("UI refresh did not settle");
 }
 await test("first screen renders actual repository status, freshness and metrics",async()=>{
-  await waitFor(()=>elements.get("connection").textContent === "CONNECTED");
+  await waitFor(()=>elements.get("connection").textContent === "PUBLISHED SNAPSHOT");
   assert.equal(elements.get("default-branch").textContent,"main");
   assert.equal(elements.get("open-pr-count").textContent,"1");
   assert.equal(elements.get("open-issue-count").textContent,"0");
   assert.equal(elements.get("main-check-status").textContent,"PASSING");
   assert.match(elements.get("overall-status").textContent,/Connected/);
-  assert.equal(seen.length,8);
+  assert.equal(seen.length,0);\n  assert.match(elements.get("data-source-state").textContent,/no visitor GitHub API calls/);
 });
 await test("refresh does not eagerly request PR reviews, workflow jobs or security alerts",()=>{
   assert.equal(seen.some(path=>path.endsWith("/reviews") || path.endsWith("/jobs") || path.includes("/security/") || path.endsWith("/code-scanning/alerts") || path.endsWith("/dependabot/alerts")),false);
@@ -72,8 +72,8 @@ await test("manual refresh preserves the last good snapshot and surfaces partial
   await refresh();
   assert.match(elements.get("alert").textContent,/Partial GitHub response/);
   assert.equal(elements.get("open-pr-count").textContent,"1");
-  assert.equal(elements.get("connection").textContent,"PARTIAL");
-  assert.match(elements.get("overall-status").textContent,/Partial evidence/);
+  assert.equal(elements.get("connection").textContent,"RATE LIMITED");
+  assert.match(elements.get("overall-status").textContent,/Rate limited/);
 });
 await test("mobile navigation toggle updates visibility and its accessible expanded state",()=>{
   const toggle = elements.get("mobile-nav-toggle"),menu = elements.get("mobile-nav");
