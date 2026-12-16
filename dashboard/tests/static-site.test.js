@@ -52,7 +52,7 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   const workflow=readFileSync(resolve(dashboard,"../.github/workflows/dashboard-data.yml"),"utf8");
   const publisher=readFileSync(resolve(dashboard,"scripts/fetch-data.mjs"),"utf8");
   assert.doesNotMatch(html,/PR #34 readiness/);
-  assert.doesNotMatch(app,/PR #34|renderReadiness/);
+  assert.doesNotMatch(app,/PR #34|renderReadiness|loadDashboardData/);
   assert.match(html,/Data generated/);
   assert.match(app,/PUBLISHED_STALE_AFTER_MS = 45 \* 60 \* 1000/);
   assert.match(workflow,/cron: ".*30/);
