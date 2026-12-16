@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-function fixture(path) {
-  if (path.endsWith("/commits/main")) return {sha:"main-sha",html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/commit/main-sha",commit:{author:{date:"2026-12-17T00:00:00Z"},committer:{date:"2026-12-17T00:00:00Z"},message:"main commit"}};
+function fixture(path) {\n  const pathname = new URL(path, "https://api.github.com").pathname;
+  if (pathname.endsWith("/commits/main")) return {sha:"main-sha",html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/commit/main-sha",commit:{author:{date:"2026-12-17T00:00:00Z"},committer:{date:"2026-12-17T00:00:00Z"},message:"main commit"}};
   if (path.endsWith("/branches")) return [{name:"main",protected:false}];
   if (path.endsWith("/pulls")) return [{number:4,title:"PR title",html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/4",state:"open",draft:true,mergeable:null,user:{login:"contributor"},head:{ref:"feature"},base:{ref:"main"}}];
   if (path.endsWith("/issues")) return [{number:1,title:"Issue"},{number:2,pull_request:{url:"https://api.github.com/pulls/2"}}];
