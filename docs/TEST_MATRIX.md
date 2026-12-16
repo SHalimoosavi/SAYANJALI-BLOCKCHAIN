@@ -57,7 +57,7 @@ The current baseline Python result is 262 passed, 2 warnings. The Go result is r
 
 ## Coverage workflow
 
-The audit coverage workflow was first executed on Go 1.27.1 as required for this audit. After the vulnerability recheck, its ongoing configuration was moved to Go 1.27.4. It executes:
+The audit coverage workflow was first executed on Go 1.27.1 as required for this audit. After the vulnerability recheck at that time, its configuration was moved to Go 1.27.4. That setting was later superseded by the December 2026 Go 1.27.5 security update. It executes:
 
 - `go test -race -coverprofile=coverage.out ./...`
 - `go tool cover -func=coverage.out`
@@ -88,9 +88,9 @@ The first exact Go 1.27.1 race+coverage run completed successfully:
 
 Notable package coverage from that run: chain 64.3%, node 57.9%, P2P 75.4%, P2P node 62.3%, security 75.6%, state commitment 97.0%, storage 59.6%, tokenomics 60.2%, transaction 31.2%, consensus 15.8%, block 38.9%.
 
-Because the subsequent vulnerability scan found Go 1.27.1 standard-library vulnerabilities, the workflow in this PR is updated to Go 1.27.4 for future runs. The Go 1.27.1 result above remains the exact requested baseline measurement.
+At that time, the workflow was updated to Go 1.27.4 for future runs after the Go 1.27.1 scan found standard-library vulnerabilities. The Go 1.27.1 result above remains the exact requested baseline measurement; the later Go 1.27.5 remediation is documented below.
 
-## Go 1.27.4 security maintenance verification
+## Historical Go 1.27.4 security maintenance verification (2026-11)
 
 PR #26 completed successfully:
 
@@ -112,3 +112,12 @@ A second run using the updated Go 1.27.4 workflow also passed:
 - Aggregate statement coverage: **51.6%**
 
 The two successful runs reported 52.6% (Go 1.27.1) and 51.6% (Go 1.27.4). The cause of the difference has not been isolated; do not treat coverage as a deterministic release metric until this variance is investigated. In the Go 1.27.4 run, package coverage included: chain 63.3%, consensus 17.0%, node 57.6%, transaction 30.3%, tokenomics 60.2%, storage 59.6%, state commitment 94.4%, and P2P 75.4%. Several packages including wallet, protocol and genesisconfig reported 0.0% statement coverage.
+
+
+## Current Go 1.27.5 security remediation (2026-12)
+
+The latest PR #34 merge-ref Production Validation run used Go 1.27.4 and failed at `govulncheck ./...` (run 49883185890). The scanner identified four reachable standard-library advisories: GO-2026-7052, GO-2026-7051, GO-2026-7049, and GO-2026-7038. Each advisory's fixed version is Go 1.27.5. The same scan reported two additional package-level findings without identifying them in the default summary; the updated CI scan uses `govulncheck -show verbose ./...` so their package paths and advisory IDs can be reviewed rather than inferred.
+
+The official Go 1.27.5 release (2026-12-08) includes security fixes to `encoding/json`, `encoding/json/v2`, `mime`, `mime/multipart`, and `net/http`. The repository keeps the Go module language directive at `go 1.27` and pins the toolchain at `go1.27.5`. The three Go workflows and `build/VALIDATE.sh` are aligned to that toolchain. No dependency upgrade is planned: the module has one direct dependency and the reported scan summary lists zero vulnerable required modules.
+
+Verification status for this remediation must be taken from the exact-head GitHub Actions runs linked in PR #34. A passing local or dashboard-only test is not evidence that the Go security gate passed. Historical Go 1.27.4 results above remain historical and do not establish the current security state.
