@@ -47,9 +47,9 @@ function renderOverview() {
   const dot = $("hero-connection-dot");
   if (dot) dot.className = "api-dot " + (state.kind === "passing" ? "api-dot-connected" : state.kind === "failing" ? "api-dot-failed" : state.kind === "pending" ? "api-dot-partial" : "");
   setStatus("connection", state.label.toUpperCase());
-  const stamp = snapshot?.fetchedAt;
+  const stamp = snapshot?.generatedAt || snapshot?.fetchedAt;
   setText("last-updated", formatDate(stamp));
-  const age = freshness(stamp);
+  const age = freshness(stamp, Date.now(), snapshot?.published ? PUBLISHED_STALE_AFTER_MS : 5 * 60 * 1000);
   setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
   setText("rate-limit", rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
   const resetNote = $("rate-reset");
