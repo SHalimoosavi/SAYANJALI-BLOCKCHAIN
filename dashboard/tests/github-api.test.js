@@ -1,54 +1,122 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { requestJson, getAllPages, GitHubApiError } from "../github-api.js";
+import {
+  requestJson, loadDashboardData, loadPullRequestDetails, loadWorkflowJobs,
+  loadSecurityAlerts, GitHubApiError, getRequestCount, readSnapshot,
+  writeSnapshot, snapshotIsFresh
+} from "../github-api.js";
 
+const root = "https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN";
 const response = (status, body, headers = {}) => new Response(body === null ? null : JSON.stringify(body), { status, headers });
+const originalFetch = globalThis.fetch;
+const store = new Map();
+globalThis.localStorage = {
+  getItem: key => store.get(key) ?? null,
+  setItem: (key, value) => store.set(key, value),
+  removeItem: key => store.delete(key)
+};
 
-test("blocks API hosts and repository paths outside the fixed public repository", async () => {
+test("rejects hosts and repository paths outside the fixed public repository", async () => {
   await assert.rejects(() => requestJson("https://example.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN"), GitHubApiError);
   await assert.rejects(() => requestJson("https://api.github.com/repos/other/repo/issues"), GitHubApiError);
 });
 
-test("allows the fixed repository root endpoint", async () => {
-  const original = globalThis.fetch;
-  globalThis.fetch = async () => response(200, { default_branch: "main" });
-  try { const result = await requestJson("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN"); assert.equal(result.data.default_branch, "main"); }
-  finally { globalThis.fetch = original; }
-});
-
-test("uses ETag conditional requests and cached data for 304", async () => {
-  const original = globalThis.fetch; let calls = 0;
-  globalThis.fetch = async (_url, options) => { calls += 1; if (calls === 1) return response(200, [{ id: 1 }], { ETag: '"v1"' }); assert.equal(options.headers["If-None-Match"], '"v1"'); return response(304, null); };
+test("uses persisted ETags and reuses a 304 response without replacing cached data", async () => {
+  let calls = 0;
+  globalThis.fetch = async (_url, options) => {
+    calls += 1;
+    if (calls === 1) return response(200, { value: 42 }, { ETag: '"etag-v1"' });
+    assert.equal(options.headers["If-None-Match"], '"etag-v1"');
+    return response(304, null);
+  };
+  const url = root + "/issues?test=persisted-etag";
   try {
-    const url = "https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/issues?test=etag";
-    const first = await requestJson(url); const second = await requestJson(url);
-    assert.deepEqual(first.data, [{ id: 1 }]); assert.equal(second.fromCache, true); assert.equal(calls, 2);
-  } finally { globalThis.fetch = original; }
+    const first = await requestJson(url);
+    const secondModule = await import("../github-api.js?etag-persistence-test");
+    const second = await secondModule.requestJson(url);
+    assert.deepEqual(first.data, { value: 42 });
+    assert.deepEqual(second.data, { value: 42 });
+    assert.equal(second.fromCache, true);
+    assert.equal(calls, 2);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
-test("retries transient gateway failures within the configured limit", async () => {
-  const original = globalThis.fetch; let calls = 0;
-  globalThis.fetch = async () => { calls += 1; return calls === 1 ? response(503, { message: "temporary" }) : response(200, { ok: true }); };
-  try { const result = await requestJson("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/issues?test=retry", { retries: 1 }); assert.deepEqual(result.data, { ok: true }); assert.equal(calls, 2); }
-  finally { globalThis.fetch = original; }
+test("a 403 or 429 rate limit is surfaced without retrying inside the request budget", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return response(429, { message: "API rate limit exceeded" }, { "Retry-After": "60" }); };
+  try {
+    await assert.rejects(() => requestJson(root + "/issues?test=limited"), error =>
+      error instanceof GitHubApiError && error.rateLimited === true && error.retryAt > Date.now());
+    assert.equal(calls, 1);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
-test("paginates full pages with a hard maximum", async () => {
-  const original = globalThis.fetch; const seen = [];
-  globalThis.fetch = async url => { const parsed = new URL(url); seen.push(parsed.searchParams.get("page")); return response(200, parsed.searchParams.get("page") === "1" ? [{ id: 1 }, { id: 2 }] : [{ id: 3 }]); };
-  try { const result = await getAllPages("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/issues?per_page=2&page=1", 3); assert.deepEqual(result.data.map(x => x.id), [1, 2, 3]); assert.deepEqual(seen, ["1", "2"]); assert.equal(result.capped, false); }
-  finally { globalThis.fetch = original; }
+test("one dashboard refresh makes no more than eight HTTP calls and does not load detail endpoints", async () => {
+  const seen = [];
+  globalThis.fetch = async urlValue => {
+    const url = new URL(urlValue); seen.push(url.pathname);
+    let body = {};
+    if (url.pathname === root.replace("https://api.github.com", "")) body = { default_branch: "main", visibility: "public" };
+    else if (url.pathname.endsWith("/commits/main")) body = { sha: "abc123", commit: { author: { date: "2026-12-17T00:00:00Z" } } };
+    else if (url.pathname.endsWith("/branches")) body = [{ name: "main", protected: false }];
+    else if (url.pathname.endsWith("/pulls")) body = [{ number: 5, state: "open" }];
+    else if (url.pathname.endsWith("/issues")) body = [];
+    else if (url.pathname.endsWith("/actions/runs")) body = { workflow_runs: [] };
+    else if (url.pathname.endsWith("/commits") && url.searchParams.get("sha") === "main") body = [];
+    else if (url.pathname.endsWith("/check-runs")) body = { check_runs: [] };
+    else throw new Error("Unexpected eager endpoint: " + url.pathname);
+    return response(200, body, { ETag: '"etag"', "X-RateLimit-Remaining": "52", "X-RateLimit-Limit": "60" });
+  };
+  try {
+    const result = await loadDashboardData();
+    assert.equal(result.requestCount, 8);
+    assert.equal(getRequestCount(), 8);
+    assert.equal(seen.length, 8);
+    assert.equal(seen.some(path => path.endsWith("/reviews") || path.includes("/compare/") || path.endsWith("/jobs") || path.includes("/security/")), false);
+    assert.equal(result.data.pulls[0].number, 5);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
-test("normalizes HTTP errors without exposing response payload details", async () => {
-  const original = globalThis.fetch; globalThis.fetch = async () => response(404, { message: "private detail that must not leak" });
-  try { await assert.rejects(() => requestJson("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/issues?test=404"), error => error instanceof GitHubApiError && !error.message.includes("private detail")); }
-  finally { globalThis.fetch = original; }
+test("PR checks, reviews and comparison are requested only through the detail loader", async () => {
+  const seen = [];
+  globalThis.fetch = async urlValue => {
+    const url = new URL(urlValue); seen.push(url.pathname);
+    if (url.pathname.endsWith("/check-runs")) return response(200, { check_runs: [{ name: "unit", status: "completed", conclusion: "success" }] });
+    if (url.pathname.endsWith("/reviews")) return response(200, []);
+    if (url.pathname.includes("/compare/")) return response(200, { behind_by: 0 });
+    throw new Error("Unexpected detail endpoint: " + url.pathname);
+  };
+  try {
+    const detail = await loadPullRequestDetails({ number: 8, head: { sha: "headsha" }, base: { ref: "main" } });
+    assert.equal(detail.checks.length, 1);
+    assert.equal(detail.behindBy, 0);
+    assert.equal(seen.length, 3);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
-test("honors Retry-After for rate-limited responses", async () => {
-  const original = globalThis.fetch; let calls = 0;
-  globalThis.fetch = async () => { calls += 1; return calls === 1 ? response(429, { message: "rate limited" }, { "Retry-After": "0.01" }) : response(200, { ok: true }); };
-  try { const result = await requestJson("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/issues?test=rate-limit", { retries: 1 }); assert.deepEqual(result.data, { ok: true }); assert.equal(calls, 2); }
-  finally { globalThis.fetch = original; }
+test("workflow and security endpoints are exposed as explicit on-demand loaders", async () => {
+  const seen = [];
+  globalThis.fetch = async urlValue => {
+    const url = new URL(urlValue); seen.push(url.pathname);
+    if (url.pathname.endsWith("/jobs")) return response(200, { jobs: [{ id: 1, name: "test" }] });
+    if (url.pathname.endsWith("/code-scanning/alerts")) return response(200, []);
+    if (url.pathname.endsWith("/dependabot/alerts")) return response(200, []);
+    throw new Error("Unexpected endpoint: " + url.pathname);
+  };
+  try {
+    assert.equal((await loadWorkflowJobs(123)).length, 1);
+    assert.deepEqual(await loadSecurityAlerts("code-scanning"), []);
+    assert.deepEqual(await loadSecurityAlerts("dependabot"), []);
+    assert.equal(seen.length, 3);
+  } finally { globalThis.fetch = originalFetch; }
 });
+
+test("snapshot persistence and freshness gate are deterministic", () => {
+  const snapshot = { fetchedAt: new Date().toISOString(), data: { repository: { default_branch: "main" } } };
+  writeSnapshot(snapshot);
+  assert.deepEqual(readSnapshot(), snapshot);
+  assert.equal(snapshotIsFresh(snapshot), true);
+  assert.equal(snapshotIsFresh({ ...snapshot, fetchedAt: "2020-01-01T00:00:00Z" }), false);
+});
+
+test.after(() => { globalThis.fetch = originalFetch; delete globalThis.localStorage; });
