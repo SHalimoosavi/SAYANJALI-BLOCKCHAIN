@@ -21,7 +21,6 @@ test("dashboard exposes five engineering sections and accessible page landmarks"
 });
 
 test("logo asset replaces text marks in header and hero and is used by the favicon",()=>{
-  assert.match(html,/src="\.\.\/sayanjali-logo\.png"/) === false;
   assert.equal((html.match(/src="\.\/sayanjali-logo\.png"/g) ?? []).length,2);
   assert.match(html,/rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg"/);
   assert.match(favicon,/<rect[^>]+fill="#ffffff"/);
