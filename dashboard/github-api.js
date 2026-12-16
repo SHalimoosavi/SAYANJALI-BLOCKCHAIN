@@ -63,7 +63,7 @@ function rateLimitMessage(response, payload) {
   const primary = response.headers.get("X-RateLimit-Remaining") === "0";
   const detail = String(payload?.message ?? "").toLowerCase();
   const secondary = response.status === 429 || detail.includes("secondary rate limit") || detail.includes("abuse detection");
-  return { retryAt, message: primary ? "GitHub's public API request allowance is exhausted."
+  return { retryAt, message: primary ? "GitHub's primary rate limit is exhausted."
     : secondary ? "GitHub temporarily rate-limited this dashboard. Automatic retries are paused."
     : "GitHub denied this public API request." };
 }
@@ -78,7 +78,7 @@ export async function requestJson(url) {
   try {
     const response = await fetch(parsed.href, { method: "GET", headers, signal: controller.signal, credentials: "omit", redirect: "error", cache: "no-store" });
     updateRateLimit(response.headers);
-    if (response.status === 304 && cached) return { data: cached.data, fetchedAt: cached.fetchedAt, fromCache: true };
+    if (response.status === 304 && cached) { const checked = { ...cached, fetchedAt: new Date().toISOString() }; writeCache(parsed.href, checked); return { data: cached.data, fetchedAt: checked.fetchedAt, fromCache: true }; }
     if (!response.ok) {
       let payload = null; try { payload = await response.json(); } catch { /* Error response may be empty. */ }
       if (response.status === 403 || response.status === 429) {
