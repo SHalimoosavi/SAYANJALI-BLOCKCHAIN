@@ -1,0 +1,36 @@
+name: Dashboard Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "docs/PHASE10_2_DASHBOARD.md"
+      - ".github/workflows/dashboard-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "docs/PHASE10_2_DASHBOARD.md"
+      - ".github/workflows/dashboard-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    name: Dashboard tests and static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run dashboard unit and API tests
+        working-directory: dashboard
+        run: npm test
+      - name: Check JavaScript syntax
+        working-directory: dashboard
+        run: npm run check
+      - name: Verify static entry points
+        run: test -s dashboard/index.html && test -s dashboard/styles.css

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Evidence-based engineering observability for the SAYANJALI BLOCKCHAIN repository.">
+  <title>SAYANJALI BLOCKCHAIN — Engineering Dashboard</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard content</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><div><strong>SAYANJALI BLOCKCHAIN</strong><span>Engineering observability</span></div></div>
+    <div class="top-actions"><span id="connection" class="status-pill status-unknown" role="status">Connecting…</span><label class="interval-label">Auto refresh <select id="refresh-interval" aria-label="Automatic refresh interval"><option value="120000">2 min</option><option value="300000">5 min</option><option value="600000">10 min</option><option value="0">Off</option></select></label><button id="refresh" class="button button-primary">Refresh data</button></div>
+  </header>
+  <noscript><p class="alert">JavaScript is required to retrieve live GitHub repository data.</p></noscript>
+  <main id="main" class="page-shell">
+    <section class="hero">
+      <div><p class="eyebrow">PHASE 10.2 · DASHBOARD V2</p><h1>Engineering control room</h1><p class="hero-copy">Live repository evidence, explicit uncertainty, and no implied mainnet readiness.</p></div>
+      <div class="freshness"><span class="muted">Last successful refresh</span><strong id="last-updated">Not yet refreshed</strong><span id="freshness-note" class="muted">Waiting for GitHub API</span></div>
+    </section>
+    <div id="alert" class="alert" role="alert" hidden></div>
+    <section class="section" aria-labelledby="overview-title"><div class="section-heading"><div><p class="eyebrow">01 / OVERVIEW</p><h2 id="overview-title">Repository snapshot</h2></div><a id="repo-link" class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN" target="_blank" rel="noopener noreferrer">Open repository ↗</a></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span>Default branch</span><strong id="default-branch">—</strong><small id="visibility">Visibility unavailable</small></article>
+        <article class="metric-card"><span>Current main commit</span><strong id="main-sha" class="mono">—</strong><small id="main-date">Timestamp unavailable</small></article>
+        <article class="metric-card"><span>Open pull requests</span><strong id="open-pr-count">—</strong><small>Live pull request listing</small></article>
+        <article class="metric-card"><span>Open issues</span><strong id="open-issue-count">—</strong><small>Pull requests excluded</small></article>
+        <article class="metric-card"><span>Branches returned</span><strong id="branch-count">—</strong><small>API page count; may be capped</small></article>
+        <article class="metric-card"><span>API rate limit</span><strong id="rate-limit">—</strong><small id="rate-reset">Not reported</small></article>
+      </div>
+    </section>
+    <section class="section" aria-labelledby="health-title"><div class="section-heading"><div><p class="eyebrow">02 / REPOSITORY HEALTH</p><h2 id="health-title">Evidence at a glance</h2></div></div><div class="health-grid">
+      <article class="panel"><h3>Latest main checks</h3><div id="main-checks" class="stack"><p class="muted">Loading check evidence…</p></div><p class="fine-print">Check runs and combined commit status are separate GitHub data sources.</p></article>
+      <article class="panel"><h3>Repository guardrails</h3><dl class="fact-list"><div><dt>Branch protection</dt><dd id="branch-protection">Unknown</dd></div><div><dt>Security posture</dt><dd id="security-posture">Unknown</dd></div><div><dt>Project readiness</dt><dd><span class="status-pill status-failing">NOT MAINNET-READY</span></dd></div></dl><p class="fine-print">A successful CI run is not a security certification or launch approval.</p></article>
+    </div></section>
+    <section class="section" aria-labelledby="prs-title"><div class="section-heading"><div><p class="eyebrow">03 / PULL REQUESTS</p><h2 id="prs-title">Change review queue</h2></div><span id="pr-summary" class="muted">Awaiting data</span></div>
+      <div class="filters"><label>State <select id="pr-state"><option value="open">Open</option><option value="closed">Closed</option><option value="all">All retrieved</option></select></label><label>Work status <select id="pr-draft"><option value="all">Draft and ready</option><option value="draft">Draft</option><option value="ready">Ready for review</option></select></label><label>Label <select id="pr-label"><option value="all">All labels</option></select></label><label>Readiness <select id="pr-readiness"><option value="all">All</option><option>READY FOR HUMAN REVIEW</option><option>BLOCKED</option><option>REVIEW REQUIRED</option></select></label><label>Checks <select id="pr-checks"><option value="all">All</option><option value="PASSING">Passing</option><option value="FAILING">Failing</option><option value="PENDING">Pending</option><option value="UNKNOWN">Unknown</option></select></label><label>Author <select id="pr-author"><option value="all">All authors</option></select></label></div>
+      <div id="pr-list" class="card-list"><p class="muted">Loading pull requests…</p></div>
+    </section>
+    <section class="section" aria-labelledby="actions-title"><div class="section-heading"><div><p class="eyebrow">04 / GITHUB ACTIONS</p><h2 id="actions-title">Workflow activity</h2></div><a class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions" target="_blank" rel="noopener noreferrer">All workflow runs ↗</a></div>
+      <div class="filters"><label>Conclusion <select id="run-filter"><option value="all">All statuses</option><option value="success">Successful</option><option value="failure">Failed</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option><option value="skipped">Skipped</option><option value="unknown">Unknown</option></select></label></div><div id="workflow-list" class="table-wrap"><p class="muted">Loading workflow runs…</p></div>
+    </section>
+    <section class="section" aria-labelledby="commits-title"><div class="section-heading"><div><p class="eyebrow">05 / COMMIT ACTIVITY</p><h2 id="commits-title">Recent main history</h2></div></div><div id="commit-list" class="table-wrap"><p class="muted">Loading commits…</p></div></section>
+    <section class="section" aria-labelledby="security-title"><div class="section-heading"><div><p class="eyebrow">06 / SECURITY & QUALITY</p><h2 id="security-title">Scanner and quality evidence</h2></div></div><div class="notice notice-warning"><strong>Security status is not inferred from a green build.</strong><p>The repository documents scanner execution limitations. Alert APIs requiring authenticated security permissions may be unavailable to this public, unauthenticated dashboard.</p></div><div id="security-list" class="card-list"><p class="muted">Loading security evidence…</p></div></section>
+    <section class="section" aria-labelledby="protocol-title"><div class="section-heading"><div><p class="eyebrow">07 / BLOCKCHAIN IMPLEMENTATION</p><h2 id="protocol-title">Capability and maturity register</h2></div><span class="muted">Repository evidence, not an audit</span></div><div id="protocol-list" class="capability-grid"></div></section>
+    <section class="section" aria-labelledby="readiness-title"><div class="section-heading"><div><p class="eyebrow">08 / MERGE READINESS</p><h2 id="readiness-title">Decision rules</h2></div></div><div class="readiness-grid"><article class="panel"><span class="status-pill status-passing">READY FOR HUMAN REVIEW</span><p>Relevant checks passed, mergeability is clean, and the available evidence does not show a known blocker. Human review and owner verification are still required.</p></article><article class="panel"><span class="status-pill status-failing">BLOCKED</span><p>A verified blocking condition exists, such as a failing check or confirmed merge conflict.</p></article><article class="panel"><span class="status-pill status-unknown">REVIEW REQUIRED</span><p>Evidence is incomplete, stale, unavailable, or needs human judgment. Unknown is never treated as passing.</p></article></div><p class="fine-print">No automatic merge, numeric readiness score, or claim of merge safety is provided. The repository currently reports no protected branches in its branch listing.</p></section>
+    <section class="section" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">09 / DATA SOURCES</p><h2 id="sources-title">Freshness and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>GitHub REST API v3, fixed to <code>api.github.com</code> and this repository.</li><li>Public, unauthenticated read access; no token or backend proxy.</li><li>In-memory ETag cache and bounded retry/backoff. Cache survives transient failures only while this page remains open.</li><li>Branch listing and workflow history are capped by API pagination limits and shown as retrieved, not assumed exhaustive.</li><li>Code-scanning and repository security alerts may require authentication; unavailable results remain UNKNOWN.</li><li>Protocol maturity labels are linked to repository source and documentation. They do not replace code review or external audit.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
+    <footer class="footer"><span>SAYANJALI BLOCKCHAIN · Engineering dashboard</span><span>Accuracy over appearance · NOT MAINNET-READY</span></footer>
+  </main>
+</body>
+</html>
