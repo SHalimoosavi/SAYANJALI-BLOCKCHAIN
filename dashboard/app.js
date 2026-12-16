@@ -81,7 +81,7 @@ function renderWorkflows() {
   const filter = $("run-filter").value;
   const filtered = runs.filter(run => filter === "all" || (filter === "unknown" ? runState(run) === STATUS.UNKNOWN : filter === "in_progress" ? run.status === "in_progress" : run.conclusion === filter));
   if (!filtered.length) { $("workflow-list").innerHTML = `<div class="empty-state">No workflow runs match this filter.</div>`; return; }
-  $("workflow-list").innerHTML = `<table><thead><tr><th>Workflow</th><th>Branch / SHA</th><th>Event</th><th>Status</th><th>Started</th><th>Completed</th><th>Duration</th></tr></thead><tbody>${filtered.map(run => { const end = Date.parse(run.updated_at || ""); const start = Date.parse(run.run_started_at || run.created_at || ""); const duration = Number.isFinite(end) && Number.isFinite(start) && end >= start ? `${Math.round((end-start)/1000)}s` : "—"; const jobs = snapshot.data.failedJobs?.[run.id] ?? []; const runJobs = snapshot.data.workflowJobs?.[run.id] ?? []; const jobSummary = runJobs.map(job => `${job.name}: ${job.conclusion || job.status || "unknown"}`).join("; "); return `<tr><td data-label="Workflow">${link(run.html_url, run.name || `Run ${run.id}`)}<small>Run ${esc(run.id)}${jobs.length ? `<br>Failed jobs: ${esc(jobs.join(", "))}` : jobSummary ? `<br>${esc(jobSummary)}` : ""}</small></td><td data-label="Branch / SHA">${esc(run.head_branch || "?")}<small class="mono">${esc(shortSha(run.head_sha))}</small></td><td data-label="Event">${esc(run.event || "Unknown")}</td><td data-label="Status">${pill(runState(run))}<small>${esc(run.status || "unknown")} / ${esc(run.conclusion || "no conclusion")}</small></td><td data-label="Started">${esc(date(run.run_started_at || run.created_at))}</td><td data-label="Completed">${esc(date(run.updated_at && run.status === "completed" ? run.updated_at : null))}</td><td data-label="Duration">${esc(duration)}</td></tr>`; }).join("")}</tbody></table>`;
+  $("workflow-list").innerHTML = `<table><thead><tr><th>Workflow</th><th>Branch / SHA</th><th>Event</th><th>Status</th><th>Started</th><th>Completed</th><th>Duration</th></tr></thead><tbody>${filtered.map(run => { const end = Date.parse(run.updated_at || ""); const start = Date.parse(run.run_started_at || run.created_at || ""); const duration = Number.isFinite(end) && Number.isFinite(start) && end >= start ? `${Math.round((end-start)/1000)}s` : "—"; const jobs = snapshot.data.failedJobs?.[run.id] ?? []; const runJobs = snapshot.data.workflowJobs?.[run.id] ?? []; const jobSummary = runJobs.map(job => `${job.name}: ${job.conclusion || job.status || "unknown"}`).join("; "); return `<tr><td data-label="Workflow">${link(run.html_url, run.name || `Run ${run.id}`)}<small>Run ${esc(run.id)}${jobs.length ? `<br>Failed jobs: ${esc(jobs.join(", "))}` : jobSummary ? `<br>${esc(jobSummary)}` : ""}</small></td><td data-label="Branch / SHA">${esc(run.head_branch || "?")}<small class="mono">${esc(shortSha(run.head_sha))}</small></td><td data-label="Event">${esc(run.event || "Unknown")}</td><td data-label="Status">${run.status && run.status !== "completed" ? `<span class="status-pill status-pending is-running">${esc(runState(run))}</span>` : pill(runState(run))}<small>${esc(run.status || "unknown")} / ${esc(run.conclusion || "no conclusion")}</small></td><td data-label="Started">${esc(date(run.run_started_at || run.created_at))}</td><td data-label="Completed">${esc(date(run.updated_at && run.status === "completed" ? run.updated_at : null))}</td><td data-label="Duration">${esc(duration)}</td></tr>`; }).join("")}</tbody></table>`;
 }
 function renderCommits() {
   const commits = snapshot?.data?.commits;
@@ -237,6 +237,7 @@ export async function refresh() {
     }
     const stale = lastSuccess ? freshness(lastSuccess) : { state: "UNKNOWN" };
     const partial = Object.keys(result.errors).length > 0;
+    $("hero-connection-dot").className = `api-dot ${partial ? "api-dot-partial" : "api-dot-connected"}`;
     $("connection").textContent = partial ? "Partial data" : "Connected";
     $("connection").className = `status-pill ${partial ? "status-unknown" : "status-passing"}`;
     $("last-updated").textContent = lastSuccess ? date(lastSuccess) : "No complete refresh yet";
@@ -245,6 +246,7 @@ export async function refresh() {
     $("data-source-state").textContent = `API refresh ${date(result.fetchedAt)} · ${Object.keys(result.errors).length} unavailable sub-source(s).`;
   } catch (error) {
     $("connection").textContent = "Unavailable"; $("connection").className = "status-pill status-failing";
+    $("hero-connection-dot").className = "api-dot api-dot-failed";
     $("alert").hidden = false; $("alert").textContent = error?.message || "Unable to retrieve GitHub data.";
     if (snapshot) { $("freshness-note").textContent = "Showing the last retrieved snapshot; it may be stale."; }
   } finally { refreshing = false; $("refresh").disabled = false; $("refresh").textContent = "Refresh data"; }

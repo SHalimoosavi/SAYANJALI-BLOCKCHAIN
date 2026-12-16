@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 
 test("dashboard exposes all primary engineering sections and accessible landmarks", () => {
   for (const id of ["main", "connection", "refresh", "last-updated", "pr-list", "workflow-list", "commit-list", "security-list", "protocol-list", "alert"]) assert.match(html, new RegExp(`id="${id}"`));
@@ -42,4 +43,13 @@ test("reduced-motion mode disables decorative motion without hiding content", ()
   assert.match(css, /motion-ready \.reveal-section/);
   assert.match(css, /\.reveal-section\{opacity:1!important/);
   assert.match(css, /@keyframes status-pulse/);
+});
+
+
+test("hero connection state and workflow activity indicators are evidence-driven", () => {
+  assert.match(html, /id="hero-connection-dot" class="api-dot"/);
+  assert.match(app, /hero-connection-dot/);
+  assert.match(app, /run\.status && run\.status !== "completed"/);
+  assert.match(app, /is-running/);
+  assert.match(css, /\.api-dot-connected/);
 });
