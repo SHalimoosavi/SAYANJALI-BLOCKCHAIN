@@ -86,5 +86,5 @@ test("unknown and empty states remain distinguishable from failed API requests",
   assert.match(app,/No empty-state conclusion can be made/);
   assert.match(app,/Unknown/);
   assert.match(app,/rateLimited/);
-  assert.match(app,/Last good snapshot/);
+  assert.match(app,/No published snapshot is available yet/);\n  assert.doesNotMatch(app,/Last good snapshot retained/);
 });
