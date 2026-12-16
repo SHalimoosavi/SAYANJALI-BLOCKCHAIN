@@ -84,10 +84,15 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      - name: Assemble public Pages artifact
+        run: |
+          mkdir -p _site
+          cp dashboard/index.html dashboard/styles.css dashboard/app.js dashboard/github-api.js dashboard/status.js dashboard/protocol-status.js dashboard/favicon.svg dashboard/sayanjali-logo.png dashboard/data.json _site/
+
       - name: Upload dashboard site artifact
         uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: dashboard/
+          path: _site/
 
       - name: Deploy dashboard to GitHub Pages
         id: deployment
