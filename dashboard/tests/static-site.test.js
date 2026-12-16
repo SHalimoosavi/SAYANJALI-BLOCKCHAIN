@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const dashboard = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(resolve(dashboard, "index.html"), "utf8");
+const favicon = readFileSync(resolve(dashboard, "favicon.svg"), "utf8");
 
 test("HTML assets are relative and exist in the dashboard artifact", () => {
   assert.doesNotMatch(html, /(?:src|href)\s*=\s*["']\/(?!\/)/i);
@@ -34,4 +35,13 @@ test("dashboard adds no external runtime dependencies or remote asset imports", 
   assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\/\//i);
   assert.doesNotMatch(css, /@import\s+url\(/i);
   assert.doesNotMatch(html, /id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
+});
+
+
+test("brand logo and favicon remain local and available to GitHub Pages", () => {
+  assert.ok(existsSync(resolve(dashboard, "sayanjali-logo.png")));
+  assert.ok(existsSync(resolve(dashboard, "favicon.svg")));
+  assert.match(html, /src=["']\.\/sayanjali-logo\.png["']/);
+  assert.match(favicon, /href=["']\.\/sayanjali-logo\.png["']/);
+  assert.doesNotMatch(favicon, /(?:href|src)=["']\/(?!\/)/);
 });

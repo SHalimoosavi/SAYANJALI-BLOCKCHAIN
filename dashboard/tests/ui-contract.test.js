@@ -5,66 +5,86 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const api = await readFile(new URL("../github-api.js", import.meta.url), "utf8");
+const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
 
-test("dashboard exposes all primary engineering sections and accessible landmarks", () => {
-  for (const id of ["main", "connection", "refresh", "last-updated", "pr-list", "workflow-list", "commit-list", "security-list", "protocol-list", "alert"]) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(html, /<main id="main"/);
-  assert.match(html, /role="status"/);
-  assert.match(html, /role="alert"/);
-  assert.match(html, /Skip to dashboard content/);
+test("dashboard exposes five engineering sections and accessible page landmarks",()=>{
+  for (const id of ["main","overview","repository-health","delivery-activity","security-evidence","protocol-maturity","connection","refresh","last-updated","alert","protocol-list"]) assert.match(html,new RegExp('id="' + id + '"'));
+  assert.match(html,/<main id="main"/);
+  assert.match(html,/role="status"/);
+  assert.match(html,/role="alert"/);
+  assert.match(html,/Skip to dashboard content/);
+  const sections = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match=>match[1]));
+  const links = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(links.length,10);
+  for (const target of links) assert.ok(sections.has(target),"missing navigation target " + target);
 });
 
-test("dashboard provides responsive layout and visible keyboard focus", () => {
-  assert.match(css, /@media\(max-width:760px\)/);
-  assert.match(css, /:focus-visible/);
-  assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /table\{min-width:0/);
+test("logo asset replaces text marks in header and hero and is used by the favicon",()=>{
+  assert.equal((html.match(/src="\.\/sayanjali-logo\.png"/g) ?? []).length,2);
+  assert.match(html,/rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg"/);
+  assert.match(favicon,/<rect[^>]+fill="#ffffff"/);
+  assert.match(favicon,/<image href="\.\/sayanjali-logo\.png"/);
+  assert.doesNotMatch(html,/emblem-core|>S<\/span>/);
 });
 
-
-test("Phase 10.3 navigation links resolve to all nine real sections", () => {
-  const sectionIds = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]));
-  const navTargets = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match => match[1]);
-  assert.equal(navTargets.length, 18, "desktop and mobile navigation expose nine destinations each");
-  for (const target of navTargets) assert.ok(sectionIds.has(target), "missing section target: " + target);
-  assert.match(html, /id="mobile-nav-toggle"[^>]*aria-controls="mobile-nav"/);
-  assert.match(html, /aria-expanded="false"/);
+test("compact first-screen layout, 360px support, keyboard focus and reduced motion are present",()=>{
+  assert.match(css,/@media\(max-width:560px\)/);
+  assert.match(css,/@media\(max-width:360px\)/);
+  assert.match(css,/overflow-x:clip/);
+  assert.match(css,/:focus-visible/);
+  assert.match(css,/prefers-reduced-motion:\s*reduce/);
+  assert.match(html,/class="overview-status panel"/);
+  assert.match(html,/class="metric-grid"/);
+  assert.match(html,/NOT MAINNET-READY/);
 });
 
-test("command center distinguishes GitHub API evidence from blockchain-node connectivity", () => {
-  assert.match(html, /GitHub REST API/);
-  assert.match(html, /No blockchain node connection is implied/);
-  assert.match(html, /id="readiness-status"/);
-  assert.match(html, /NOT MAINNET-READY/);
+test("dashboard has one clean stylesheet and no decorative neon effects",()=>{
+  assert.equal((css.match(/:root\s*\{/g) ?? []).length,1);
+  assert.doesNotMatch(css,/drop-shadow\(|text-shadow:|radial-gradient\(/);
+  assert.match(css,/--navy-900:#101a2b/);
+  assert.match(css,/--gold:#e6a51a/);
+  assert.match(css,/--green:#258b31/);
 });
 
-test("reduced-motion mode disables decorative motion without hiding content", () => {
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /motion-ready \.reveal-section/);
-  assert.match(css, /\.reveal-section\{opacity:1!important/);
-  assert.match(css, /@keyframes status-pulse/);
+test("refresh budget is capped at eight calls and defaults to fifteen minutes",()=>{
+  assert.match(html,/<option value="900000" selected>15 min<\/option>/);
+  assert.match(api,/const keys = Object\.entries\(endpoints\)\.filter/);
+  assert.match(api,/resetRequestCount\(\)/);
+  assert.match(api,/requestCount/);
+  assert.match(html,/at most eight HTTP requests per scheduled or manual refresh/i);
+  assert.doesNotMatch(api,/MAX_RETRIES|setTimeout\(resolve/);
 });
 
-
-test("hero connection state and workflow activity indicators are evidence-driven", () => {
-  assert.match(html, /id="hero-connection-dot" class="api-dot"/);
-  assert.match(app, /hero-connection-dot/);
-  assert.match(app, /run\.status && run\.status !== "completed"/);
-  assert.match(app, /is-running/);
-  assert.match(css, /\.api-dot-connected/);
+test("PR, workflow and security evidence is loaded on demand",()=>{
+  assert.match(api,/export async function loadPullRequestDetails/);
+  assert.match(api,/export async function loadWorkflowJobs/);
+  assert.match(api,/export async function loadSecurityAlerts/);
+  assert.match(app,/data-action="pr-details"/);
+  assert.match(app,/data-action="run-jobs"/);
+  assert.match(app,/load-code-alerts/);
+  assert.match(app,/load-dependabot/);
+  assert.doesNotMatch(api,/pulls\/\$\{pr\.number\}\/reviews/);
 });
 
-
-test("initial loading placeholders use restrained skeletons and retain readable labels", () => {
-  assert.match(html, /class="skeleton-line"/);
-  assert.match(html, /class="sr-only">Loading pull requests/);
-  assert.match(css, /@keyframes skeleton-shimmer/);
-  assert.match(css, /prefers-reduced-motion:reduce\)\{\.skeleton-line\{animation:none/);
+test("snapshot and ETag cache persist locally without frontend credentials",()=>{
+  assert.match(api,/localStorage/);
+  assert.match(api,/If-None-Match/);
+  assert.match(api,/writeSnapshot/);
+  assert.match(api,/snapshotIsFresh/);
+  assert.doesNotMatch(api,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
+  assert.doesNotMatch(app,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
 });
 
+test("protocol maturity is evidence-linked and no unverified network metrics are introduced",()=>{
+  assert.match(app,/capabilities\.map/);
+  assert.match(html,/No live blockchain node connection is implied/);
+  assert.doesNotMatch(html,/id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
+});
 
-test("active section tracking remains enabled when reduced motion is preferred", () => {
-  assert.match(app, /if \(typeof globalThis\.IntersectionObserver === "function" && sections\.length\)/);
-  assert.match(app, /if \(!reduced\) entry\.target\.classList\.add\("is-visible"\)/);
-  assert.match(app, /activate\(entry\.target\.id\)/);
+test("unknown and empty states remain distinguishable from failed API requests",()=>{
+  assert.match(app,/No empty-state conclusion can be made/);
+  assert.match(app,/Unknown/);
+  assert.match(app,/rateLimited/);
+  assert.match(app,/Last good snapshot/);
 });

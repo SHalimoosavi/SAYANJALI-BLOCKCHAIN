@@ -4,47 +4,128 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="SAYANJALI BLOCKCHAIN engineering command center: evidence-led repository health, delivery, security and protocol maturity.">
+  <meta name="theme-color" content="#101a2b">
+  <meta name="description" content="SAYANJALI BLOCKCHAIN engineering command center: repository health, delivery activity, security evidence and protocol maturity.">
   <title>SAYANJALI BLOCKCHAIN — Engineering Command Center</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to dashboard content</a>
-  <header class="topbar"><a class="brand" href="#main" aria-label="SAYANJALI BLOCKCHAIN command center home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25"><path d="M7 7h18v5H12v3h10v5H12v3h13v5H7V7Z" fill="currentColor"/><path d="M7 7h18" stroke="#D6B45C" stroke-width="1.2"/></svg></span><span class="brand-copy"><strong>SAYANJALI BLOCKCHAIN</strong><span>ENGINEERING COMMAND CENTER</span></span></a><div class="top-actions"><span class="connection-caption">GitHub REST API</span><span id="connection" class="status-pill status-unknown" role="status" aria-live="polite">Connecting…</span><label class="interval-label">Auto refresh <select id="refresh-interval" aria-label="Automatic refresh interval"><option value="120000">2 min</option><option value="300000">5 min</option><option value="600000">10 min</option><option value="0">Off</option></select></label><button id="refresh" class="button button-primary" type="button"><span aria-hidden="true">↻</span> Refresh</button><button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open section navigation"><span></span><span></span><span></span></button></div></header>
-  <nav id="mobile-nav" class="mobile-nav" aria-label="Dashboard sections" hidden><a data-section-link href="#overview">Overview</a><a data-section-link href="#repository-health">Repository Health</a><a data-section-link href="#pull-requests">Pull Requests</a><a data-section-link href="#github-actions">GitHub Actions</a><a data-section-link href="#commit-activity">Commit Activity</a><a data-section-link href="#security">Security</a><a data-section-link href="#blockchain-capabilities">Blockchain Capabilities</a><a data-section-link href="#merge-readiness">Merge Readiness</a><a data-section-link href="#data-sources">Data Sources</a></nav>
-  <aside class="sidebar-nav" aria-label="Primary dashboard navigation"><p class="sidebar-label">COMMAND CENTER</p><nav><a data-section-link href="#overview"><span>01</span>Overview</a><a data-section-link href="#repository-health"><span>02</span>Repository Health</a><a data-section-link href="#pull-requests"><span>03</span>Pull Requests</a><a data-section-link href="#github-actions"><span>04</span>GitHub Actions</a><a data-section-link href="#commit-activity"><span>05</span>Commit Activity</a><a data-section-link href="#security"><span>06</span>Security</a><a data-section-link href="#blockchain-capabilities"><span>07</span>Blockchain Capabilities</a><a data-section-link href="#merge-readiness"><span>08</span>Merge Readiness</a><a data-section-link href="#data-sources"><span>09</span>Data Sources</a></nav><div class="sidebar-foot"><span class="sidebar-dot"></span><span>READ-ONLY OBSERVABILITY</span></div></aside>
-  <noscript><p class="alert">JavaScript is required to retrieve live GitHub repository data.</p></noscript>
+  <header class="topbar">
+    <a class="brand" href="#main" aria-label="SAYANJALI BLOCKCHAIN command center">
+      <span class="brand-tile"><img src="./sayanjali-logo.png" alt="" width="42" height="42"></span>
+      <span class="brand-copy"><strong>SAYANJALI BLOCKCHAIN</strong><span>ENGINEERING COMMAND CENTER</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="api-context"><span id="hero-connection-dot" class="api-dot" aria-hidden="true"></span> GitHub REST API</span>
+      <span id="connection" class="status-pill status-unknown" role="status" aria-live="polite">Loading snapshot</span>
+      <label class="interval-label" for="refresh-interval">Refresh
+        <select id="refresh-interval" aria-label="Automatic refresh interval">
+          <option value="900000" selected>15 min</option><option value="1800000">30 min</option><option value="0">Off</option>
+        </select>
+      </label>
+      <button id="refresh" class="button button-primary" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+      <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-controls="mobile-nav" aria-expanded="false" aria-label="Open section navigation"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Dashboard sections" hidden>
+    <a data-section-link href="#overview">Overview</a><a data-section-link href="#repository-health">Repository health</a>
+    <a data-section-link href="#delivery-activity">Delivery activity</a><a data-section-link href="#security-evidence">Security evidence</a>
+    <a data-section-link href="#protocol-maturity">Protocol maturity</a>
+  </nav>
+  <aside class="sidebar-nav" aria-label="Primary dashboard navigation">
+    <p class="sidebar-label">WORKSPACE</p>
+    <nav>
+      <a data-section-link href="#overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</a>
+      <a data-section-link href="#repository-health"><span class="nav-icon" aria-hidden="true">⌘</span>Repository health</a>
+      <a data-section-link href="#delivery-activity"><span class="nav-icon" aria-hidden="true">↗</span>Delivery activity</a>
+      <a data-section-link href="#security-evidence"><span class="nav-icon" aria-hidden="true">◇</span>Security evidence</a>
+      <a data-section-link href="#protocol-maturity"><span class="nav-icon" aria-hidden="true">▤</span>Protocol maturity</a>
+    </nav>
+    <div class="sidebar-foot"><span class="sidebar-lock" aria-hidden="true">●</span> PUBLIC READ-ONLY DATA</div>
+  </aside>
+
   <main id="main" class="page-shell">
-        <section class="hero command-hero" id="hero"><div class="hero-grid" aria-hidden="true"><svg viewBox="0 0 820 360" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M30 260 190 145 330 210 500 72 770 170M190 145 230 35 500 72 630 300M330 210 420 330 630 300 770 170M500 72 570 15 770 170"/></g><g fill="#36D17C"><circle cx="190" cy="145" r="3"/><circle cx="330" cy="210" r="3"/><circle cx="500" cy="72" r="4"/><circle cx="630" cy="300" r="3"/><circle cx="770" cy="170" r="3"/></g></svg></div><div class="hero-content"><p class="eyebrow">PHASE 10.3 <span class="eyebrow-divider">/</span> PREMIUM ENGINEERING COMMAND CENTER</p><h1>Engineering<br><span>Command Center</span></h1><p class="hero-copy">A precise view of repository health, delivery activity, security evidence and protocol maturity. Evidence first. Unknown stays unknown.</p><div class="hero-status-row"><span class="status-pill status-failing">NOT MAINNET-READY</span><span class="hero-api-label"><span id="hero-connection-dot" class="api-dot" aria-hidden="true"></span> GitHub API · read-only data</span></div><div class="hero-meta"><div><span>MAIN BRANCH COMMIT</span><strong id="hero-main-sha" class="mono">Awaiting repository data</strong></div><div><span>LAST SUCCESSFUL REFRESH</span><strong id="last-updated">Not yet refreshed</strong><small id="freshness-note">Waiting for GitHub API</small><strong id="hero-refresh" class="sr-only">Not yet refreshed</strong></div></div></div><div class="hero-side"><div class="hero-emblem"><span class="emblem-ring"></span><span class="emblem-core">S</span><span class="emblem-orbit orbit-one"></span><span class="emblem-orbit orbit-two"></span></div><p>PROTOCOL OBSERVABILITY</p><small>No blockchain node connection is implied.</small></div></section>
-    <div id="alert" class="alert" role="alert" hidden></div>
-    <section id="overview" class="section reveal-section" aria-labelledby="overview-title"><div class="section-heading"><div><p class="eyebrow">01 / LIVE REPOSITORY SIGNALS</p><h2 id="overview-title">Executive overview</h2><p class="section-subtitle">Repository facts retrieved from the GitHub REST API.</p></div><a id="repo-link" class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN" target="_blank" rel="noopener noreferrer">Open repository ↗</a></div>
-      <div class="metric-grid">
-        <article class="metric-card"><span>Default branch</span><strong id="default-branch">—</strong><small id="visibility">Visibility unavailable</small></article>
-        <article class="metric-card"><span>Current main commit</span><strong id="main-sha" class="mono">—</strong><small id="main-date">Timestamp unavailable</small></article>
-        <article class="metric-card"><span>Open pull requests</span><strong id="open-pr-count">—</strong><small>Live pull request listing</small></article>
-        <article class="metric-card"><span>Open issues</span><strong id="open-issue-count">—</strong><small>Pull requests excluded</small></article>
-        <article class="metric-card"><span>Branches returned</span><strong id="branch-count">—</strong><small>API page count; may be capped</small></article>
-        <article class="metric-card"><span>API rate limit</span><strong id="rate-limit">—</strong><small id="rate-reset">Not reported</small></article>
+    <section id="overview" class="overview-section" aria-labelledby="overview-title">
+      <div class="overview-heading">
+        <div><p class="eyebrow">ENGINEERING OPERATIONS <span> / </span> LIVE REPOSITORY VIEW</p><h1 id="overview-title">Command center</h1></div>
+        <span class="status-pill status-failing mainnet-badge">NOT MAINNET-READY</span>
       </div>
+      <div class="overview-grid">
+        <article class="overview-status panel">
+          <div class="status-heading"><span class="status-mark" aria-hidden="true">◉</span><div><span class="micro-label">OVERALL DATA STATUS</span><strong id="overall-status">Awaiting first response</strong></div></div>
+          <p id="status-description">Repository telemetry is read-only. No live blockchain node connection is implied.</p>
+          <div class="freshness-row"><span>Last verified</span><strong id="last-updated">Not yet refreshed</strong></div>
+          <div class="freshness-row"><span>Data freshness</span><strong id="freshness-note">Unknown</strong></div>
+          <div class="freshness-row"><span>API allowance</span><strong id="rate-limit">Unknown</strong></div>
+          <div id="rate-reset" class="reset-note">Rate-limit reset time unavailable</div>
+        </article>
+        <div class="metric-grid" aria-label="Repository key metrics">
+          <article class="metric-card"><span class="metric-icon" aria-hidden="true">⌘</span><span class="metric-label">Default branch</span><strong id="default-branch">Unknown</strong><small id="visibility">Visibility unknown</small></article>
+          <article class="metric-card"><span class="metric-icon" aria-hidden="true">⑂</span><span class="metric-label">Open pull requests</span><strong id="open-pr-count">Unknown</strong><small>First page · max 30</small></article>
+          <article class="metric-card"><span class="metric-icon" aria-hidden="true">✓</span><span class="metric-label">Main CI checks</span><strong id="main-check-status">Unknown</strong><small id="main-check-count">Check evidence unavailable</small></article>
+          <article class="metric-card"><span class="metric-icon" aria-hidden="true">◷</span><span class="metric-label">Open issues</span><strong id="open-issue-count">Unknown</strong><small>Pull requests excluded</small></article>
+        </div>
+      </div>
+      <div class="main-commit-strip">
+        <div class="hero-commit"><span class="hero-brand-tile"><img src="./sayanjali-logo.png" alt="" width="38" height="38"></span><span><span class="micro-label">MAIN BRANCH · LATEST COMMIT</span><strong id="hero-main-sha" class="mono">Unknown</strong></span></div>
+        <a id="repo-link" class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN" target="_blank" rel="noopener noreferrer">Open repository <span aria-hidden="true">↗</span></a>
+      </div>
+      <div id="alert" class="alert" role="alert" aria-live="assertive" hidden></div>
     </section>
-    <section id="repository-health" class="section reveal-section" aria-labelledby="health-title"><div class="section-heading"><div><p class="eyebrow">02 / SYSTEM HEALTH</p><h2 id="health-title">Repository health</h2><p class="section-subtitle">Current branch and CI evidence, with unknowns kept explicit.</p></div></div><div class="health-grid">
-      <article class="panel"><h3>Latest main checks</h3><div id="main-checks" class="stack"><p class="muted loading-state"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading check evidence…</span></p></div><p class="fine-print">Check runs and combined commit status are separate GitHub data sources.</p></article>
-      <article class="panel"><h3>Repository guardrails</h3><dl class="fact-list"><div><dt>Branch protection</dt><dd id="branch-protection">Unknown</dd></div><div><dt>Security posture</dt><dd id="security-posture">Unknown</dd></div><div><dt>Project readiness</dt><dd><span class="status-pill status-failing">NOT MAINNET-READY</span></dd></div></dl><p class="fine-print">A successful CI run is not a security certification or launch approval.</p></article>
-    </div></section>
-    <section id="pull-requests" class="section reveal-section" aria-labelledby="prs-title"><div class="section-heading"><div><p class="eyebrow">03 / CHANGE CONTROL</p><h2 id="prs-title">Pull-request command center</h2><p class="section-subtitle">Review state, observed checks, mergeability and base freshness.</p></div><span id="pr-summary" class="muted">Awaiting data</span></div>
-      <div class="filters"><label>State <select id="pr-state"><option value="open">Open</option><option value="closed">Closed</option><option value="all">All retrieved</option></select></label><label>Work status <select id="pr-draft"><option value="all">Draft and ready</option><option value="draft">Draft</option><option value="ready">Ready for review</option></select></label><label>Label <select id="pr-label"><option value="all">All labels</option></select></label><label>Readiness <select id="pr-readiness"><option value="all">All</option><option>READY FOR HUMAN REVIEW</option><option>BLOCKED</option><option>REVIEW REQUIRED</option></select></label><label>Checks <select id="pr-checks"><option value="all">All</option><option value="PASSING">Passing</option><option value="FAILING">Failing</option><option value="PENDING">Pending</option><option value="UNKNOWN">Unknown</option></select></label><label>Author <select id="pr-author"><option value="all">All authors</option></select></label></div>
-      <div id="pr-list" class="card-list"><p class="muted loading-state"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading pull requests…</span></p></div>
+
+    <section id="repository-health" class="section" aria-labelledby="health-title">
+      <div class="section-heading"><div><p class="eyebrow">01 / SOURCE CONTROL</p><h2 id="health-title">Repository health</h2><p class="section-subtitle">Branch integrity, mainline evidence and recent source activity.</p></div><span class="section-meta">GitHub repository API</span></div>
+      <div class="health-grid">
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">MAINLINE</span><h3>Latest commit and checks</h3></div><span class="panel-icon" aria-hidden="true">⌘</span></div>
+          <div class="commit-summary"><strong id="main-sha" class="mono">Unknown</strong><span id="main-date">Commit date unavailable</span></div>
+          <div id="main-checks" class="evidence-list"><p class="muted">Waiting for main-branch check evidence.</p></div>
+        </article>
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">REPOSITORY FACTS</span><h3>Configuration and scope</h3></div><span class="panel-icon" aria-hidden="true">▤</span></div>
+          <dl class="fact-list"><div><dt>Default branch</dt><dd id="health-default-branch">Unknown</dd></div><div><dt>Branches returned</dt><dd id="branch-count">Unknown</dd></div><div><dt>Branch protection</dt><dd id="branch-protection">Unknown</dd></div><div><dt>Repository visibility</dt><dd id="health-visibility">Unknown</dd></div><div><dt>Security posture</dt><dd id="security-posture">Unknown</dd></div></dl>
+          <p class="fine-print">Branch listing visibility does not establish required-check policy. Unknown is not a pass.</p>
+        </article>
+      </div>
+      <article class="panel chart-panel"><div class="panel-heading"><div><span class="panel-kicker">SOURCE ACTIVITY</span><h3>Recent main commits</h3></div><span id="commit-total" class="section-meta">Unknown</span></div><div id="commit-chart" class="commit-chart"><p class="muted">Commit activity chart will appear when dated commit records are returned.</p></div><div id="commit-list" class="commit-list"></div></article>
     </section>
-    <section id="github-actions" class="section reveal-section" aria-labelledby="actions-title"><div class="section-heading"><div><p class="eyebrow">04 / DELIVERY OBSERVABILITY</p><h2 id="actions-title">GitHub Actions activity</h2><p class="section-subtitle">Run metadata and available job-level evidence.</p></div><a class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions" target="_blank" rel="noopener noreferrer">All workflow runs ↗</a></div>
-      <div class="filters"><label>Conclusion <select id="run-filter"><option value="all">All statuses</option><option value="success">Successful</option><option value="failure">Failed</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option><option value="skipped">Skipped</option><option value="unknown">Unknown</option></select></label></div><div id="workflow-list" class="table-wrap"><p class="muted loading-state"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading workflow runs…</span></p></div>
+
+    <section id="delivery-activity" class="section" aria-labelledby="delivery-title">
+      <div class="section-heading"><div><p class="eyebrow">02 / CHANGE AND RELEASE FLOW</p><h2 id="delivery-title">Delivery activity</h2><p class="section-subtitle">Pull-request state, workflow outcomes and review details loaded only when requested.</p></div><a class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions" target="_blank" rel="noopener noreferrer">All workflow runs ↗</a></div>
+      <div class="delivery-grid">
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">CHANGE CONTROL</span><h3>Open pull requests</h3></div><span id="pr-summary" class="section-meta">Unknown</span></div>
+          <div class="filter-row"><label for="pr-author">Author</label><select id="pr-author"><option value="all">All authors</option></select><label for="pr-draft">Type</label><select id="pr-draft"><option value="all">All</option><option value="draft">Draft</option><option value="ready">Ready</option></select></div>
+          <div id="pr-list" class="activity-list" aria-live="polite"><p class="muted">Pull-request data has not been retrieved.</p></div>
+        </article>
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">CI / CD</span><h3>Workflow runs</h3></div><span id="run-summary" class="section-meta">Unknown</span></div>
+          <div class="filter-row"><label for="run-filter">Conclusion</label><select id="run-filter"><option value="all">All statuses</option><option value="success">Successful</option><option value="failure">Failed</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option><option value="unknown">Unknown</option></select></div>
+          <div id="workflow-list" class="activity-list"><p class="muted">Workflow data has not been retrieved.</p></div>
+        </article>
+      </div>
+      <article class="panel readiness-panel"><div class="panel-heading"><div><span class="panel-kicker">HUMAN DECISION GATE</span><h3>PR #34 readiness</h3></div><span id="readiness-status" class="status-pill status-unknown">UNKNOWN</span></div><p id="readiness-summary">Readiness requires on-demand PR detail retrieval and human review.</p><ul id="readiness-evidence"><li>Unknown until the relevant PR and check evidence is retrieved.</li></ul></article>
     </section>
-    <section id="commit-activity" class="section reveal-section" aria-labelledby="commits-title"><div class="section-heading"><div><p class="eyebrow">05 / COMMIT ACTIVITY</p><h2 id="commits-title">Recent main history</h2></div></div><div id="commit-list" class="table-wrap"><p class="muted loading-state"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading commits…</span></p></div></section>
-    <section id="security" class="section reveal-section" aria-labelledby="security-title"><div class="section-heading"><div><p class="eyebrow">06 / ASSURANCE</p><h2 id="security-title">Security & quality center</h2><p class="section-subtitle">Scanner availability and reported findings, not a certification.</p></div></div><div class="notice notice-warning"><strong>Security status is not inferred from a green build.</strong><p>The repository documents scanner execution limitations. Alert APIs requiring authenticated security permissions may be unavailable to this public, unauthenticated dashboard.</p></div><div id="security-list" class="card-list"><p class="muted loading-state"><span class="skeleton-line" aria-hidden="true"></span><span class="sr-only">Loading security evidence…</span></p></div></section>
-    <section id="blockchain-capabilities" class="section reveal-section" aria-labelledby="protocol-title"><div class="section-heading"><div><p class="eyebrow">07 / PROTOCOL REGISTER</p><h2 id="protocol-title">Blockchain capabilities</h2><p class="section-subtitle">Implementation maturity is linked to repository evidence.</p></div><span class="muted">Repository evidence, not an audit</span></div><div id="protocol-list" class="capability-grid"></div></section>
-        <section class="section reveal-section" id="merge-readiness" aria-labelledby="readiness-title"><div class="section-heading"><div><p class="eyebrow">08 / DECISION SUPPORT</p><h2 id="readiness-title">Merge readiness</h2><p class="section-subtitle">Observed evidence for PR #34. This is not an automatic approval.</p></div><span class="section-index">REVIEW GATE / 08</span></div><div class="readiness-command panel"><div class="readiness-primary"><span class="eyebrow">PR #34 · LIVE CLASSIFICATION</span><strong id="readiness-status" class="status-pill status-unknown">UNKNOWN</strong><p id="readiness-summary">Waiting for pull-request and check evidence from GitHub.</p></div><div class="readiness-facts"><div><span>Observed checks</span><strong id="readiness-checks">UNKNOWN</strong></div><div><span>GitHub mergeability</span><strong id="readiness-mergeability">UNKNOWN</strong></div><div><span>Base freshness</span><strong id="readiness-freshness">UNKNOWN</strong></div><div><span>Work status</span><strong id="readiness-draft">UNKNOWN</strong></div><div><span>Required-check policy</span><strong>UNKNOWN · not verified</strong></div><div><span>Security sign-off</span><strong>Human review required</strong></div></div><div class="readiness-evidence"><span class="eyebrow">CLASSIFICATION REASONS</span><ul id="readiness-evidence"><li>Evidence will appear after the first successful data refresh.</li></ul></div></div><div class="readiness-grid"><article class="panel"><span class="status-pill status-passing">READY FOR HUMAN REVIEW</span><p>Only when all required evidence is known, fresh and successful. A human still decides.</p></article><article class="panel"><span class="status-pill status-failing">BLOCKED</span><p>A verified failure or merge conflict exists in retrieved evidence.</p></article><article class="panel"><span class="status-pill status-unknown">REVIEW REQUIRED</span><p>Evidence is incomplete, stale, unavailable, or awaiting human judgment. Unknown never passes.</p></article></div><p class="fine-print">No automatic merge, numeric readiness score, or security certification is provided. GitHub's mergeability field is not a security approval.</p></section>
-    <section id="data-sources" class="section reveal-section" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">09 / TRANSPARENCY</p><h2 id="sources-title">Data sources & limitations</h2><p class="section-subtitle">What the command center can and cannot observe.</p></div></div><div class="panel"><ul class="source-list"><li>GitHub REST API v3, fixed to <code>api.github.com</code> and this repository.</li><li>Public, unauthenticated read access; no token or backend proxy.</li><li>In-memory ETag cache and bounded retry/backoff. Cache survives transient failures only while this page remains open.</li><li>Branch listing and workflow history are capped by API pagination limits and shown as retrieved, not assumed exhaustive.</li><li>Code-scanning and repository security alerts may require authentication; unavailable results remain UNKNOWN.</li><li>Protocol maturity labels are linked to repository source and documentation. They do not replace code review or external audit.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
-    <footer class="footer"><span>SAYANJALI BLOCKCHAIN · Engineering dashboard</span><span>Accuracy over appearance · NOT MAINNET-READY</span></footer>
+
+    <section id="security-evidence" class="section" aria-labelledby="security-title">
+      <div class="section-heading"><div><p class="eyebrow">03 / ASSURANCE</p><h2 id="security-title">Security evidence</h2><p class="section-subtitle">Scanner and alert results are separate from ordinary build success.</p></div><span class="section-meta">On-demand API requests</span></div>
+      <div class="security-intro"><span class="security-symbol" aria-hidden="true">◇</span><div><strong>Evidence, not certification</strong><p>Public unauthenticated access may not include security alert permissions. An unavailable endpoint remains Unknown, never zero findings.</p></div></div>
+      <div class="security-grid">
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">CODE SCANNING</span><h3>Code scanning alerts</h3></div><span id="code-alert-state" class="status-pill status-unknown">NOT LOADED</span></div><button id="load-code-alerts" class="button button-secondary" type="button">Load code-scanning evidence</button><div id="code-alert-list" class="evidence-list"><p class="muted">Not requested. No conclusion is available.</p></div></article>
+        <article class="panel"><div class="panel-heading"><div><span class="panel-kicker">DEPENDENCY SECURITY</span><h3>Dependabot alerts</h3></div><span id="dependabot-state" class="status-pill status-unknown">NOT LOADED</span></div><button id="load-dependabot" class="button button-secondary" type="button">Load dependency evidence</button><div id="dependabot-list" class="evidence-list"><p class="muted">Not requested. No conclusion is available.</p></div></article>
+      </div>
+      <p class="fine-print">No token is embedded in this frontend. Security alerts may require authenticated GitHub permissions.</p>
+    </section>
+
+    <section id="protocol-maturity" class="section" aria-labelledby="protocol-title">
+      <div class="section-heading"><div><p class="eyebrow">04 / PROTOCOL REGISTER</p><h2 id="protocol-title">Protocol maturity</h2><p class="section-subtitle">Repository-backed implementation status. This register is not a production audit.</p></div><span class="section-meta">Evidence-linked capabilities</span></div>
+      <div id="protocol-summary" class="protocol-summary"></div>
+      <div id="protocol-list" class="capability-grid"></div>
+      <div class="readiness-note"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
+    </section>
+
+    <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public GitHub REST API v3 for this repository; browser requests are read-only and unauthenticated.</li><li>At most eight HTTP requests per scheduled or manual refresh. Pull-request, workflow-job and security-alert details are fetched only on demand.</li><li>Last successful snapshot and ETags are stored in browser localStorage when available. A snapshot younger than five minutes is reused after reload.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
+    <footer class="footer"><span>SAYANJALI BLOCKCHAIN · Engineering Command Center</span><span>Evidence first · Unknown stays unknown</span></footer>
   </main>
 </body>
 </html>
