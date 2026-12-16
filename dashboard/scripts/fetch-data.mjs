@@ -26,8 +26,10 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
     return response.json();
   }
 
-  const [repository, mainCommit, branches, pulls, issues, runs, commits] = await Promise.all([
-    get(""),
+  const repository = await get("");
+  requireShape(repository && repository.visibility === "public", "repository must be public; refusing to publish non-public data");
+  requireShape(typeof repository.default_branch === "string", "repository metadata");
+  const [mainCommit, branches, pulls, issues, runs, commits] = await Promise.all([
     get("/commits/main"),
     get("/branches?per_page=100&page=1"),
     get("/pulls?state=open&per_page=30&page=1"),
@@ -35,7 +37,6 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
     get("/actions/runs?per_page=12&page=1"),
     get("/commits?sha=main&per_page=14&page=1")
   ]);
-  requireShape(repository && typeof repository.default_branch === "string", "repository metadata");
   requireShape(mainCommit && typeof mainCommit.sha === "string", "main commit");
   requireShape(Array.isArray(branches), "branches list");
   requireShape(Array.isArray(pulls), "open pull requests");
