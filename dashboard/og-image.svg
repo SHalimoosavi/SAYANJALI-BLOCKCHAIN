@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">SAYANJALI BLOCKCHAIN | Engineering Command Center</title>
+<desc id="desc">Repository health, CI checks, security evidence and protocol maturity. NOT MAINNET-READY.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1422"/><stop offset="1" stop-color="#172b43"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e6a51a"/><stop offset="1" stop-color="#f6d98a"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/><path d="M0 520H1200" stroke="#2d4058" stroke-width="2"/><circle cx="1040" cy="115" r="210" fill="#258b31" opacity=".09"/><circle cx="1040" cy="115" r="145" fill="none" stroke="#e6a51a" stroke-opacity=".16" stroke-width="2"/>
+<rect x="82" y="72" width="88" height="88" rx="19" fill="#fff"/><path d="M107 131 125 93 144 131" fill="none" stroke="#258b31" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 119h26" stroke="#e6a51a" stroke-width="7" stroke-linecap="round"/>
+<text x="194" y="109" fill="#e9edf4" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="3">SAYANJALI NEXUS</text><text x="194" y="141" fill="#aebbd0" font-family="Arial,sans-serif" font-size="14" letter-spacing="4">BLOCKCHAIN ENGINEERING</text>
+<text x="82" y="268" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="700">SAYANJALI BLOCKCHAIN</text><text x="85" y="326" fill="url(#gold)" font-family="Arial,sans-serif" font-size="32" font-weight="600">Engineering Command Center</text>
+<text x="86" y="394" fill="#c4cfde" font-family="Arial,sans-serif" font-size="22">Repository health · CI checks · Security evidence</text><text x="86" y="430" fill="#c4cfde" font-family="Arial,sans-serif" font-size="22">Protocol maturity · Evidence-led engineering</text>
+<rect x="82" y="493" width="248" height="52" rx="10" fill="#4a2028" stroke="#d66b72"/><text x="105" y="527" fill="#ffd5d5" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1">NOT MAINNET-READY</text>
+<text x="1118" y="558" fill="#93a2b8" text-anchor="end" font-family="Arial,sans-serif" font-size="15">github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN</text>
+</svg>
