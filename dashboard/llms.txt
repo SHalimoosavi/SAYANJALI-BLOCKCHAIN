@@ -1,0 +1,30 @@
+# SAYANJALI BLOCKCHAIN — Engineering Command Center
+
+Canonical page: https://shalimoosavi.github.io/SAYANJALI-BLOCKCHAIN/dashboard/
+Source repository: https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN
+Organization: SAYANJALI NEXUS PRIVATE LIMITED — https://shalimoosavi.github.io/SAYANJALI_NEXUS/
+Developer: Syed Ali Hasan Moosavi — https://github.com/SHalimoosavi
+
+## Project
+SAYANJALI BLOCKCHAIN is an independent Layer-1 protocol engineering project. The repository contains a Go production-track node and a Python reference/oracle implementation.
+
+## Status
+NOT PRODUCTION-READY. NOT MAINNET-READY. The repository documents Phase 10.1 — Runtime, Consensus and Production-Gate Validation. This is an engineering-stage project, not an established public network.
+
+## Engineering scope
+- Proof-of-Work chain validation and difficulty work.
+- Signed transactions, persistent storage and chain replay.
+- REST API, command-line interfaces and peer networking.
+- A Python reference/oracle track for compatibility and regression work.
+- Proposed Cosmos SDK and CometBFT architecture is not shipped or integrated.
+
+## Command center data boundaries
+The dashboard reads public GitHub repository, workflow and check metadata. It does not connect to blockchain nodes or report live chain telemetry. Some GitHub API views are limited to first-page results. Security alerts and expanded PR/workflow details are fetched only on demand. CI success is not a security audit or mainnet approval.
+
+## Developer
+Syed Ali Hasan Moosavi is an AI Engineer, Full Stack and Blockchain Developer, and Founder and Managing Director of SAYANJALI NEXUS PRIVATE LIMITED.
+
+## Key links
+- [Repository](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN)
+- [Developer GitHub](https://github.com/SHalimoosavi)
+- [Organization](https://shalimoosavi.github.io/SAYANJALI_NEXUS/)
