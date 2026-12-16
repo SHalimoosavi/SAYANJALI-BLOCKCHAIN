@@ -40,7 +40,7 @@ function overallState() {
   return { label: "Connected", kind: "passing", detail: "Repository data retrieved from the public GitHub REST API." };
 }
 function renderOverview() {
-  const data = getData(), errors = getErrors(), rate = snapshot?.rateLimit ?? getRateLimit();
+  const data = getData(), errors = getErrors(), rate = snapshot?.published ? null : snapshot?.rateLimit ?? getRateLimit();
   const state = overallState();
   setText("overall-status", state.label);
   setText("status-description", state.detail + " No live blockchain node connection is implied.");
