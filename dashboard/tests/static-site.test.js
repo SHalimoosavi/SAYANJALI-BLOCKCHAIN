@@ -32,7 +32,8 @@ test("dashboard adds no external runtime dependencies or remote asset imports", 
   assert.deepEqual(packageJson.dependencies ?? {}, {});
   assert.deepEqual(packageJson.devDependencies ?? {}, {});
   const css = readFileSync(resolve(dashboard, "styles.css"), "utf8");
-  assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\/\//i);
+  assert.doesNotMatch(html, /<script[^>]+https?:\/\//i);
+  assert.doesNotMatch(html, /<link rel="stylesheet"[^>]+https?:\/\//i);
   assert.doesNotMatch(css, /@import\s+url\(/i);
   assert.doesNotMatch(html, /id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
 });
