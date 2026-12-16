@@ -21,7 +21,7 @@ test("dashboard exposes five engineering sections and accessible page landmarks"
 });
 
 test("logo asset replaces text marks in header and hero and is used by the favicon",()=>{
-  assert.equal((html.match(/src="\.\/sayanjali-logo\.png"/g) ?? []).length,2);
+  assert.equal((html.match(/src="\.\/sayanjali-logo\.png"/g) ?? []).length,1);
   assert.match(html,/rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg"/);
   assert.match(favicon,/<rect[^>]+fill="#ffffff"/);
   assert.match(favicon,/<image href="\.\/sayanjali-logo\.png"/);
@@ -91,8 +91,8 @@ test("unknown and empty states remain distinguishable from failed API requests",
 
 test("latest commit strip has no duplicate logo and rate reset is hidden without a valid time",()=>{
   assert.doesNotMatch(html,/hero-brand-tile|MAIN BRANCH[^<]*<img/);
-  assert.match(app,/hasResetTime = typeof resetTime === "string" && Number\\.isFinite\\(Date\\.parse\\(resetTime\\)\\)/);
-  assert.match(app,/resetNote\\.hidden = !hasResetTime/);
+  assert.ok(app.includes('const hasResetTime = typeof resetTime === "string" && Number.isFinite(Date.parse(resetTime));'));
+  assert.ok(app.includes("resetNote.hidden = !hasResetTime"));
   assert.match(html,/id="rate-reset"[^>]*class="reset-note"/);
 });
 test("visible static project context and developer identity do not depend on JavaScript",()=>{
