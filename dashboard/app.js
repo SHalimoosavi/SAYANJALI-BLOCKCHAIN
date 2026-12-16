@@ -1,264 +1,370 @@
-import { loadDashboardData } from "./github-api.js";
-import { STATUS, normalizeCheck, normalizeCombinedStatus, classifyReadiness, freshness } from "./status.js";
+import {
+  loadDashboardData, loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
+  readSnapshot, writeSnapshot, snapshotIsFresh, getRateLimit
+} from "./github-api.js";
+import { STATUS, normalizeCheck, aggregateChecks, classifyReadiness, freshness } from "./status.js";
 import { capabilities } from "./protocol-status.js";
 
 const $ = id => document.getElementById(id);
-let snapshot = null;
+let snapshot = readSnapshot();
 let refreshing = false;
-let lastSuccess = null;
-const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
-const date = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : "Unavailable";
-const shortSha = value => value ? String(value).slice(0, 12) : "Unavailable";
-const pill = state => `<span class="status-pill status-${String(state).toLowerCase().replaceAll("_", "-")}">${esc(state)}</span>`;
-const link = (url, label) => { try { const parsed = new URL(url); if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") return esc(label); return `<a class="text-link" href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`; } catch { return esc(label); } };
-
-function renderMainChecks(data, errors) {
-  const checks = data.mainChecks;
-  const items = Array.isArray(checks) ? checks : [];
-  const combined = data.mainStatus?.state;
-  const statusMarkup = combined ? `<div class="stack-row"><span>Combined commit status</span>${pill(normalizeCombinedStatus(combined))}</div>` : `<div class="stack-row"><span>Combined commit status</span>${pill("UNKNOWN")}</div>`;
-  const list = items.length ? items.map(item => `<div class="stack-row"><span>${esc(item.name)}</span>${pill(normalizeCheck(item))}</div>`).join("") : `<p class="muted">No check runs returned for the latest main commit.</p>`;
-  $("main-checks").innerHTML = statusMarkup + list + ([errors.mainCommit, errors.mainChecks, errors.mainStatus].filter(Boolean).length ? `<p class="error-text">${esc([errors.mainCommit, errors.mainChecks, errors.mainStatus].filter(Boolean).join(" "))}</p>` : "");
-}
-
-function reviewState(reviews = []) {
-  const latest = new Map();
-  for (const review of reviews) if (review.user?.login && review.state) latest.set(review.user.login, review.state);
-  const values = [...latest.values()];
-  if (values.includes("CHANGES_REQUESTED")) return "CHANGES REQUESTED";
-  if (values.includes("APPROVED")) return "APPROVED";
-  if (values.length) return "COMMENTED / PENDING";
-  return "NO APPROVAL RECORDED";
-}
-
-function getPrModel(pr, data, errors) {
-  const checks = data.pullChecks?.[pr.number] ?? [];
-  const behindBy = Object.hasOwn(data.pullFreshness ?? {}, pr.number) ? data.pullFreshness[pr.number] : null;
-  const evidenceFresh = Boolean(snapshot?.fetchedAt && freshness(snapshot.fetchedAt).state === "FRESH");
-  const readiness = classifyReadiness({ checks, mergeable: typeof pr.mergeable === "boolean" ? pr.mergeable : null, behindBy, evidenceFresh, requiredChecksKnown: false, isDraft: Boolean(pr.draft) });
-  const checkStatus = checks.length ? readiness.checkStatus : STATUS.UNKNOWN;
-  return { pr, checks, behindBy, readiness, checkStatus, review: reviewState(data.pullReviews?.[pr.number] ?? []), detailError: [errors[`pullChecks.${pr.number}`], errors[`pullReviews.${pr.number}`], errors[`pullFreshness.${pr.number}`]].filter(Boolean) };
-}
-
-function renderPullRequests() {
-  if (!snapshot) return;
-  const { data, errors } = snapshot;
-  const all = Array.isArray(data.pulls) ? data.pulls : [];
-  const filterState = $("pr-state").value;
-  const readinessFilter = $("pr-readiness").value;
-  const checkFilter = $("pr-checks").value;
-  const authorFilter = $("pr-author").value;
-  const draftFilter = $("pr-draft").value;
-  const labelFilter = $("pr-label").value;
-  const models = all.filter(pr => filterState === "all" || pr.state === filterState).map(pr => getPrModel(pr, data, errors));
-  const authors = [...new Set(models.map(m => m.pr.user?.login).filter(Boolean))].sort();
-  const labels = [...new Set(models.flatMap(m => (m.pr.labels || []).map(label => label.name)).filter(Boolean))].sort();
-  const select = $("pr-author"); const current = select.value;
-  select.innerHTML = `<option value="all">All authors</option>` + authors.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
-  if (authors.includes(current)) select.value = current;
-  const labelSelect = $("pr-label"); const selectedLabel = labelSelect.value;
-  labelSelect.innerHTML = `<option value="all">All labels</option>` + labels.map(label => `<option value="${esc(label)}">${esc(label)}</option>`).join("");
-  if (labels.includes(selectedLabel)) labelSelect.value = selectedLabel;
-  const filtered = models.filter(m => (readinessFilter === "all" || m.readiness.classification === readinessFilter) && (checkFilter === "all" || m.checkStatus === checkFilter) && (authorFilter === "all" || m.pr.user?.login === authorFilter) && (draftFilter === "all" || (draftFilter === "draft" ? m.pr.draft : !m.pr.draft)) && (labelFilter === "all" || (m.pr.labels || []).some(label => label.name === labelFilter)));
-  $("pr-summary").textContent = `${filtered.length} shown · ${models.length} retrieved`;
-  if (!filtered.length) { $("pr-list").innerHTML = `<div class="empty-state">No pull requests match these filters.</div>`; return; }
-  $("pr-list").innerHTML = filtered.map(m => {
-    const pr = m.pr;
-    const checkRows = m.checks.slice(0, 8).map(c => `<span class="check-chip">${esc(c.name)} · ${esc(normalizeCheck(c))}</span>`).join("");
-    const labelRows = (pr.labels || []).map(label => `<span class="check-chip">${esc(label.name)}</span>`).join("");
-    const mergeState = pr.mergeable === false ? (pr.mergeable_state === "dirty" ? "MERGE CONFLICT" : "NOT MERGEABLE (reason unknown)") : pr.mergeable === true ? "MERGEABLE" : "UNKNOWN";
-    const behind = m.behindBy === null ? "Base freshness unknown" : m.behindBy > 0 ? `${m.behindBy} commit(s) behind base` : "Not behind base";
-    return `<article class="pr-card"><div class="pr-top"><div><div class="pr-kicker">PR #${esc(pr.number)} · ${esc(pr.state)}${pr.draft ? " · DRAFT" : ""}</div><h3>${link(pr.html_url, pr.title || `Pull request ${pr.number}`)}</h3></div>${pill(m.readiness.classification)}</div><div class="pr-meta"><span>By ${esc(pr.user?.login || "Unknown")}</span><span>${esc(pr.base?.ref || "?")} ← ${esc(pr.head?.ref || "?")}</span><span>Created ${esc(date(pr.created_at))}</span><span>Updated ${esc(date(pr.updated_at))}</span><span>Mergeability: ${esc(mergeState)}</span></div><div class="pr-status-row">${pill(m.checkStatus)}<span>Review: ${esc(m.review)}</span><span>${esc(behind)}</span></div><div class="check-chips">${labelRows}${checkRows || `<span class="muted">No check-run evidence retrieved.</span>`}</div><details><summary>Readiness evidence</summary><ul>${m.readiness.reasons.map(r => `<li>${esc(r)}</li>`).join("")}${m.detailError.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p>Checks retrieved: ${m.checks.length}. Approval is not inferred from CI. Human owner verification remains required.</p></details></article>`;
-  }).join("");
-}
-
-function runState(run) {
-  if (run.status && run.status !== "completed") return ["in_progress", "queued", "requested", "waiting", "pending"].includes(run.status) ? STATUS.PENDING : STATUS.UNKNOWN;
-  switch (run.conclusion) { case "success": return STATUS.PASSING; case "failure": case "timed_out": case "action_required": return STATUS.FAILING; case "cancelled": return STATUS.CANCELLED; case "skipped": case "neutral": return STATUS.SKIPPED; default: return STATUS.UNKNOWN; }
-}
-function renderWorkflows() {
-  const runs = snapshot?.data?.runs?.workflow_runs ?? [];
-  const filter = $("run-filter").value;
-  const filtered = runs.filter(run => filter === "all" || (filter === "unknown" ? runState(run) === STATUS.UNKNOWN : filter === "in_progress" ? run.status === "in_progress" : run.conclusion === filter));
-  if (!filtered.length) { $("workflow-list").innerHTML = `<div class="empty-state">No workflow runs match this filter.</div>`; return; }
-  $("workflow-list").innerHTML = `<table><thead><tr><th>Workflow</th><th>Branch / SHA</th><th>Event</th><th>Status</th><th>Started</th><th>Completed</th><th>Duration</th></tr></thead><tbody>${filtered.map(run => { const end = Date.parse(run.updated_at || ""); const start = Date.parse(run.run_started_at || run.created_at || ""); const duration = Number.isFinite(end) && Number.isFinite(start) && end >= start ? `${Math.round((end-start)/1000)}s` : "—"; const jobs = snapshot.data.failedJobs?.[run.id] ?? []; const runJobs = snapshot.data.workflowJobs?.[run.id] ?? []; const jobSummary = runJobs.map(job => `${job.name}: ${job.conclusion || job.status || "unknown"}`).join("; "); return `<tr><td data-label="Workflow">${link(run.html_url, run.name || `Run ${run.id}`)}<small>Run ${esc(run.id)}${jobs.length ? `<br>Failed jobs: ${esc(jobs.join(", "))}` : jobSummary ? `<br>${esc(jobSummary)}` : ""}</small></td><td data-label="Branch / SHA">${esc(run.head_branch || "?")}<small class="mono">${esc(shortSha(run.head_sha))}</small></td><td data-label="Event">${esc(run.event || "Unknown")}</td><td data-label="Status">${run.status && run.status !== "completed" ? `<span class="status-pill status-pending is-running">${esc(runState(run))}</span>` : pill(runState(run))}<small>${esc(run.status || "unknown")} / ${esc(run.conclusion || "no conclusion")}</small></td><td data-label="Started">${esc(date(run.run_started_at || run.created_at))}</td><td data-label="Completed">${esc(date(run.updated_at && run.status === "completed" ? run.updated_at : null))}</td><td data-label="Duration">${esc(duration)}</td></tr>`; }).join("")}</tbody></table>`;
-}
-function renderCommits() {
-  const commits = snapshot?.data?.commits;
-  if (!Array.isArray(commits) || !commits.length) { $("commit-list").innerHTML = `<div class="empty-state">No commit history was returned.</div>`; return; }
-  $("commit-list").innerHTML = `<table><thead><tr><th>Commit</th><th>Author</th><th>Date</th><th>Branch / PR association</th></tr></thead><tbody>${commits.map(c => `<tr><td data-label="Commit">${link(c.html_url, shortSha(c.sha))}<small>${esc((c.commit?.message || "").split("\n")[0])}</small></td><td data-label="Author">${esc(c.commit?.author?.name || c.author?.login || "Unknown")}</td><td data-label="Date">${esc(date(c.commit?.author?.date))}</td><td data-label="Branch / PR association"><span class="muted">main history · associated PR not retrieved</span></td></tr>`).join("")}</tbody></table>`;
-}
-function renderSecurity() {
-  const { data, errors } = snapshot;
-  const runs = data.runs?.workflow_runs ?? [];
-  const latest = new Map();
-  for (const run of runs) if (/production validation|audit go race|security|vuln|gosec|staticcheck/i.test(run.name || "")) if (!latest.has(run.name)) latest.set(run.name, run);
-  const rows = [...latest.values()].map(run => { const jobs = data.workflowJobs?.[run.id] || []; const steps = jobs.flatMap(job => (job.steps || []).map(step => ({ name: step.name, status: step.conclusion || step.status }))).filter(step => /govulncheck|gosec|staticcheck|pip-audit|bandit|pytest|go test|race|vet|build|security/i.test(step.name)); const stepText = steps.map(step => `${step.name}: ${step.status || "unknown"}`).join(" · "); return `<div class="stack-row"><div><strong>${esc(run.name)}</strong><small>${esc(run.head_branch || "?")} · ${esc(shortSha(run.head_sha))} · ${esc(date(run.updated_at))}${stepText ? `<br>${esc(stepText)}` : ""}</small></div>${pill(runState(run))}</div>`; }).join("");
-  const codeAlerts = Array.isArray(data.codeScanning) ? data.codeScanning : [];
-  const dependencyAlerts = Array.isArray(data.dependabot) ? data.dependabot : [];
-  const code = errors.codeScanning ? `Code scanning alerts: UNKNOWN — ${errors.codeScanning}` : `Code scanning alerts retrieved: ${codeAlerts.length}`;
-  const dependabot = errors.dependabot ? `Dependency alerts: UNKNOWN — ${errors.dependabot}` : `Dependency alerts retrieved: ${dependencyAlerts.length}`;
-  const codeRows = codeAlerts.map(alert => { const instance = alert.most_recent_instance || {}; return `<div class="stack-row"><div><strong>${esc(alert.rule?.id || `Code alert #${alert.number}`)}</strong><small>${esc(instance.location?.path || "Affected path unavailable")} · ${esc(alert.rule?.severity || "Severity unavailable")} · ${esc(alert.state || "Unknown")} · First observed ${esc(date(alert.created_at))} · Human review required</small></div>${link(alert.html_url, `#${alert.number}`)}</div>`; }).join("");
-  const dependencyRows = dependencyAlerts.map(alert => `<div class="stack-row"><div><strong>${esc(alert.security_advisory?.ghsa_id || alert.security_advisory?.cve_id || `Dependency alert #${alert.number}`)}</strong><small>${esc(alert.dependency?.package?.name || "Package unavailable")} · ${esc(alert.security_vulnerability?.severity || "Severity unavailable")} · ${esc(alert.state || "Unknown")} · First observed ${esc(date(alert.created_at))} · Human review required</small></div>${link(alert.html_url, `#${alert.number}`)}</div>`).join("");
-  $("security-list").innerHTML = `<article class="pr-card"><h3>Workflow evidence</h3>${rows || `<p class="muted">No matching workflow runs in the retrieved history.</p>`}<p class="fine-print">A workflow conclusion describes that run only; it does not prove the repository is vulnerability-free.</p></article><article class="pr-card"><h3>Code scanning alerts</h3><p>${esc(code)}</p>${codeRows || `<p class="muted">No alert detail returned, or the alert endpoint is unavailable.</p>`}</article><article class="pr-card"><h3>Dependency alerts</h3><p>${esc(dependabot)}</p>${dependencyRows || `<p class="muted">No alert detail returned, or the alert endpoint is unavailable.</p>`}<p class="fine-print">An HTTP 403/404 is treated as unavailable, not zero findings. Scanner findings require human triage and are not automatically confirmed vulnerabilities.</p></article><article class="pr-card"><h3>Documented security posture</h3><p>${link("https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/main/SECURITY_STATUS.md", "SECURITY_STATUS.md")}: repository explicitly states NOT PRODUCTION-READY and records scanner execution limitations.</p></article>`;
-}
-function renderCapabilities() {
-  $("protocol-list").innerHTML = capabilities.map(item => `<article class="capability-card"><div class="capability-top"><h3>${esc(item.name)}</h3>${pill(item.state)}</div><p>${esc(item.scope)}</p>${link(item.evidence, "View source evidence")}</article>`).join("");
+let refreshTimer = null;
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
+const formatDate = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString() : "Unknown";
+const shortSha = value => value ? String(value).slice(0, 12) : "Unknown";
+const githubLink = (url, label) => {
+  try { const parsed = new URL(url); if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") return esc(label); return '<a class="text-link" href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' ↗</a>'; }
+  catch { return esc(label); }
+};
+const pill = value => {
+  const key = String(value ?? "UNKNOWN").toLowerCase().replaceAll("_", "-").replaceAll(" ", "-");
+  return '<span class="status-pill status-' + esc(key) + '">' + esc(value ?? "UNKNOWN") + '</span>';
+};
+function setText(id, value) { const element = $(id); if (element) element.textContent = value === null || value === undefined || value === "" ? "Unknown" : String(value); }
+function setStatus(id, value) { const element = $(id); if (!element) return; element.textContent = value; element.className = "status-pill status-" + String(value).toLowerCase().replaceAll("_", "-").replaceAll(" ", "-"); }
+function setAlert(message, hidden = false) { const alert = $("alert"); if (!alert) return; alert.textContent = message; alert.hidden = hidden; }
+function getData() { return snapshot?.data ?? {}; }
+function getErrors() { return snapshot?.errors ?? {}; }
+function dateOfCommit(commit) { return commit?.commit?.author?.date || commit?.commit?.committer?.date || null; }
+function overallState() {
+  const errors = Object.keys(getErrors());
+  if (!snapshot) return { label: "Awaiting first response", kind: "unknown", detail: "No repository snapshot is available yet." };
+  if (snapshot.rateLimited) return { label: "Rate limited", kind: "failing", detail: "GitHub has paused requests. The last good snapshot is retained." };
+  if (errors.length) return { label: "Partial evidence", kind: "pending", detail: errors.length + " source(s) unavailable. Last good values are retained where possible." };
+  if (snapshot.cached) return { label: "Cached snapshot", kind: "unknown", detail: "Showing locally saved evidence; refresh is not needed yet." };
+  return { label: "Connected", kind: "passing", detail: "Repository data retrieved from the public GitHub REST API." };
 }
 function renderOverview() {
-  const { data, errors, rateLimit } = snapshot;
+  const data = getData(), errors = getErrors(), rate = snapshot?.rateLimit ?? getRateLimit();
+  const state = overallState();
+  setText("overall-status", state.label);
+  setText("status-description", state.detail + " No live blockchain node connection is implied.");
+  const dot = $("hero-connection-dot");
+  if (dot) dot.className = "api-dot " + (state.kind === "passing" ? "api-dot-connected" : state.kind === "failing" ? "api-dot-failed" : state.kind === "pending" ? "api-dot-partial" : "");
+  setStatus("connection", state.label.toUpperCase());
+  const stamp = snapshot?.fetchedAt;
+  setText("last-updated", formatDate(stamp));
+  const age = freshness(stamp);
+  setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
+  setText("rate-limit", rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
+  setText("rate-reset", rate?.reset ? "Reset " + formatDate(rate.reset) : "Rate-limit reset time unavailable");
   const repo = data.repository ?? {};
   const commit = data.mainCommit ?? {};
-  $("default-branch").textContent = repo.default_branch || "Unknown";
-  $("visibility").textContent = repo.visibility ? `${repo.visibility} repository` : "Visibility unavailable";
-  $("main-sha").textContent = shortSha(commit.sha);
-  $("hero-main-sha").textContent = commit.sha ? shortSha(commit.sha) : "Unavailable";
-  $("main-date").textContent = date(commit.commit?.author?.date || commit.commit?.committer?.date);
-  setMetric("open-pr-count", Array.isArray(data.pulls) ? data.pulls.filter(pr => pr.state === "open").length : "Unknown");
-  const issues = Array.isArray(data.issues) ? data.issues.filter(i => !i.pull_request) : null;
-  setMetric("open-issue-count", issues ? issues.length : "Unknown");
-  setMetric("branch-count", Array.isArray(data.branches) ? `${data.branches.length}${data.branches.length >= 100 ? "+" : ""}` : "Unknown");
-  $("rate-limit").textContent = rateLimit.remaining === null ? "Unknown" : `${rateLimit.remaining} / ${rateLimit.limit ?? "?"}`;
-  $("rate-reset").textContent = rateLimit.reset ? `Resets ${date(rateLimit.reset)}` : "Reset time unavailable";
-  const mainBranch = Array.isArray(data.branches) ? data.branches.find(branch => branch.name === "main") : null;
-  $("branch-protection").textContent = mainBranch ? (mainBranch.protected ? "Protected (policy details not retrieved)" : "Not protected in branch listing") : "UNKNOWN / unavailable";
-  $("security-posture").textContent = errors.codeScanning || errors.dependabot ? "UNKNOWN — alert access incomplete" : "Alert endpoints responded; workflow and source review still required";
-  renderMainChecks(data, errors);
+  const pulls = data.pulls;
+  const issues = data.issues;
+  setText("default-branch", repo.default_branch);
+  setText("health-default-branch", repo.default_branch);
+  setText("visibility", repo.visibility ? repo.visibility + " repository" : "Visibility unknown");
+  setText("health-visibility", repo.visibility);
+  setText("open-pr-count", errors.pulls && !Array.isArray(pulls) ? "Unknown" : Array.isArray(pulls) ? pulls.length : "Unknown");
+  setText("open-issue-count", errors.issues && !Array.isArray(issues) ? "Unknown" : Array.isArray(issues) ? issues.filter(item => !item.pull_request).length : "Unknown");
+  setText("hero-main-sha", shortSha(commit.sha));
+  setText("main-sha", shortSha(commit.sha));
+  setText("main-date", formatDate(dateOfCommit(commit)));
+  const branches = data.branches;
+  setText("branch-count", Array.isArray(branches) ? String(branches.length) + (branches.length === 100 ? "+" : "") : "Unknown");
+  const mainBranch = Array.isArray(branches) ? branches.find(item => item.name === "main") : null;
+  setText("branch-protection", mainBranch ? (mainBranch.protected ? "Protected · policy unknown" : "Not protected") : errors.branches ? "Unknown · " + errors.branches : "Unknown");
+  setText("security-posture", "Unknown · alert evidence not loaded");
+  renderMainChecks();
 }
-
-function setMetric(id, value) {
-  const element = $(id);
-  if (!element) return;
-  const next = String(value ?? "Unknown");
-  if (!/^[0-9]+$/.test(next)) { element.textContent = next; return; }
-  const target = Number(next);
-  const currentText = String(element.textContent ?? "").trim();
-  const start = /^[0-9]+$/.test(currentText) ? Number(currentText) : 0;
-  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  if (reduced || typeof globalThis.requestAnimationFrame !== "function" || start === target) { element.textContent = next; return; }
-  const began = globalThis.performance?.now?.() ?? Date.now();
-  const tick = now => {
-    const progress = Math.min(1, (now - began) / 420);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    element.textContent = String(Math.round(start + (target - start) * eased));
-    if (progress < 1) globalThis.requestAnimationFrame(tick);
-  };
-  globalThis.requestAnimationFrame(tick);
-}
-
-function renderReadiness() {
-  const { data, errors } = snapshot;
-  const pr = (data.pulls || []).find(item => item.number === 34);
-  const statusEl = $("readiness-status");
-  const summaryEl = $("readiness-summary");
-  const evidenceEl = $("readiness-evidence");
-  if (!pr) {
-    statusEl.textContent = "UNKNOWN";
-    statusEl.className = "status-pill status-unknown";
-    summaryEl.textContent = "PR #34 was not present in the retrieved pull-request data. No readiness conclusion is available.";
-    evidenceEl.innerHTML = "<li>Pull-request data unavailable or PR #34 was outside the retrieved result set.</li>";
-    for (const id of ["readiness-checks", "readiness-mergeability", "readiness-freshness", "readiness-draft"]) $(id).textContent = "UNKNOWN";
+function renderMainChecks() {
+  const target = $("main-checks"), checks = getData().mainChecks;
+  if (!target) return;
+  if (!Array.isArray(checks)) {
+    target.innerHTML = '<p class="muted">' + esc(getErrors().mainChecks || "Check evidence unavailable.") + '</p>';
+    setText("main-check-status", "Unknown");
+    setText("main-check-count", "Evidence unavailable");
     return;
   }
-  const model = getPrModel(pr, data, errors);
-  statusEl.textContent = model.readiness.classification;
-  statusEl.className = "status-pill status-" + model.readiness.classification.toLowerCase().replaceAll(" ", "-");
-  summaryEl.textContent = "PR #34 · " + (pr.title || "Untitled pull request") + " · " + (pr.draft ? "Draft" : "Ready for review");
-  $("readiness-checks").textContent = model.checkStatus;
-  $("readiness-mergeability").textContent = pr.mergeable === true ? "MERGEABLE" : pr.mergeable === false ? "NOT MERGEABLE" : "UNKNOWN";
-  $("readiness-freshness").textContent = model.behindBy === null ? "UNKNOWN" : model.behindBy > 0 ? model.behindBy + " commit(s) behind" : "Current with base";
-  $("readiness-draft").textContent = pr.draft ? "DRAFT" : "READY FOR REVIEW";
-  const reasons = [...model.readiness.reasons, ...model.detailError];
-  evidenceEl.innerHTML = reasons.map(reason => "<li>" + esc(reason) + "</li>").join("") || "<li>No additional reasons were returned.</li>";
+  const state = aggregateChecks(checks);
+  target.innerHTML = checks.length ? checks.slice(0, 12).map(item =>
+    '<div class="evidence-row"><span>' + esc(item.name || "Unnamed check") + '</span>' + pill(normalizeCheck(item)) + '</div>'
+  ).join("") : '<p class="muted">No check runs returned. This is not proof that required checks are configured.</p>';
+  setText("main-check-status", checks.length ? state : "Unknown");
+  setText("main-check-count", checks.length + " observed check run(s)");
 }
-
-function setupNavigationAndMotion() {
-  const toggle = $("mobile-nav-toggle");
-  const mobileNav = $("mobile-nav");
-  if (toggle && mobileNav) {
-    toggle.addEventListener("click", () => {
-      mobileNav.hidden = !mobileNav.hidden;
-      toggle.setAttribute("aria-expanded", String(!mobileNav.hidden));
-      toggle.setAttribute("aria-label", mobileNav.hidden ? "Open section navigation" : "Close section navigation");
-    });
-    for (const anchor of (mobileNav.querySelectorAll?.("a") ?? [])) {
-      anchor.addEventListener("click", () => {
-        mobileNav.hidden = true;
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open section navigation");
-      });
-    }
-  }
-  const links = [...(document.querySelectorAll?.("[data-section-link]") ?? [])];
-  const sections = [...(document.querySelectorAll?.(".reveal-section[id]") ?? [])];
-  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const activate = id => {
-    for (const linkElement of links) {
-      const active = linkElement.getAttribute("href") === "#" + id;
-      linkElement.classList.toggle("is-active", active);
-      if (active) linkElement.setAttribute("aria-current", "location");
-      else linkElement.removeAttribute("aria-current");
-    }
-  };
-  if (links.length) {
-    for (const linkElement of links) linkElement.addEventListener("click", () => activate(linkElement.getAttribute("href")?.slice(1) || ""));
-    activate("overview");
-  }
-  if (typeof globalThis.IntersectionObserver === "function" && sections.length) {
-    if (!reduced) document.documentElement.classList.add("motion-ready");
-    const observer = new globalThis.IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        if (!reduced) entry.target.classList.add("is-visible");
-        activate(entry.target.id);
-      }
-    }, { rootMargin: "-12% 0px -58% 0px", threshold: [0, 0.15, 0.35] });
-    for (const section of sections) observer.observe(section);
-  } else {
-    for (const section of sections) section.classList.add("is-visible");
+function runState(run) {
+  if (run?.status && run.status !== "completed") return ["queued","in_progress","requested","waiting","pending"].includes(run.status) ? STATUS.PENDING : STATUS.UNKNOWN;
+  switch (run?.conclusion) {
+    case "success": return STATUS.PASSING;
+    case "failure": case "timed_out": case "action_required": case "startup_failure": return STATUS.FAILING;
+    case "cancelled": return STATUS.CANCELLED;
+    case "skipped": case "neutral": return STATUS.SKIPPED;
+    default: return STATUS.UNKNOWN;
   }
 }
-
-function renderAll() { renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderSecurity(); renderReadiness(); }
-
+function renderPullRequests() {
+  const target = $("pr-list"); if (!target) return;
+  const pulls = getData().pulls;
+  if (!Array.isArray(pulls)) { target.innerHTML = '<p class="muted">' + esc(getErrors().pulls || "Pull-request data unavailable. No empty-state conclusion can be made.") + '</p>'; setText("pr-summary", "Unknown"); return; }
+  const authorFilter = $("pr-author")?.value ?? "all";
+  const draftFilter = $("pr-draft")?.value ?? "all";
+  const filtered = pulls.filter(pr => (authorFilter === "all" || pr.user?.login === authorFilter) && (draftFilter === "all" || (draftFilter === "draft" ? pr.draft : !pr.draft)));
+  const authors = [...new Set(pulls.map(pr => pr.user?.login).filter(Boolean))].sort();
+  const author = $("pr-author");
+  if (author) { const old = author.value; author.innerHTML = '<option value="all">All authors</option>' + authors.map(name => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join(""); author.value = authors.includes(old) ? old : "all"; }
+  setText("pr-summary", filtered.length + " shown");
+  if (!filtered.length) { target.innerHTML = '<div class="empty-state">No pull requests match these filters.</div>'; return; }
+  target.innerHTML = filtered.map(pr => {
+    const detail = snapshot.details?.prs?.[pr.number];
+    const checkState = detail?.checks ? aggregateChecks(detail.checks) : "UNKNOWN";
+    const review = detail?.reviews ? reviewState(detail.reviews) : "Not loaded";
+    const behind = detail?.behindBy === null || detail?.behindBy === undefined ? "Not checked" : detail.behindBy + " commit(s) behind";
+    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(pr.html_url, "PR #" + pr.number + " · " + (pr.title || "Untitled pull request")) + '</h4><p>' + esc(pr.head?.ref || "Unknown") + ' → ' + esc(pr.base?.ref || "Unknown") + ' · ' + esc(pr.user?.login || "Unknown author") + ' · ' + (pr.draft ? "Draft" : "Ready for review") + '</p></div>' + pill(detail ? checkState : "UNKNOWN") + '</div><p>Mergeability: ' + esc(pr.mergeable === true ? "Mergeable" : pr.mergeable === false ? "Not mergeable" : "Unknown") + ' · Review: ' + esc(review) + ' · Base freshness: ' + esc(behind) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="pr-details" data-pr="' + esc(pr.number) + '">' + (detail ? "Refresh review evidence" : "Load checks & review evidence") + '</button></div>' + (detail?.errors?.some(Boolean) ? '<div class="details-output">' + esc(detail.errors.filter(Boolean).join(" · ")) + '</div>' : "") + (detail ? '<div class="details-output">Observed checks: ' + esc(detail.checks?.length ?? "Unknown") + ' · Base freshness: ' + esc(behind) + '. Required-check policy remains Unknown.</div>' : "") + '</article>';
+  }).join("");
+}
+function reviewState(reviews) {
+  const latest = new Map();
+  for (const review of reviews ?? []) if (review.user?.login && review.state) latest.set(review.user.login, review.state);
+  const values = [...latest.values()];
+  if (values.includes("CHANGES_REQUESTED")) return "Changes requested";
+  if (values.includes("APPROVED")) return "Approved";
+  return values.length ? "Commented / pending" : "No approval recorded";
+}
+function renderWorkflows() {
+  const target = $("workflow-list"); if (!target) return;
+  const runs = getData().runs?.workflow_runs;
+  if (!Array.isArray(runs)) { target.innerHTML = '<p class="muted">' + esc(getErrors().runs || "Workflow data unavailable. No empty-state conclusion can be made.") + '</p>'; setText("run-summary", "Unknown"); return; }
+  const filter = $("run-filter")?.value ?? "all";
+  const filtered = runs.filter(run => filter === "all" || (filter === "unknown" ? runState(run) === STATUS.UNKNOWN : filter === "in_progress" ? run.status === "in_progress" : run.conclusion === filter));
+  setText("run-summary", filtered.length + " shown · " + runs.length + " retrieved");
+  if (!filtered.length) { target.innerHTML = '<div class="empty-state">No workflow runs match this filter.</div>'; return; }
+  target.innerHTML = filtered.map(run => {
+    const jobs = snapshot.details?.runs?.[run.id];
+    const conclusion = runState(run);
+    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(run.html_url, run.name || "Workflow run") + '</h4><p>Run ' + esc(run.id) + ' · ' + esc(run.head_branch || "Unknown branch") + ' · ' + esc(shortSha(run.head_sha)) + '</p></div>' + pill(conclusion) + '</div><p>' + esc(run.event || "Unknown event") + ' · Updated ' + esc(formatDate(run.updated_at || run.created_at)) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="run-jobs" data-run="' + esc(run.id) + '">' + (jobs ? "Refresh job evidence" : "Load job details") + '</button></div>' + (jobs ? '<div class="details-output">' + jobs.map(job => esc(job.name || "Unnamed job") + ": " + esc(job.conclusion || job.status || "Unknown")).join(" · ") + '</div>' : "") + '</article>';
+  }).join("");
+}
+function renderReadiness() {
+  const pr = (getData().pulls ?? []).find(item => item.number === 34);
+  const detail = pr ? snapshot.details?.prs?.[34] : null;
+  if (!pr || !detail) {
+    setStatus("readiness-status", "UNKNOWN");
+    setText("readiness-summary", pr ? "PR #34 details have not been loaded. No readiness conclusion is available." : "PR #34 is not present in the retrieved open pull-request page.");
+    const list = $("readiness-evidence");
+    if (list) list.innerHTML = "<li>Checks, review state and base freshness remain Unknown until requested.</li><li>Required-check policy and human security sign-off are not inferred.</li>";
+    return;
+  }
+  const result = classifyReadiness({
+    checks: detail.checks ?? [], mergeable: typeof pr.mergeable === "boolean" ? pr.mergeable : null,
+    behindBy: detail.behindBy, evidenceFresh: freshness(snapshot.fetchedAt).state === "FRESH",
+    requiredChecksKnown: false, isDraft: Boolean(pr.draft)
+  });
+  setStatus("readiness-status", result.classification);
+  setText("readiness-summary", "PR #34 · " + (pr.title || "Untitled") + " · " + (pr.draft ? "Draft" : "Ready for review"));
+  const list = $("readiness-evidence");
+  if (list) list.innerHTML = result.reasons.map(reason => "<li>" + esc(reason) + "</li>").join("") + "<li>Human approval and required-check policy remain outstanding evidence.</li>";
+}
+function renderCommitChart() {
+  const target = $("commit-chart"), commits = getData().commits;
+  if (!target) return;
+  if (!Array.isArray(commits) || commits.length === 0) { target.innerHTML = '<p class="muted">' + esc(getErrors().commits || "No dated commit records were returned.") + '</p>'; return; }
+  const now = new Date();
+  const days = Array.from({length:7}, (_, index) => {
+    const day = new Date(now); day.setHours(0,0,0,0); day.setDate(day.getDate() - (6 - index));
+    return { date:day, count:0, label:day.toLocaleDateString(undefined,{weekday:"short"}) };
+  });
+  for (const commit of commits) {
+    const stamp = dateOfCommit(commit);
+    if (!stamp) continue;
+    const day = new Date(stamp); day.setHours(0,0,0,0);
+    const bucket = days.find(item => item.date.getTime() === day.getTime());
+    if (bucket) bucket.count += 1;
+  }
+  const max = Math.max(1, ...days.map(day => day.count));
+  target.innerHTML = days.map(day => '<div class="chart-day"><strong>' + day.count + '</strong><div class="chart-bar-track"><div class="chart-bar" style="height:' + Math.max(day.count ? 5 : 2, Math.round(day.count / max * 62)) + 'px"></div></div><small>' + esc(day.label) + '</small></div>').join("");
+}
+function renderCommits() {
+  const commits = getData().commits;
+  setText("commit-total", Array.isArray(commits) ? commits.length + " records · first page" : "Unknown");
+  renderCommitChart();
+  const target = $("commit-list"); if (!target) return;
+  if (!Array.isArray(commits)) { target.innerHTML = '<p class="muted">' + esc(getErrors().commits || "Commit data unavailable.") + '</p>'; return; }
+  target.innerHTML = commits.slice(0,8).map(commit => '<div class="commit-item"><div><strong>' + githubLink(commit.html_url, shortSha(commit.sha)) + '</strong><small>' + esc((commit.commit?.message || "Commit message unavailable").split("\n")[0]) + '</small></div><small>' + esc(formatDate(dateOfCommit(commit))) + '</small></div>').join("") || '<p class="muted">No commit records returned.</p>';
+}
+function renderSecurity() {
+  const security = snapshot?.details?.security ?? {};
+  for (const [kind, id] of [["code-scanning","code-alert-list"],["dependabot","dependabot-list"]]) {
+    const stateId = kind === "code-scanning" ? "code-alert-state" : "dependabot-state";
+    const target = $(id); const record = security[kind];
+    if (!record) { setStatus(stateId, "NOT LOADED"); continue; }
+    if (record.error) { setStatus(stateId, "UNKNOWN"); if (target) target.innerHTML = '<p class="muted">' + esc(record.error) + '</p>'; continue; }
+    setStatus(stateId, "RETRIEVED");
+    if (target) target.innerHTML = Array.isArray(record.data) && record.data.length
+      ? record.data.slice(0,12).map(item => '<div class="evidence-row"><span>' + esc(item.rule?.id || item.security_advisory?.ghsa_id || item.dependency?.package?.name || "Alert #" + item.number) + '<small>' + esc(item.rule?.severity || item.security_vulnerability?.severity || item.state || "Severity unknown") + ' · ' + esc(item.state || "State unknown") + '</small></span>' + githubLink(item.html_url, "View") + '</div>').join("")
+      : Array.isArray(record.data) ? '<p class="muted">Zero alerts returned by this endpoint. This does not certify security.</p>' : '<p class="muted">Unknown response shape.</p>';
+  }
+}
+function renderCapabilities() {
+  const target = $("protocol-list"); if (!target) return;
+  const counts = {};
+  for (const item of capabilities) counts[item.state] = (counts[item.state] ?? 0) + 1;
+  const summary = $("protocol-summary");
+  if (summary) summary.innerHTML = Object.entries(counts).map(([state,count]) => '<span>' + esc(state) + ' · ' + count + '</span>').join("");
+  target.innerHTML = capabilities.map(item => {
+    const stateClass = String(item.state).toLowerCase().replaceAll("_","-").replaceAll(" ","-");
+    return '<article class="capability-card"><div class="capability-top"><h3>' + esc(item.name) + '</h3>' + pill(item.state) + '</div><p>' + esc(item.scope) + '</p>' + githubLink(item.evidence, "View source evidence") + '</article>';
+  }).join("");
+}
+function renderAll() {
+  renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderReadiness(); renderSecurity();
+}
 export async function refresh() {
   if (refreshing) return;
-  refreshing = true; $("refresh").disabled = true; $("refresh").textContent = "Refreshing…"; $("connection").textContent = "Refreshing"; $("connection").className = "status-pill status-pending";
+  refreshing = true;
+  const button = $("refresh");
+  if (button) { button.disabled = true; button.innerHTML = '<span aria-hidden="true">↻</span> Refreshing'; }
+  setStatus("connection", "REFRESHING");
+  const state = $("overall-status"); if (state) state.textContent = "Refreshing repository data";
+  const main = $("main"); if (main) main.setAttribute("aria-busy", "true");
   try {
     const result = await loadDashboardData();
-    const required = ["repository", "mainCommit", "pulls", "runs"];
-    const failedRequired = required.filter(key => result.errors[key]);
-    if (!snapshot || failedRequired.length < required.length) {
-      snapshot = { ...result, data: { ...(snapshot?.data || {}), ...result.data, pullChecks: { ...(snapshot?.data?.pullChecks || {}), ...(result.data.pullChecks || {}) }, pullReviews: { ...(snapshot?.data?.pullReviews || {}), ...(result.data.pullReviews || {}) }, pullFreshness: { ...(snapshot?.data?.pullFreshness || {}), ...(result.data.pullFreshness || {}) }, workflowJobs: { ...(snapshot?.data?.workflowJobs || {}), ...(result.data.workflowJobs || {}) }, failedJobs: { ...(snapshot?.data?.failedJobs || {}), ...(result.data.failedJobs || {}) } } };
-      if (Object.keys(result.errors).length === 0) { lastSuccess = result.fetchedAt || new Date().toISOString(); $("alert").hidden = true; }
-      else { $("alert").hidden = false; $("alert").textContent = `Partial GitHub API response. Unavailable sources: ${Object.keys(result.errors).join(", ")}. Previously retrieved data is retained where possible.`; }
-      renderAll();
-    } else {
-      $("alert").hidden = false; $("alert").textContent = "GitHub is unavailable. The last successfully retrieved snapshot is retained and marked stale.";
-    }
-    const stale = lastSuccess ? freshness(lastSuccess) : { state: "UNKNOWN" };
-    const partial = Object.keys(result.errors).length > 0;
-    $("hero-connection-dot").className = `api-dot ${partial ? "api-dot-partial" : "api-dot-connected"}`;
-    $("connection").textContent = partial ? "Partial data" : "Connected";
-    $("connection").className = `status-pill ${partial ? "status-unknown" : "status-passing"}`;
-    $("last-updated").textContent = lastSuccess ? date(lastSuccess) : "No complete refresh yet";
-    $("hero-refresh").textContent = lastSuccess ? date(lastSuccess) : "No successful refresh";
-    $("freshness-note").textContent = stale.state === "STALE" ? "Snapshot is stale (>5 minutes)." : partial ? "Some API sources are unavailable." : "Data refresh completed.";
-    $("data-source-state").textContent = `API refresh ${date(result.fetchedAt)} · ${Object.keys(result.errors).length} unavailable sub-source(s).`;
+    const previous = snapshot;
+    const data = { ...(previous?.data ?? {}), ...result.data };
+    const errors = { ...result.errors };
+    snapshot = {
+      data, errors, fetchedAt: result.fetchedAt ?? previous?.fetchedAt ?? null,
+      rateLimit: result.rateLimit, requestCount: result.requestCount,
+      cached: false, rateLimited: Object.values(errors).some(message => /rate limit|temporarily rate-limited/i.test(message)),
+      details: previous?.details ?? {}
+    };
+    if (Object.keys(errors).length) {
+      const first = Object.values(errors)[0];
+      setAlert("Partial GitHub response. " + first + " Previously retrieved values are retained and marked partial.", false);
+    } else setAlert("", true);
+    writeSnapshot(snapshot);
+    renderAll();
+    const status = overallState();
+    setText("data-source-state", "Last refresh " + formatDate(snapshot.fetchedAt) + " · " + result.requestCount + " of 8 maximum refresh requests used.");
+    if (snapshot.rateLimited) {
+      setStatus("connection", "RATE LIMITED");
+      setText("freshness-note", "Last good snapshot retained");
+    } else setStatus("connection", Object.keys(errors).length ? "PARTIAL" : "CONNECTED");
+    if (state) state.textContent = status.label;
   } catch (error) {
-    $("connection").textContent = "Unavailable"; $("connection").className = "status-pill status-failing";
-    $("hero-connection-dot").className = "api-dot api-dot-failed";
-    $("alert").hidden = false; $("alert").textContent = error?.message || "Unable to retrieve GitHub data.";
-    if (snapshot) { $("freshness-note").textContent = "Showing the last retrieved snapshot; it may be stale."; }
-  } finally { refreshing = false; $("refresh").disabled = false; $("refresh").textContent = "Refresh data"; }
+    const limited = Boolean(error?.rateLimited);
+    if (snapshot) {
+      snapshot.rateLimited = limited;
+      snapshot.errors = { ...(snapshot.errors ?? {}), refresh: error?.message ?? "Refresh failed." };
+      writeSnapshot(snapshot);
+      renderAll();
+    }
+    setStatus("connection", limited ? "RATE LIMITED" : "ERROR");
+    setAlert((error?.message ?? "Unable to refresh GitHub data.") + (snapshot ? " Last good snapshot remains available." : ""), false);
+    setText("overall-status", limited ? "Rate limited" : "Refresh failed");
+    setText("freshness-note", "Showing last good snapshot");
+  } finally {
+    refreshing = false;
+    if (button) { button.disabled = false; button.innerHTML = '<span aria-hidden="true">↻</span> Refresh'; }
+    if (main) main.setAttribute("aria-busy", "false");
+  }
 }
-
-$("refresh").addEventListener("click", refresh);
-for (const id of ["pr-state", "pr-readiness", "pr-checks", "pr-author", "pr-draft", "pr-label"]) $(id).addEventListener("change", renderPullRequests);
-$("run-filter").addEventListener("change", renderWorkflows);
+async function loadPrDetails(number) {
+  const pr = (getData().pulls ?? []).find(item => item.number === Number(number));
+  if (!pr) return;
+  const button = document.querySelector?.('[data-action="pr-details"][data-pr="' + number + '"]');
+  if (button) { button.disabled = true; button.textContent = "Loading evidence…"; }
+  try {
+    const detail = await loadPullRequestDetails(pr);
+    snapshot.details ??= {}; snapshot.details.prs ??= {}; snapshot.details.prs[number] = detail;
+    writeSnapshot(snapshot); renderPullRequests(); renderReadiness();
+  } catch (error) {
+    snapshot.details ??= {}; snapshot.details.prs ??= {}; snapshot.details.prs[number] = { errors:[error?.message ?? "Unavailable"] };
+    renderPullRequests(); renderReadiness();
+  }
+}
+async function loadRunJobs(runId) {
+  const button = document.querySelector?.('[data-action="run-jobs"][data-run="' + runId + '"]');
+  if (button) { button.disabled = true; button.textContent = "Loading jobs…"; }
+  try {
+    const jobs = await loadWorkflowJobs(runId);
+    snapshot.details ??= {}; snapshot.details.runs ??= {}; snapshot.details.runs[runId] = jobs;
+    writeSnapshot(snapshot); renderWorkflows();
+  } catch (error) {
+    snapshot.details ??= {}; snapshot.details.runs ??= {}; snapshot.details.runs[runId] = [{name:error?.message ?? "Job details unavailable",status:"unknown"}];
+    renderWorkflows();
+  }
+}
+async function loadAlerts(kind) {
+  const buttonId = kind === "code-scanning" ? "load-code-alerts" : "load-dependabot";
+  const stateId = kind === "code-scanning" ? "code-alert-state" : "dependabot-state";
+  const button = $(buttonId);
+  if (button) { button.disabled = true; button.textContent = "Loading evidence…"; }
+  setStatus(stateId, "LOADING");
+  try {
+    const data = await loadSecurityAlerts(kind);
+    snapshot.details ??= {}; snapshot.details.security ??= {};
+    snapshot.details.security[kind] = { data: Array.isArray(data) ? data : null };
+    if (kind === "code-scanning") setText("security-posture", "Code-scanning endpoint responded; review findings");
+    else setText("security-posture", "Dependabot endpoint responded; review findings");
+  } catch (error) {
+    snapshot.details ??= {}; snapshot.details.security ??= {};
+    snapshot.details.security[kind] = { error: error?.message ?? "Security evidence unavailable." };
+  } finally {
+    writeSnapshot(snapshot); renderSecurity();
+    if (button) { button.disabled = false; button.textContent = kind === "code-scanning" ? "Refresh code-scanning evidence" : "Refresh dependency evidence"; }
+  }
+}
+function setupNavigation() {
+  const toggle = $("mobile-nav-toggle"), menu = $("mobile-nav");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute("aria-expanded", String(!menu.hidden));
+      toggle.setAttribute("aria-label", menu.hidden ? "Open section navigation" : "Close section navigation");
+    });
+    menu.addEventListener("click", event => {
+      if (event.target?.closest?.("a")) {
+        menu.hidden = true; toggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  const links = [...(document.querySelectorAll?.("[data-section-link]") ?? [])];
+  const sections = [...(document.querySelectorAll?.(".section[id],.overview-section[id]") ?? [])];
+  const activate = id => links.forEach(link => {
+    const active = link.getAttribute("href") === "#" + id;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "location"); else link.removeAttribute("aria-current");
+  });
+  links.forEach(link => link.addEventListener("click", () => activate(link.getAttribute("href")?.slice(1) ?? "")));
+  activate("overview");
+  if (typeof globalThis.IntersectionObserver === "function" && sections.length) {
+    const observer = new globalThis.IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) activate(entry.target.id);
+    }, { rootMargin:"-12% 0px -65% 0px", threshold:[0,.2] });
+    sections.forEach(section => observer.observe(section));
+  }
+}
+function setupActions() {
+  $("refresh")?.addEventListener("click", refresh);
+  $("refresh-interval")?.addEventListener("change", configureAutoRefresh);
+  $("pr-author")?.addEventListener("change", renderPullRequests);
+  $("pr-draft")?.addEventListener("change", renderPullRequests);
+  $("run-filter")?.addEventListener("change", renderWorkflows);
+  $("load-code-alerts")?.addEventListener("click", () => loadAlerts("code-scanning"));
+  $("load-dependabot")?.addEventListener("click", () => loadAlerts("dependabot"));
+  $("pr-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=pr-details]"); if (button) loadPrDetails(button.dataset.pr); });
+  $("workflow-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=run-jobs]"); if (button) loadRunJobs(button.dataset.run); });
+}
+function configureAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  const interval = Number($("refresh-interval")?.value ?? 900000);
+  if (interval > 0) refreshTimer = setInterval(() => {
+    if (document.visibilityState === "visible" && !snapshot?.rateLimited) refresh();
+  }, interval);
+}
 renderCapabilities();
-setupNavigationAndMotion();
-let refreshTimer = null;
-function configureAutoRefresh() { if (refreshTimer) clearInterval(refreshTimer); const interval = Number($("refresh-interval").value); if (interval > 0) refreshTimer = setInterval(() => { if (document.visibilityState === "visible") refresh(); }, interval); }
-$("refresh-interval").addEventListener("change", configureAutoRefresh);
+setupNavigation();
+setupActions();
 configureAutoRefresh();
-refresh();
+if (snapshot) {
+  snapshot.cached = snapshotIsFresh(snapshot);
+  renderAll();
+  if (snapshot.cached) {
+    setStatus("connection", "CACHED");
+    setText("overall-status", "Cached snapshot");
+    setText("status-description", "A recent successful snapshot was restored from this browser. No refresh request was needed.");
+    setText("data-source-state", "Restored from local browser storage · last verified " + formatDate(snapshot.fetchedAt));
+  } else refresh();
+} else refresh();
