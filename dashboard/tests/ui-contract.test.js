@@ -53,3 +53,11 @@ test("hero connection state and workflow activity indicators are evidence-driven
   assert.match(app, /is-running/);
   assert.match(css, /\.api-dot-connected/);
 });
+
+
+test("initial loading placeholders use restrained skeletons and retain readable labels", () => {
+  assert.match(html, /class="skeleton-line"/);
+  assert.match(html, /class="sr-only">Loading pull requests/);
+  assert.match(css, /@keyframes skeleton-shimmer/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.skeleton-line\{animation:none/);
+});

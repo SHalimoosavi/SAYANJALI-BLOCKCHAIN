@@ -90,6 +90,7 @@ The dashboard presentation adds a responsive navigation shell, an evidence-led c
 - Desktop section rail and keyboard-operable mobile navigation target the nine semantic dashboard sections.
 - The active section is tracked with IntersectionObserver; section reveals use the same observer and do not rely on scroll handlers.
 - Numeric metric transitions animate only values returned by the API. Missing or unknown values remain text states, not zero.
+- Initial API loading uses compact CSS skeleton placeholders; the reduced-motion mode removes their shimmer.
 - CSS entrance, hover, and running-state motion is decorative only. Reduced-motion preferences disable animation and reveal transitions.
 - Visible focus styles, skip navigation, status announcements, and responsive layouts remain available without motion.
 
