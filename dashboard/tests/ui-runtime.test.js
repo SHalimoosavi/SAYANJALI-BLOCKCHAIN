@@ -75,7 +75,7 @@ await test("first screen renders actual repository status, freshness and metrics
   assert.equal(elements.get("main-check-status").textContent,"PASSING");
   assert.match(elements.get("overall-status").textContent,/Published snapshot/);
   assert.equal(seen.length,0);
-  assert.match(elements.get("data-source-state").textContent,/no visitor GitHub API calls/);
+  assert.match(elements.get("data-source-state").textContent,/no browser GitHub API calls for summary values/);
   assert.notEqual(elements.get("last-updated").textContent,"Unknown");
   assert.equal(elements.get("freshness-note").textContent,"Fresh");
 });
