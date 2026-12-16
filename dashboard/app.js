@@ -1,5 +1,5 @@
 import {
-  loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
+  loadPublishedSnapshot, loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
   readSnapshot, writeSnapshot, snapshotIsFresh, getRateLimit
 } from "./github-api.js";
 import { STATUS, normalizeCheck, aggregateChecks, freshness } from "./status.js";
