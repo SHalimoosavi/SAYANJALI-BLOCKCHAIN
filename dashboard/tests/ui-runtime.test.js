@@ -80,7 +80,7 @@ await test("first screen renders actual repository status, freshness and metrics
 await test("refresh does not eagerly request PR reviews, workflow jobs or security alerts",()=>{
   assert.equal(seen.some(path=>path.endsWith("/reviews") || path.endsWith("/jobs") || path.includes("/security/") || path.endsWith("/code-scanning/alerts") || path.endsWith("/dependabot/alerts")),false);
 });
-await test("manual refresh preserves the last good snapshot and surfaces partial API failure",async()=>{
+await test("manual refresh preserves the last published snapshot when the static file is temporarily unavailable",async()=>{
   mode = "failure";
   await refresh();
   assert.match(elements.get("alert").textContent,/Published dashboard data is unavailable/);
