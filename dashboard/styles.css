@@ -88,7 +88,7 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 .metric-card strong{overflow-wrap:anywhere;font-size:22px;line-height:1.2;font-weight:680;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .metric-card small{grid-column:2;color:var(--quiet);font-size:8px}
 .main-commit-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 13px;border:1px solid var(--line-soft);border-radius:10px;background:#111d30}
-.main-commit-strip>div{display:grid;gap:3px;min-width:0}
+.hero-commit{display:flex;align-items:center;gap:10px;min-width:0}.hero-commit>span:last-child{display:grid;gap:3px;min-width:0}.hero-brand-tile{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:#fff;border:1px solid rgba(255,255,255,.7)}.hero-brand-tile img{display:block;width:40px;height:40px;object-fit:contain}.main-commit-strip>div{display:flex;align-items:center;gap:10px;min-width:0}
 .main-commit-strip strong{font-size:11px}
 .mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .text-link{color:#e6c477;text-decoration:none;font-size:10px;font-weight:650}
@@ -217,7 +217,7 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
   .metric-label{font-size:8px}
   .metric-card strong{font-size:18px}
   .metric-card small{font-size:7px}
-  .main-commit-strip{margin-top:8px;padding:8px 10px}
+  .main-commit-strip{margin-top:8px;padding:8px 10px}.hero-brand-tile{width:37px;height:37px}.hero-brand-tile img{width:34px;height:34px}
   .main-commit-strip strong{font-size:9px}
   .main-commit-strip .text-link{font-size:9px}
   .section{margin-top:28px}
