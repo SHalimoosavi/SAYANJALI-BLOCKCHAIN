@@ -34,7 +34,7 @@ function overallState() {
     const age = freshness(snapshot.generatedAt || snapshot.fetchedAt, Date.now(), PUBLISHED_STALE_AFTER_MS);
     return age.state === "STALE" ? {label:"Published snapshot · stale",kind:"pending",detail:"Showing the last successfully generated public repository snapshot. A newer scheduled refresh has not been published."} : {label:"Published snapshot",kind:"passing",detail:"Showing GitHub Actions generated public repository data. Visitors do not need GitHub API access."};
   }
-  if (errors.length) return { label: "Partial evidence", kind: "pending", detail: errors.length + " source(s) unavailable. Previously available values are retained where available." };
+  if (errors.length) return { label:"Partial evidence",kind:"pending",detail:errors.length + " source(s) unavailable. " + (snapshot.hasData ? "Previously available values remain visible." : "No previous snapshot is available.") };
   if (snapshot.cached) return { label: "Cached snapshot", kind: "unknown", detail: "Showing locally saved evidence; refresh is not needed yet." };
   return { label: "Connected", kind: "passing", detail: "Repository data retrieved from the public GitHub REST API." };
 }
