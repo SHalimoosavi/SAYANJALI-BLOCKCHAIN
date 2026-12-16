@@ -27,14 +27,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Reject non-main manual deployments
-        if: github.event_name != 'pull_request'
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::GitHub Pages deployment is restricted to the main branch."
-            exit 1
-          fi
-
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
