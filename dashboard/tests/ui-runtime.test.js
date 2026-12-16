@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 class FakeElement {
-  constructor(id) { this.id = id; this.innerHTML = ""; this.textContent = ""; this.value = ({ "pr-state": "open", "pr-readiness": "all", "pr-checks": "all", "pr-author": "all", "pr-draft": "all", "pr-label": "all", "run-filter": "all", "refresh-interval": "0" })[id] ?? ""; this.hidden = false; this.disabled = false; this.className = ""; this.listeners = {}; this.attributes = {}; }\n  setAttribute(name, value) { this.attributes[name] = String(value); }\n  getAttribute(name) { return this.attributes[name] ?? null; }
+  constructor(id) { this.id = id; this.innerHTML = ""; this.textContent = ""; this.value = ({ "pr-state": "open", "pr-readiness": "all", "pr-checks": "all", "pr-author": "all", "pr-draft": "all", "pr-label": "all", "run-filter": "all", "refresh-interval": "0" })[id] ?? ""; this.hidden = false; this.disabled = false; this.className = ""; this.listeners = {}; this.attributes = {}; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
   addEventListener(type, callback) { this.listeners[type] = callback; }
 }
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
-const elements = new Map(ids.map(id => [id, new FakeElement(id)]));\nelements.get("mobile-nav").hidden = true;
+const elements = new Map(ids.map(id => [id, new FakeElement(id)]));
+elements.get("mobile-nav").hidden = true;
 globalThis.document = { visibilityState: "visible", getElementById: id => elements.get(id) ?? new FakeElement(id) };
 globalThis.setInterval = () => 1;
 globalThis.clearInterval = () => {};

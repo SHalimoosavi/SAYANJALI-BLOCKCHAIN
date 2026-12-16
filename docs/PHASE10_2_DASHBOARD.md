@@ -1,4 +1,4 @@
-# Phase 10.2 — Engineering Dashboard V2
+# SAYANJALI BLOCKCHAIN — Engineering Dashboard (Phases 10.2–10.3)
 
 ## Scope and deployment model
 
