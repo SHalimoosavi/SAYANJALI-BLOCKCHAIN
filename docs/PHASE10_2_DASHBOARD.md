@@ -4,7 +4,7 @@
 
 The dashboard is a dependency-free static browser application in `dashboard/`. It reads public repository metadata from the GitHub REST API and is intentionally not a node API, wallet, block explorer, consensus control surface, or production-readiness certificate. No backend, credential, GitHub token, write permission, database, or browser storage is required.
 
-Open `dashboard/index.html` from a static HTTP server or publish the `dashboard/` directory through an approved static host. A `file://` origin may restrict module loading and fetch behavior; use a local static server for development. The repository currently reports GitHub Pages disabled, so this PR does not claim that the dashboard is deployed or publicly hosted.
+Open `dashboard/index.html` from a static HTTP server or publish the `dashboard/` directory through an approved static host. A `file://` origin may restrict module loading and fetch behavior; use a local static server for development. The Pages settings endpoint could not be independently read through the connected GitHub API integration. The deployment workflow is therefore configured separately, and no public deployment is claimed until a successful Pages deployment and HTTP verification are observed.
 
 ## Architecture
 
@@ -58,3 +58,23 @@ npm run check
 ```
 
 The static dashboard has no bundler or production compilation step. GitHub Actions runs the Node tests and JavaScript syntax checks on dashboard-related changes. This validates the dashboard code, not the Go blockchain or its production readiness.
+
+
+## GitHub Pages deployment (Phase 10.2.1)
+
+The dedicated workflow is `.github/workflows/dashboard-pages.yml`. It publishes only the contents of `dashboard/` as a GitHub Pages artifact; it never publishes the repository root.
+
+- Automatic deployment trigger: a push to `main` that changes `dashboard/**` or this workflow.
+- Manual trigger: `workflow_dispatch`, but a guard rejects every ref other than `refs/heads/main`. Pull-request events are not deployment triggers.
+- Build validation: Node tests, JavaScript syntax checks, YAML parsing, and local static-asset/path checks run before the artifact is uploaded.
+- Deployment: the official `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/deploy-pages` actions are used. Action references are pinned to the verified release versions recorded in the workflow.
+- Permissions: the build job receives read access to repository contents and Pages configuration access; only the deployment job receives `pages: write` and `id-token: write`. No repository secrets or personal access token are used.
+- Concurrency: deployments share the `github-pages` group and do not cancel an in-progress deployment.
+
+Before the first deployment, the repository owner must open **Repository → Settings → Pages → Build and deployment → Source → GitHub Actions** and save that source selection. The connected API integration could not verify or change this repository setting. Do not treat a successful pull-request validation run as a Pages deployment.
+
+Expected project-site URL after a successful deployment:
+
+`https://shalimoosavi.github.io/SAYANJALI-BLOCKCHAIN/`
+
+The HTML uses relative `./styles.css` and `./app.js` references, so these assets resolve beneath the project-site path. The dashboard makes public HTTPS requests directly to the fixed GitHub REST API; it contains no browser-side credential.
