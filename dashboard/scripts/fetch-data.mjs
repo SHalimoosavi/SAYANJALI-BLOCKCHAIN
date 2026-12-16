@@ -10,7 +10,7 @@ function requireShape(condition, message) {
   if (!condition) throw new Error("GitHub returned incomplete dashboard data: " + message);
 }
 
-export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fetch, now = () => new Date() } = {}) {
+export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fetch, now = () => new Date(), runId = process.env.GITHUB_RUN_ID } = {}) {
   if (!token) throw new Error("GITHUB_TOKEN is required to generate the dashboard snapshot.");
   async function get(path) {
     const response = await fetchImpl(API + path, {
@@ -44,8 +44,17 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
   requireShape(runs && Array.isArray(runs.workflow_runs), "workflow runs");
   requireShape(Array.isArray(commits), "recent commits");
 
-  const checkRuns = await get("/commits/" + encodeURIComponent(mainCommit.sha) + "/check-runs?per_page=100");
+  const checkRunsPath = "/commits/" + encodeURIComponent(mainCommit.sha) + "/check-runs?per_page=100";
+  const [checkRuns, publisherRun] = await Promise.all([
+    get(checkRunsPath),
+    runId ? get("/actions/runs/" + encodeURIComponent(String(runId))) : Promise.resolve(null)
+  ]);
   requireShape(checkRuns && Array.isArray(checkRuns.check_runs), "main commit check runs");
+  const publisherCheckSuiteId = publisherRun?.check_suite_id ?? null;
+  if (runId) requireShape(Number.isInteger(publisherCheckSuiteId), "publisher workflow run check-suite identity");
+  // Exclude only this exact publisher run's check suite. Other pending and failed checks remain visible.
+  const publishedCheckRuns = publisherCheckSuiteId === null ? checkRuns.check_runs
+    : checkRuns.check_runs.filter(item => item.check_suite?.id !== publisherCheckSuiteId);
 
   // Publish only the small, public fields actually consumed by the dashboard.
   // No token, security-alert endpoint, reviews, comments, or private repository data is serialized.
@@ -81,7 +90,7 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
         message: String(item.commit?.message ?? "").split("\n")[0]
       }
     })),
-    mainChecks: checkRuns.check_runs.map(item => ({
+    mainChecks: publishedCheckRuns.map(item => ({
       name: item.name, status: item.status, conclusion: item.conclusion
     }))
   };
