@@ -39,7 +39,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate dashboard before publishing\n        run: npm --prefix dashboard test && npm --prefix dashboard run check\n\n      - name: Restore the last successful public snapshot
+      - name: Validate dashboard before publishing
+        run: npm --prefix dashboard test && npm --prefix dashboard run check
+
+      - name: Restore the last successful public snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
