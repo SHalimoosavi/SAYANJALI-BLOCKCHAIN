@@ -6,7 +6,8 @@ import { STATUS, normalizeCheck, aggregateChecks, freshness } from "./status.js"
 import { capabilities } from "./protocol-status.js";
 
 const $ = id => document.getElementById(id);
-let snapshot = null;\nconst PUBLISHED_STALE_AFTER_MS = 45 * 60 * 1000;
+let snapshot = null;
+const PUBLISHED_STALE_AFTER_MS = 45 * 60 * 1000;
 let refreshing = false;
 let refreshTimer = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
@@ -51,7 +52,8 @@ function renderOverview() {
   const age = freshness(stamp);
   setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
   setText("rate-limit", rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
-  const resetNote = $("rate-reset");\n  if (resetNote) { resetNote.hidden = !rate?.reset; resetNote.textContent = rate?.reset ? "Reset " + formatDate(rate.reset) : ""; }
+  const resetNote = $("rate-reset");
+  if (resetNote) { resetNote.hidden = !rate?.reset; resetNote.textContent = rate?.reset ? "Reset " + formatDate(rate.reset) : ""; }
   const repo = data.repository ?? {};
   const commit = data.mainCommit ?? {};
   const pulls = data.pulls;
