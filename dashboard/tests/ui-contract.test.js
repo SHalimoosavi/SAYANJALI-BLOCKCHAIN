@@ -88,3 +88,15 @@ test("unknown and empty states remain distinguishable from failed API requests",
   assert.match(app,/rateLimited/);
   assert.match(app,/Last good snapshot/);
 });
+
+test("latest commit strip has no duplicate logo and rate reset is hidden without a valid time",()=>{
+  assert.doesNotMatch(html,/hero-brand-tile|MAIN BRANCH[^<]*<img/);
+  assert.match(app,/hasResetTime = typeof resetTime === "string" && Number\\.isFinite\\(Date\\.parse\\(resetTime\\)\\)/);
+  assert.match(app,/resetNote\\.hidden = !hasResetTime/);
+  assert.match(html,/id="rate-reset"[^>]*class="reset-note"/);
+});
+test("visible static project context and developer identity do not depend on JavaScript",()=>{
+  for (const text of ["About SAYANJALI BLOCKCHAIN","NOT MAINNET-READY","Frequently asked questions","Syed Ali Hasan Moosavi","AI Engineer, Full Stack and Blockchain Developer","Founder and Managing Director of SAYANJALI NEXUS PRIVATE LIMITED"]) assert.ok(html.includes(text), "missing visible text: " + text);
+  assert.match(html,/id="project-overview"/);
+  assert.match(html,/id="developer"/);
+});
