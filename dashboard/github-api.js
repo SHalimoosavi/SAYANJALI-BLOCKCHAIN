@@ -42,7 +42,8 @@ export function getRateLimit() { return { ...rateLimit }; }
 
 export async function requestJson(url, { timeoutMs = DEFAULT_TIMEOUT, retries = MAX_RETRIES } = {}) {
   const parsed = new URL(url);
-  if (parsed.origin !== API || !parsed.pathname.startsWith(`/repos/${OWNER}/${REPO}/`)) throw new GitHubApiError("Request blocked: URL is outside the configured repository API.");
+  const allowedPath = `/repos/${OWNER}/${REPO}`;
+  if (parsed.origin !== API || (parsed.pathname !== allowedPath && !parsed.pathname.startsWith(`${allowedPath}/`))) throw new GitHubApiError("Request blocked: URL is outside the configured repository API.");
   const cached = cache.get(url);
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     const controller = new AbortController();

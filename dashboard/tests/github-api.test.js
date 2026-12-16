@@ -9,6 +9,13 @@ test("blocks API hosts and repository paths outside the fixed public repository"
   await assert.rejects(() => requestJson("https://api.github.com/repos/other/repo/issues"), GitHubApiError);
 });
 
+test("allows the fixed repository root endpoint", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => response(200, { default_branch: "main" });
+  try { const result = await requestJson("https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN"); assert.equal(result.data.default_branch, "main"); }
+  finally { globalThis.fetch = original; }
+});
+
 test("uses ETag conditional requests and cached data for 304", async () => {
   const original = globalThis.fetch; let calls = 0;
   globalThis.fetch = async (_url, options) => { calls += 1; if (calls === 1) return response(200, [{ id: 1 }], { ETag: '"v1"' }); assert.equal(options.headers["If-None-Match"], '"v1"'); return response(304, null); };
