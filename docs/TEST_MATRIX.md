@@ -88,7 +88,7 @@ The first exact Go 1.27.1 race+coverage run completed successfully:
 
 Notable package coverage from that run: chain 64.3%, node 57.9%, P2P 75.4%, P2P node 62.3%, security 75.6%, state commitment 97.0%, storage 59.6%, tokenomics 60.2%, transaction 31.2%, consensus 15.8%, block 38.9%.
 
-Because the subsequent vulnerability scan found Go 1.27.1 standard-library vulnerabilities, the workflow in this PR is updated to Go 1.27.4 for future runs. The Go 1.27.1 result above remains the exact requested baseline measurement.
+At that time, the workflow was updated to Go 1.27.4 for future runs after the Go 1.27.1 scan found standard-library vulnerabilities. The Go 1.27.1 result above remains the exact requested baseline measurement; the later Go 1.27.5 remediation is documented below.
 
 ## Historical Go 1.27.4 security maintenance verification (2026-11)
 
