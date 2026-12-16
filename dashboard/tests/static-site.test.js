@@ -46,25 +46,6 @@ test("brand logo and favicon remain local and available to GitHub Pages", () => 
   assert.doesNotMatch(favicon, /(?:href|src)=["']\/(?!\/)/);
 });
 
-test("published-data integration has no PR-specific readiness card", () => {
-  const app = readFileSync(resolve(dashboard, "app.js"), "utf8");
-  const workflow = readFileSync(resolve(dashboard, "../.github/workflows/dashboard-data.yml"), "utf8");
-  const publisher = readFileSync(resolve(dashboard, "scripts/fetch-data.mjs"), "utf8");
-  assert.doesNotMatch(html, /PR #34 readiness/);
-  assert.doesNotMatch(app, /PR #34|renderReadiness/);
-  assert.match(html, /Data generated/);
-  assert.match(app, /PUBLISHED_STALE_AFTER_MS = 45 \* 60 \* 1000/);
-  assert.match(workflow, /cron: ".*30/);
-  assert.match(workflow, /workflow_dispatch/);
-  assert.match(workflow, /branches: \[main\]/);
-  assert.match(workflow, /contents: read/);
-  assert.match(workflow, /pull-requests: read/);
-  assert.match(workflow, /checks: read/);
-  assert.doesNotMatch(workflow, /contents: write|secrets\.[A-Z_]+/);
-  assert.doesNotMatch(publisher, /code-scanning\/alerts|dependabot\/alerts/);
-  assert.match(publisher, /Authorization: "Bearer " \+ token/);
-  assert.match(publisher, /writeSnapshotAtomically/);
-});
 
 test("generated data is the visitor source and the fixed PR readiness panel is removed",()=>{
   const app=readFileSync(resolve(dashboard,"app.js"),"utf8");
