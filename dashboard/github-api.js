@@ -83,8 +83,9 @@ export async function requestJson(url) {
       let payload = null; try { payload = await response.json(); } catch { /* Error response may be empty. */ }
       if (response.status === 403 || response.status === 429) {
         const limited = rateLimitMessage(response, payload);
+        const isRateLimited = response.status === 429 || response.headers.get("X-RateLimit-Remaining") === "0" || /rate limit|abuse detection/i.test(String(payload?.message ?? ""));
         if (limited.retryAt) rateLimit.reset = limited.retryAt;
-        throw new GitHubApiError(limited.message, { status: response.status, rateLimited: true, retryAt: limited.retryAt });
+        throw new GitHubApiError(limited.message, { status: response.status, rateLimited: isRateLimited, retryAt: limited.retryAt });
       }
       const message = response.status === 404 ? "Resource unavailable or not publicly accessible."
         : response.status >= 500 ? "GitHub is temporarily unavailable." : "GitHub API returned HTTP " + response.status + ".";
@@ -126,7 +127,7 @@ export async function loadDashboardData() {
       data.mainChecks = result.data?.check_runs ?? []; times.push(result.fetchedAt);
     } catch (error) { errors.mainChecks = error?.message ?? "Main check evidence unavailable."; }
   } else errors.mainChecks = "Main commit unavailable; check evidence cannot be requested.";
-  return { data, errors, fetchedAt: times.filter(Boolean).sort().at(-1) ?? null, rateLimit: getRateLimit(), requestCount };
+  return { data, errors, fetchedAt: times.filter(Boolean).sort().at(-1) ?? null, rateLimit: getRateLimit(), requestCount, rateLimited: results.some(result => result.status === "rejected" && result.reason?.rateLimited) };
 }
 export async function loadPullRequestDetails(pr) {
   const number = Number(pr?.number); const sha = String(pr?.head?.sha ?? ""); const base = String(pr?.base?.ref ?? "main");
