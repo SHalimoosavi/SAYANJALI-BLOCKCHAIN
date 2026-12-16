@@ -61,3 +61,10 @@ test("initial loading placeholders use restrained skeletons and retain readable 
   assert.match(css, /@keyframes skeleton-shimmer/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.skeleton-line\{animation:none/);
 });
+
+
+test("active section tracking remains enabled when reduced motion is preferred", () => {
+  assert.match(app, /if \(typeof globalThis\.IntersectionObserver === "function" && sections\.length\)/);
+  assert.match(app, /if \(!reduced\) entry\.target\.classList\.add\("is-visible"\)/);
+  assert.match(app, /activate\(entry\.target\.id\)/);
+});

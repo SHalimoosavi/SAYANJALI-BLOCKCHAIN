@@ -204,11 +204,11 @@ function setupNavigationAndMotion() {
     for (const linkElement of links) linkElement.addEventListener("click", () => activate(linkElement.getAttribute("href")?.slice(1) || ""));
     activate("overview");
   }
-  if (!reduced && typeof globalThis.IntersectionObserver === "function" && sections.length) {
-    document.documentElement.classList.add("motion-ready");
+  if (typeof globalThis.IntersectionObserver === "function" && sections.length) {
+    if (!reduced) document.documentElement.classList.add("motion-ready");
     const observer = new globalThis.IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
+        if (!reduced) entry.target.classList.add("is-visible");
         activate(entry.target.id);
       }
     }, { rootMargin: "-12% 0px -58% 0px", threshold: [0, 0.15, 0.35] });
