@@ -71,7 +71,7 @@
         </div>
       </div>
       <div class="main-commit-strip">
-        <div><span class="micro-label">MAIN BRANCH · LATEST COMMIT</span><strong id="hero-main-sha" class="mono">Unknown</strong></div>
+        <div class="hero-commit"><span class="hero-brand-tile"><img src="./sayanjali-logo.png" alt="" width="38" height="38"></span><span><span class="micro-label">MAIN BRANCH · LATEST COMMIT</span><strong id="hero-main-sha" class="mono">Unknown</strong></span></div>
         <a id="repo-link" class="text-link" href="https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN" target="_blank" rel="noopener noreferrer">Open repository <span aria-hidden="true">↗</span></a>
       </div>
       <div id="alert" class="alert" role="alert" aria-live="assertive" hidden></div>
@@ -121,7 +121,7 @@
       <div class="section-heading"><div><p class="eyebrow">04 / PROTOCOL REGISTER</p><h2 id="protocol-title">Protocol maturity</h2><p class="section-subtitle">Repository-backed implementation status. This register is not a production audit.</p></div><span class="section-meta">Evidence-linked capabilities</span></div>
       <div id="protocol-summary" class="protocol-summary"></div>
       <div id="protocol-list" class="capability-grid"></div>
-      <div class="readiness-note"><img src="./sayanjali-logo.png" alt="" width="48" height="48"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
+      <div class="readiness-note"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
     </section>
 
     <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public GitHub REST API v3 for this repository; browser requests are read-only and unauthenticated.</li><li>At most eight HTTP requests per scheduled or manual refresh. Pull-request, workflow-job and security-alert details are fetched only on demand.</li><li>Last successful snapshot and ETags are stored in browser localStorage when available. A snapshot younger than five minutes is reused after reload.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
