@@ -79,3 +79,32 @@ Expected project-site URL after a successful deployment:
 \`https://shalimoosavi.github.io/SAYANJALI-BLOCKCHAIN/\`
 
 The HTML uses relative \`./styles.css\` and \`./app.js\` references, so these assets resolve beneath the project-site path. The dashboard makes public HTTPS requests directly to the fixed GitHub REST API; it contains no browser-side credential.
+
+
+## Phase 10.3 — Premium engineering command center
+
+The dashboard presentation adds a responsive navigation shell, an evidence-led command-center hero, an executive metric overview, a live PR #34 decision panel, refined workflow and capability surfaces, and a restrained motion system. The implementation remains plain HTML, CSS, and browser ES modules with no runtime dependencies or build pipeline.
+
+### Navigation, accessibility and motion
+
+- Desktop section rail and keyboard-operable mobile navigation target the nine semantic dashboard sections.
+- The active section is tracked with IntersectionObserver; section reveals use the same observer and do not rely on scroll handlers.
+- Numeric metric transitions animate only values returned by the API. Missing or unknown values remain text states, not zero.
+- CSS entrance, hover, and running-state motion is decorative only. Reduced-motion preferences disable animation and reveal transitions.
+- Visible focus styles, skip navigation, status announcements, and responsive layouts remain available without motion.
+
+### Evidence boundaries
+
+The hero explicitly describes the connection as GitHub REST API read-only observability. It does not imply a blockchain node connection. The PR #34 readiness panel uses the existing conservative readiness classifier and displays unknown policy/security evidence as unknown or requiring human review. Protocol capability rows continue to use protocol-status.js evidence links. The command center remains NOT MAINNET-READY and does not fabricate blocks, TPS, validators, staking, token prices, hash rate, peers, or uptime.
+
+### Phase 10.3 verification
+
+From the repository root:
+
+```sh
+cd dashboard
+npm test
+npm run check
+```
+
+Tests assert navigation targets, critical DOM contracts, static relative asset paths, reduced-motion handling, absence of external runtime dependencies, and preservation of API error/unknown-state behavior. No real-browser screenshot review is claimed unless an actual browser session is run.
