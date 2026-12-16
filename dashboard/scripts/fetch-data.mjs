@@ -66,7 +66,7 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
       user: { login: item.user?.login ?? null },
       head: { ref: item.head?.ref ?? null }, base: { ref: item.base?.ref ?? null }
     })),
-    issues: issues.filter(item => !item.pull_request).map(() => ({ pull_request: null })),
+    issues: issues.filter(item => !item.pull_request).map(item => ({ number: item.number })),
     runs: { workflow_runs: runs.workflow_runs.map(item => ({
       id: item.id, name: item.name, status: item.status, conclusion: item.conclusion,
       html_url: item.html_url, head_branch: item.head_branch, head_sha: item.head_sha,
