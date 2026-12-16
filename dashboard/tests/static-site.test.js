@@ -52,11 +52,11 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   const workflow=readFileSync(resolve(dashboard,"../.github/workflows/dashboard-data.yml"),"utf8");
   const publisher=readFileSync(resolve(dashboard,"scripts/fetch-data.mjs"),"utf8");
   assert.doesNotMatch(html,/PR #34 readiness/);
-  assert.doesNotMatch(app,/PR #34|renderReadiness|loadDashboardData/);
+  assert.doesNotMatch(app,/PR #34|renderReadiness|loadDashboardData|Last good snapshot retained/);
   assert.match(html,/Data generated/);
   assert.match(app,/PUBLISHED_STALE_AFTER_MS = 45 \* 60 \* 1000/);
   assert.match(workflow,/cron: ".*30/);
-  assert.match(workflow,/workflow_dispatch/);
+  assert.match(workflow,/workflow_dispatch/);\n  assert.match(workflow,/npm --prefix dashboard test/);\n  assert.match(workflow,/persist-credentials: false/);
   assert.match(workflow,/branches: \[main\]/);
   assert.match(workflow,/contents: read/);
   assert.match(workflow,/pull-requests: read/);
