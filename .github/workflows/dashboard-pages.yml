@@ -55,7 +55,8 @@ jobs:
         run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/dashboard-pages.yml")'
 
       - name: Verify static site paths and project-site compatibility
-        run: node --input-type=module <<'NODE'
+        run: |
+          node --input-type=module <<'NODE'
           import assert from "node:assert/strict";
           import { readFileSync, existsSync } from "node:fs";
           import { resolve } from "node:path";
