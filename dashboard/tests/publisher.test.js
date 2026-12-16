@@ -52,3 +52,12 @@ test("a failed endpoint rejects before any replacement snapshot is written",asyn
     assert.equal(JSON.parse(readFileSync(path,"utf8")).data.ok,true);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("publisher refuses to export a repository unless GitHub confirms it is public",async()=>{
+  let calls=0;
+  await assert.rejects(()=>fetchDashboardSnapshot({token:"test-token",fetchImpl:async()=>{
+    calls+=1;
+    return new Response(JSON.stringify({default_branch:"main",visibility:"private"}),{status:200});
+  }}),/repository must be public/);
+  assert.equal(calls,1);
+});
