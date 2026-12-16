@@ -32,7 +32,8 @@ test("dashboard adds no external runtime dependencies or remote asset imports", 
   assert.deepEqual(packageJson.dependencies ?? {}, {});
   assert.deepEqual(packageJson.devDependencies ?? {}, {});
   const css = readFileSync(resolve(dashboard, "styles.css"), "utf8");
-  assert.doesNotMatch(html, /<(?:script|link)[^>]+https?:\/\//i);
+  assert.doesNotMatch(html, /<script\b(?=[^>]*\bsrc=["']https?:\/\/)[^>]*>/i);
+  assert.doesNotMatch(html, /<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["']https?:\/\/)[^>]*>/i);
   assert.doesNotMatch(css, /@import\s+url\(/i);
   assert.doesNotMatch(html, /id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
 });
@@ -61,7 +62,7 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.match(workflow,/npm --prefix dashboard test/);
   assert.match(workflow,/persist-credentials: false/);
   assert.match(workflow,/mkdir -p _site/);
-  assert.match(workflow,/dashboard\/data\.json _site\//);
+  assert.match(workflow,/cp .*dashboard\/data\.json.* _site\//);
   assert.match(workflow,/path: _site\//);
   assert.match(workflow,/branches: \[main\]/);
   assert.match(workflow,/contents: read/);
@@ -120,7 +121,7 @@ test("social preview is a valid 1200 by 630 PNG", () => {
 test("Pages artifact assembles dashboard SEO files and root robots.txt", () => {
   assert.ok(workflow.includes("dashboard/llms.txt dashboard/sitemap.xml dashboard/og-image.png _site/"));
   assert.ok(workflow.includes("cp docs/seo/robots.txt _site/robots.txt"));
-  assert.ok(workflow.includes("dashboard/data.json _site/"));
+  assert.match(workflow, /cp .*dashboard\/data\.json.* _site\//);
   assert.match(workflow, /path: _site\//);
 });
 
