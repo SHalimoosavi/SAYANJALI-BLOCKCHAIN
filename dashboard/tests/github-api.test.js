@@ -120,3 +120,25 @@ test("snapshot persistence and freshness gate are deterministic", () => {
 });
 
 test.after(() => { globalThis.fetch = originalFetch; delete globalThis.localStorage; });
+
+test("published data.json loads one static file and performs no GitHub API calls", async () => {
+  const { loadPublishedSnapshot } = await import("../github-api.js?published-data-test");
+  let calls = 0;
+  const generatedAt = "2026-12-17T00:00:00.000Z";
+  const result = await loadPublishedSnapshot(async (url, options) => {
+    calls += 1;
+    assert.ok(String(url).endsWith("/dashboard/data.json"));
+    assert.equal(options.credentials, "omit");
+    assert.equal(options.cache, "no-store");
+    return new Response(JSON.stringify({ schemaVersion:1, generatedAt, data:{repository:{default_branch:"main"}} }), {status:200});
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.published, true);
+  assert.equal(result.requestCount, 0);
+  assert.equal(result.generatedAt, generatedAt);
+  assert.equal(result.data.repository.default_branch, "main");
+});
+test("invalid published data is rejected rather than accepted as empty values", async () => {
+  const { loadPublishedSnapshot } = await import("../github-api.js?published-invalid-test");
+  await assert.rejects(() => loadPublishedSnapshot(async () => new Response(JSON.stringify({schemaVersion:1,data:{}}),{status:200})), /unsupported or incomplete schema/);
+});

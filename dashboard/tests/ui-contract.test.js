@@ -47,13 +47,12 @@ test("dashboard has one clean stylesheet and no decorative neon effects",()=>{
   assert.match(css,/--green:#258b31/);
 });
 
-test("refresh budget is capped at eight calls and defaults to fifteen minutes",()=>{
+test("visitor metrics use the scheduled static snapshot rather than the browser API budget",()=>{
   assert.match(html,/<option value="900000" selected>15 min<\/option>/);
-  assert.match(api,/const keys = Object\.entries\(endpoints\)\.filter/);
-  assert.match(api,/resetRequestCount\(\)/);
-  assert.match(api,/requestCount/);
-  assert.match(html,/at most eight HTTP requests per scheduled or manual refresh/i);
-  assert.doesNotMatch(api,/MAX_RETRIES|setTimeout\(resolve/);
+  assert.match(api,/loadPublishedSnapshot/);
+  assert.match(app,/PUBLISHED_STALE_AFTER_MS/);
+  assert.doesNotMatch(app,/loadDashboardData/);
+  assert.doesNotMatch(api,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
 });
 
 test("PR, workflow and security evidence is loaded on demand",()=>{
@@ -86,5 +85,6 @@ test("unknown and empty states remain distinguishable from failed API requests",
   assert.match(app,/No empty-state conclusion can be made/);
   assert.match(app,/Unknown/);
   assert.match(app,/rateLimited/);
-  assert.match(app,/Last good snapshot/);
+  assert.match(app,/No published snapshot is available yet/);
+  assert.doesNotMatch(app,/Last good snapshot retained/);
 });

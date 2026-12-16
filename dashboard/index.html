@@ -19,7 +19,7 @@
       <span class="brand-copy"><strong>SAYANJALI BLOCKCHAIN</strong><span>ENGINEERING COMMAND CENTER</span></span>
     </a>
     <div class="top-actions">
-      <span class="api-context"><span id="hero-connection-dot" class="api-dot" aria-hidden="true"></span> GitHub REST API</span>
+      <span class="api-context"><span id="hero-connection-dot" class="api-dot" aria-hidden="true"></span> Published repository snapshot</span>
       <span id="connection" class="status-pill status-unknown" role="status" aria-live="polite">Loading snapshot</span>
       <label class="interval-label" for="refresh-interval">Refresh
         <select id="refresh-interval" aria-label="Automatic refresh interval">
@@ -58,9 +58,9 @@
         <article class="overview-status panel">
           <div class="status-heading"><span class="status-mark" aria-hidden="true">◉</span><div><span class="micro-label">OVERALL DATA STATUS</span><strong id="overall-status">Awaiting first response</strong></div></div>
           <p id="status-description">Repository telemetry is read-only. No live blockchain node connection is implied.</p>
-          <div class="freshness-row"><span>Last verified</span><strong id="last-updated">Not yet refreshed</strong></div>
+          <div class="freshness-row"><span>Data generated</span><strong id="last-updated">Not yet refreshed</strong></div>
           <div class="freshness-row"><span>Data freshness</span><strong id="freshness-note">Unknown</strong></div>
-          <div class="freshness-row"><span>API allowance</span><strong id="rate-limit">Unknown</strong></div>
+          <div class="freshness-row"><span>Refresh source</span><strong id="rate-limit">GitHub Actions</strong></div>
           <div id="rate-reset" class="reset-note">Rate-limit reset time unavailable</div>
         </article>
         <div class="metric-grid" aria-label="Repository key metrics">
@@ -104,7 +104,7 @@
           <div id="workflow-list" class="activity-list"><p class="muted">Workflow data has not been retrieved.</p></div>
         </article>
       </div>
-      <article class="panel readiness-panel"><div class="panel-heading"><div><span class="panel-kicker">HUMAN DECISION GATE</span><h3>PR #34 readiness</h3></div><span id="readiness-status" class="status-pill status-unknown">UNKNOWN</span></div><p id="readiness-summary">Readiness requires on-demand PR detail retrieval and human review.</p><ul id="readiness-evidence"><li>Unknown until the relevant PR and check evidence is retrieved.</li></ul></article>
+
     </section>
 
     <section id="security-evidence" class="section" aria-labelledby="security-title">
@@ -124,7 +124,7 @@
       <div class="readiness-note"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
     </section>
 
-    <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public GitHub REST API v3 for this repository; browser requests are read-only and unauthenticated.</li><li>At most eight HTTP requests per scheduled or manual refresh. Pull-request, workflow-job and security-alert details are fetched only on demand.</li><li>Last successful snapshot and ETags are stored in browser localStorage when available. A snapshot younger than five minutes is reused after reload.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
+    <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public repository data is fetched by GitHub Actions using its short-lived built-in token. The token is never published or sent to visitors.</li><li>GitHub Actions refreshes public repository metadata, pull requests, issues, workflow summaries, commits and main check runs. Security alerts are never published.</li><li>A server-generated public snapshot is published every 30 minutes. Visitors load the main dashboard values from data.json without browser GitHub API calls. Expanded details remain on demand.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
     <footer class="footer"><span>SAYANJALI BLOCKCHAIN · Engineering Command Center</span><span>Evidence first · Unknown stays unknown</span></footer>
   </main>
 </body>

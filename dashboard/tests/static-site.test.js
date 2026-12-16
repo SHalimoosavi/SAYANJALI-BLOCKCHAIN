@@ -45,3 +45,32 @@ test("brand logo and favicon remain local and available to GitHub Pages", () => 
   assert.match(favicon, /href=["']\.\/sayanjali-logo\.png["']/);
   assert.doesNotMatch(favicon, /(?:href|src)=["']\/(?!\/)/);
 });
+
+
+test("generated data is the visitor source and the fixed PR readiness panel is removed",()=>{
+  const app=readFileSync(resolve(dashboard,"app.js"),"utf8");
+  const workflow=readFileSync(resolve(dashboard,"../.github/workflows/dashboard-data.yml"),"utf8");
+  const publisher=readFileSync(resolve(dashboard,"scripts/fetch-data.mjs"),"utf8");
+  assert.doesNotMatch(html,/PR #34 readiness/);
+  assert.doesNotMatch(app,/PR #34|renderReadiness|loadDashboardData|Last good snapshot retained/);
+  assert.match(app,/No published snapshot is available yet/);
+  assert.match(html,/Data generated/);
+  assert.match(app,/PUBLISHED_STALE_AFTER_MS = 45 \* 60 \* 1000/);
+  assert.match(workflow,/cron: ".*30/);
+  assert.match(workflow,/workflow_dispatch/);
+  assert.match(workflow,/npm --prefix dashboard test/);
+  assert.match(workflow,/persist-credentials: false/);
+  assert.match(workflow,/mkdir -p _site/);
+  assert.match(workflow,/dashboard\/data\.json _site\//);
+  assert.match(workflow,/path: _site\//);
+  assert.match(workflow,/branches: \[main\]/);
+  assert.match(workflow,/contents: read/);
+  assert.match(workflow,/pull-requests: read/);
+  assert.match(workflow,/checks: read/);
+  assert.doesNotMatch(workflow,/contents: write|secrets\.[A-Z_]+/);
+  assert.doesNotMatch(publisher,/code-scanning\/alerts|dependabot\/alerts/);
+  assert.match(publisher,/Authorization: "Bearer " \+ token/);
+  assert.match(publisher,/repository.visibility === "public"/);
+  assert.match(workflow,/if: github.ref == 'refs\/heads\/main'/);
+  assert.match(publisher,/writeSnapshotAtomically/);
+});
