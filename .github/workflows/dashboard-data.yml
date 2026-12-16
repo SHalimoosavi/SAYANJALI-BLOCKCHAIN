@@ -1,0 +1,94 @@
+name: Dashboard Data and GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  issues: read
+  pull-requests: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Generate public dashboard data and deploy Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Validate dashboard before publishing
+        run: npm --prefix dashboard test && npm --prefix dashboard run check
+
+      - name: Restore the last successful public snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous_run="$(gh run list --workflow dashboard-data.yml --status success --limit 10 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$previous_run" ]; then
+            gh run download "$previous_run" --name dashboard-data-snapshot --dir dashboard || true
+          fi
+          if [ -f dashboard/data.json ]; then
+            node --input-type=module -e 'import fs from "node:fs"; const value=JSON.parse(fs.readFileSync("dashboard/data.json","utf8")); if(value.schemaVersion!==1 || !value.generatedAt || !value.data) process.exit(1);'
+            echo "A previous successful public snapshot is available as fallback."
+          else
+            echo "No previous published snapshot exists; a successful first fetch is required."
+          fi
+
+      - name: Refresh public repository data
+        id: refresh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if node dashboard/scripts/fetch-data.mjs; then
+            echo "refreshed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GitHub data refresh failed. The previous published snapshot will be kept if one exists."
+            echo "refreshed=false" >> "$GITHUB_OUTPUT"
+            if [ ! -s dashboard/data.json ]; then
+              echo "::error::No previous good dashboard snapshot exists; refusing to publish empty data."
+              exit 1
+            fi
+          fi
+
+      - name: Persist the last successful snapshot for the next run
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-data-snapshot
+          path: dashboard/data.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload dashboard site artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dashboard/
+
+      - name: Deploy dashboard to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

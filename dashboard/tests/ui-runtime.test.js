@@ -33,7 +33,19 @@ const pr = {
 let mode = "success";
 const seen = [];
 globalThis.fetch = async urlValue => {
-  const url = new URL(urlValue); seen.push(url.pathname);
+  const url = new URL(urlValue);
+  if (url.pathname.endsWith("/dashboard/data.json")) {
+    if (mode === "failure") return new Response(JSON.stringify({message:"denied"}),{status:403,headers:{"Content-Type":"application/json"}});
+    const generatedAt = new Date().toISOString();
+    return new Response(JSON.stringify({schemaVersion:1,generatedAt,data:{
+      repository:{default_branch:"main",visibility:"public"},
+      mainCommit:{sha:"main-sha",commit:{author:{date:"2026-12-16T00:00:00Z"}}},
+      branches:[{name:"main",protected:false}],pulls:[pr],issues:[],
+      runs:{workflow_runs:[]},commits:[],
+      mainChecks:[{name:"unit-check",status:"completed",conclusion:"success"}]
+    }}),{status:200,headers:{"Content-Type":"application/json"}});
+  }
+  seen.push(url.pathname);
   if (mode === "failure") return new Response(JSON.stringify({message:"denied"}),{status:403,headers:{"Content-Type":"application/json"}});
   let payload = {};
   if (url.pathname === "/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN") payload = {default_branch:"main",visibility:"public"};
@@ -56,24 +68,26 @@ async function waitFor(predicate) {
   throw new Error("UI refresh did not settle");
 }
 await test("first screen renders actual repository status, freshness and metrics",async()=>{
-  await waitFor(()=>elements.get("connection").textContent === "CONNECTED");
+  await waitFor(()=>elements.get("connection").textContent === "PUBLISHED SNAPSHOT");
   assert.equal(elements.get("default-branch").textContent,"main");
   assert.equal(elements.get("open-pr-count").textContent,"1");
   assert.equal(elements.get("open-issue-count").textContent,"0");
   assert.equal(elements.get("main-check-status").textContent,"PASSING");
-  assert.match(elements.get("overall-status").textContent,/Connected/);
-  assert.equal(seen.length,8);
+  assert.match(elements.get("overall-status").textContent,/Published snapshot/);
+  assert.equal(seen.length,0);
+  assert.match(elements.get("data-source-state").textContent,/no visitor GitHub API calls/);
 });
 await test("refresh does not eagerly request PR reviews, workflow jobs or security alerts",()=>{
   assert.equal(seen.some(path=>path.endsWith("/reviews") || path.endsWith("/jobs") || path.includes("/security/") || path.endsWith("/code-scanning/alerts") || path.endsWith("/dependabot/alerts")),false);
 });
-await test("manual refresh preserves the last good snapshot and surfaces partial API failure",async()=>{
+await test("manual refresh preserves the last published snapshot when the static file is temporarily unavailable",async()=>{
   mode = "failure";
   await refresh();
-  assert.match(elements.get("alert").textContent,/Partial GitHub response/);
+  assert.match(elements.get("alert").textContent,/Published dashboard data is unavailable/);
   assert.equal(elements.get("open-pr-count").textContent,"1");
-  assert.equal(elements.get("connection").textContent,"PARTIAL");
+  assert.equal(elements.get("connection").textContent,"ERROR");
   assert.match(elements.get("overall-status").textContent,/Partial evidence/);
+  assert.equal(seen.length,0);
 });
 await test("mobile navigation toggle updates visibility and its accessible expanded state",()=>{
   const toggle = elements.get("mobile-nav-toggle"),menu = elements.get("mobile-nav");

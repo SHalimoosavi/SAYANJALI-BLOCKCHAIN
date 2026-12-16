@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - "dashboard/**"
-      - "docs/PHASE10_2_DASHBOARD.md"
       - ".github/workflows/dashboard-validation.yml"
+      - ".github/workflows/dashboard-data.yml"
   push:
     branches: [main]
     paths:
       - "dashboard/**"
-      - "docs/PHASE10_2_DASHBOARD.md"
       - ".github/workflows/dashboard-validation.yml"
+      - ".github/workflows/dashboard-data.yml"
 
 permissions:
   contents: read
@@ -26,11 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run dashboard unit and API tests
+      - name: Run dashboard unit, publisher and API tests
         working-directory: dashboard
         run: npm test
       - name: Check JavaScript syntax
         working-directory: dashboard
         run: npm run check
       - name: Verify static entry points
-        run: test -s dashboard/index.html && test -s dashboard/styles.css
+        run: test -s dashboard/index.html && test -s dashboard/styles.css && test -s dashboard/scripts/fetch-data.mjs

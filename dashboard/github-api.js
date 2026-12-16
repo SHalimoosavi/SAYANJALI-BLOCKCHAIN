@@ -156,3 +156,13 @@ export async function loadSecurityAlerts(kind) {
   const result = await requestJson(ROOT + "/" + path + "?per_page=50&page=1");
   return result.data;
 }
+
+const PUBLISHED_DATA_URL = new URL("./data.json", import.meta.url);
+export async function loadPublishedSnapshot(fetchImpl = globalThis.fetch) {
+  const response = await fetchImpl(PUBLISHED_DATA_URL, { method:"GET", cache:"no-store", credentials:"omit", redirect:"error", headers:{Accept:"application/json"} });
+  if (!response.ok) throw new GitHubApiError("Published dashboard data is unavailable (HTTP " + response.status + ").", {status:response.status});
+  let payload;
+  try { payload = await response.json(); } catch { throw new GitHubApiError("Published dashboard data is not valid JSON."); }
+  if (payload?.schemaVersion !== 1 || !payload?.data || !payload?.generatedAt || !Number.isFinite(Date.parse(payload.generatedAt))) throw new GitHubApiError("Published dashboard data has an unsupported or incomplete schema.");
+  return {data:payload.data,errors:{},fetchedAt:payload.generatedAt,generatedAt:payload.generatedAt,rateLimit:null,requestCount:0,rateLimited:false,published:true,cached:false,details:{}};
+}

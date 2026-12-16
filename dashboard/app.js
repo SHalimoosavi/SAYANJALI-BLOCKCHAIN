@@ -1,12 +1,12 @@
 import {
-  loadDashboardData, loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
+  loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
   readSnapshot, writeSnapshot, snapshotIsFresh, getRateLimit
 } from "./github-api.js";
-import { STATUS, normalizeCheck, aggregateChecks, classifyReadiness, freshness } from "./status.js";
+import { STATUS, normalizeCheck, aggregateChecks, freshness } from "./status.js";
 import { capabilities } from "./protocol-status.js";
 
 const $ = id => document.getElementById(id);
-let snapshot = readSnapshot();
+let snapshot = null;\nconst PUBLISHED_STALE_AFTER_MS = 45 * 60 * 1000;
 let refreshing = false;
 let refreshTimer = null;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
@@ -29,8 +29,12 @@ function dateOfCommit(commit) { return commit?.commit?.author?.date || commit?.c
 function overallState() {
   const errors = Object.keys(getErrors());
   if (!snapshot) return { label: "Awaiting first response", kind: "unknown", detail: "No repository snapshot is available yet." };
-  if (snapshot.rateLimited) return { label: "Rate limited", kind: "failing", detail: "GitHub has paused requests. The last good snapshot is retained." };
-  if (errors.length) return { label: "Partial evidence", kind: "pending", detail: errors.length + " source(s) unavailable. Last good values are retained where possible." };
+  if (snapshot.rateLimited) return { label:"Rate limited",kind:"failing",detail:snapshot.hasData ? "GitHub has paused the fallback API. Previously loaded dashboard data remains visible." : "GitHub has paused requests and no published or locally saved snapshot is available yet." };
+  if (snapshot.published) {
+    const age = freshness(snapshot.generatedAt || snapshot.fetchedAt, Date.now(), PUBLISHED_STALE_AFTER_MS);
+    return age.state === "STALE" ? {label:"Published snapshot · stale",kind:"pending",detail:"Showing the last successfully generated public repository snapshot. A newer scheduled refresh has not been published."} : {label:"Published snapshot",kind:"passing",detail:"Showing GitHub Actions generated public repository data. Visitors do not need GitHub API access."};
+  }
+  if (errors.length) return { label:"Partial evidence",kind:"pending",detail:errors.length + " source(s) unavailable. " + (snapshot.hasData ? "Previously available values remain visible." : "No previous snapshot is available.") };
   if (snapshot.cached) return { label: "Cached snapshot", kind: "unknown", detail: "Showing locally saved evidence; refresh is not needed yet." };
   return { label: "Connected", kind: "passing", detail: "Repository data retrieved from the public GitHub REST API." };
 }
@@ -47,7 +51,7 @@ function renderOverview() {
   const age = freshness(stamp);
   setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
   setText("rate-limit", rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
-  setText("rate-reset", rate?.reset ? "Reset " + formatDate(rate.reset) : "Rate-limit reset time unavailable");
+  const resetNote = $("rate-reset");\n  if (resetNote) { resetNote.hidden = !rate?.reset; resetNote.textContent = rate?.reset ? "Reset " + formatDate(rate.reset) : ""; }
   const repo = data.repository ?? {};
   const commit = data.mainCommit ?? {};
   const pulls = data.pulls;
@@ -136,26 +140,6 @@ function renderWorkflows() {
     return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(run.html_url, run.name || "Workflow run") + '</h4><p>Run ' + esc(run.id) + ' · ' + esc(run.head_branch || "Unknown branch") + ' · ' + esc(shortSha(run.head_sha)) + '</p></div>' + pill(conclusion) + '</div><p>' + esc(run.event || "Unknown event") + ' · Updated ' + esc(formatDate(run.updated_at || run.created_at)) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="run-jobs" data-run="' + esc(run.id) + '">' + (jobs ? "Refresh job evidence" : "Load job details") + '</button></div>' + (jobs ? '<div class="details-output">' + jobs.map(job => esc(job.name || "Unnamed job") + ": " + esc(job.conclusion || job.status || "Unknown")).join(" · ") + '</div>' : "") + '</article>';
   }).join("");
 }
-function renderReadiness() {
-  const pr = (getData().pulls ?? []).find(item => item.number === 34);
-  const detail = pr ? snapshot.details?.prs?.[34] : null;
-  if (!pr || !detail) {
-    setStatus("readiness-status", "UNKNOWN");
-    setText("readiness-summary", pr ? "PR #34 details have not been loaded. No readiness conclusion is available." : "PR #34 is not present in the retrieved open pull-request page.");
-    const list = $("readiness-evidence");
-    if (list) list.innerHTML = "<li>Checks, review state and base freshness remain Unknown until requested.</li><li>Required-check policy and human security sign-off are not inferred.</li>";
-    return;
-  }
-  const result = classifyReadiness({
-    checks: detail.checks ?? [], mergeable: typeof pr.mergeable === "boolean" ? pr.mergeable : null,
-    behindBy: detail.behindBy, evidenceFresh: freshness(snapshot.fetchedAt).state === "FRESH",
-    requiredChecksKnown: false, isDraft: Boolean(pr.draft)
-  });
-  setStatus("readiness-status", result.classification);
-  setText("readiness-summary", "PR #34 · " + (pr.title || "Untitled") + " · " + (pr.draft ? "Draft" : "Ready for review"));
-  const list = $("readiness-evidence");
-  if (list) list.innerHTML = result.reasons.map(reason => "<li>" + esc(reason) + "</li>").join("") + "<li>Human approval and required-check policy remain outstanding evidence.</li>";
-}
 function renderCommitChart() {
   const target = $("commit-chart"), commits = getData().commits;
   if (!target) return;
@@ -208,7 +192,7 @@ function renderCapabilities() {
   }).join("");
 }
 function renderAll() {
-  renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderReadiness(); renderSecurity();
+  renderOverview(); renderPullRequests(); renderWorkflows(); renderCommits(); renderSecurity();
 }
 export async function refresh() {
   if (refreshing) return;
@@ -216,44 +200,34 @@ export async function refresh() {
   const button = $("refresh");
   if (button) { button.disabled = true; button.innerHTML = '<span aria-hidden="true">↻</span> Refreshing'; }
   setStatus("connection", "REFRESHING");
-  const state = $("overall-status"); if (state) state.textContent = "Refreshing repository data";
+  const state = $("overall-status"); if (state) state.textContent = "Refreshing published repository data";
   const main = $("main"); if (main) main.setAttribute("aria-busy", "true");
   try {
-    const result = await loadDashboardData();
+    const result = await loadPublishedSnapshot();
     const previous = snapshot;
-    const data = { ...(previous?.data ?? {}), ...result.data };
-    const errors = { ...result.errors };
     snapshot = {
-      data, errors, fetchedAt: result.fetchedAt ?? previous?.fetchedAt ?? null,
-      rateLimit: result.rateLimit, requestCount: result.requestCount,
-      cached: false, rateLimited: Boolean(result.rateLimited),
+      ...result,
+      hasData: Object.keys(result.data ?? {}).length > 0,
       details: previous?.details ?? {}
     };
-    if (Object.keys(errors).length) {
-      const first = Object.values(errors)[0];
-      setAlert("Partial GitHub response. " + first + " Previously retrieved values are retained and marked partial.", false);
-    } else setAlert("", true);
     writeSnapshot(snapshot);
     renderAll();
-    const status = overallState();
-    setText("data-source-state", "Last refresh " + formatDate(snapshot.fetchedAt) + " · " + result.requestCount + " of 8 maximum refresh requests used.");
-    if (snapshot.rateLimited) {
-      setStatus("connection", "RATE LIMITED");
-      setText("freshness-note", "Last good snapshot retained");
-    } else setStatus("connection", Object.keys(errors).length ? "PARTIAL" : "CONNECTED");
-    if (state) state.textContent = status.label;
+    setAlert("", true);
+    const age = freshness(snapshot.generatedAt, Date.now(), PUBLISHED_STALE_AFTER_MS);
+    setStatus("connection", age.state === "STALE" ? "STALE SNAPSHOT" : "PUBLISHED SNAPSHOT");
+    setText("data-source-state", "Generated by GitHub Actions · " + formatDate(snapshot.generatedAt) + " · public snapshot · no visitor GitHub API calls.");
   } catch (error) {
-    const limited = Boolean(error?.rateLimited);
     if (snapshot) {
-      snapshot.rateLimited = limited;
-      snapshot.errors = { ...(snapshot.errors ?? {}), refresh: error?.message ?? "Refresh failed." };
+      snapshot.rateLimited = false;
+      snapshot.errors = { ...(snapshot.errors ?? {}), refresh: error?.message ?? "Published data refresh failed." };
       writeSnapshot(snapshot);
       renderAll();
     }
-    setStatus("connection", limited ? "RATE LIMITED" : "ERROR");
-    setAlert((error?.message ?? "Unable to refresh GitHub data.") + (snapshot ? " Last good snapshot remains available." : ""), false);
-    setText("overall-status", limited ? "Rate limited" : "Refresh failed");
-    setText("freshness-note", "Showing last good snapshot");
+    setStatus("connection", "ERROR");
+    setAlert((error?.message ?? "Unable to load published dashboard data.") + (snapshot?.hasData ? " Previously loaded values remain visible." : " No published snapshot is available yet."), false);
+    setText("overall-status", snapshot?.hasData ? overallState().label : "Refresh failed");
+    const age = freshness(snapshot?.generatedAt || snapshot?.fetchedAt, Date.now(), PUBLISHED_STALE_AFTER_MS);
+    setText("freshness-note", snapshot?.hasData ? (age.state === "STALE" ? "Stale · update pending" : "Previously loaded data") : "No published snapshot available");
   } finally {
     refreshing = false;
     if (button) { button.disabled = false; button.innerHTML = '<span aria-hidden="true">↻</span> Refresh'; }
@@ -268,10 +242,10 @@ async function loadPrDetails(number) {
   try {
     const detail = await loadPullRequestDetails(pr);
     snapshot.details ??= {}; snapshot.details.prs ??= {}; snapshot.details.prs[number] = detail;
-    writeSnapshot(snapshot); renderPullRequests(); renderReadiness();
+    writeSnapshot(snapshot); renderPullRequests();
   } catch (error) {
     snapshot.details ??= {}; snapshot.details.prs ??= {}; snapshot.details.prs[number] = { errors:[error?.message ?? "Unavailable"] };
-    renderPullRequests(); renderReadiness();
+    renderPullRequests();
   }
 }
 async function loadRunJobs(runId) {
@@ -358,13 +332,26 @@ renderCapabilities();
 setupNavigation();
 setupActions();
 configureAutoRefresh();
-if (snapshot) {
-  snapshot.cached = snapshotIsFresh(snapshot);
-  renderAll();
-  if (snapshot.cached) {
-    setStatus("connection", "CACHED");
-    setText("overall-status", "Cached snapshot");
-    setText("status-description", "A recent successful snapshot was restored from this browser. No refresh request was needed.");
-    setText("data-source-state", "Restored from local browser storage · last verified " + formatDate(snapshot.fetchedAt));
+async function initializeDashboard() {
+  try {
+    snapshot = await loadPublishedSnapshot();
+    snapshot.hasData = Object.keys(snapshot.data ?? {}).length > 0;
+    renderAll();
+    setStatus("connection", freshness(snapshot.generatedAt, Date.now(), PUBLISHED_STALE_AFTER_MS).state === "STALE" ? "STALE SNAPSHOT" : "PUBLISHED SNAPSHOT");
+    setText("data-source-state", "Generated by GitHub Actions · " + formatDate(snapshot.generatedAt) + " · no visitor GitHub API calls.");
+    if (freshness(snapshot.generatedAt, Date.now(), PUBLISHED_STALE_AFTER_MS).state === "STALE") setText("freshness-note", "Stale · update pending");
+    return;
+  } catch { snapshot = readSnapshot(); }
+  if (snapshot) {
+    snapshot.hasData = Object.keys(snapshot.data ?? {}).length > 0;
+    snapshot.cached = snapshotIsFresh(snapshot);
+    renderAll();
+    if (snapshot.cached) {
+      setStatus("connection", "CACHED");
+      setText("overall-status", "Cached snapshot");
+      setText("status-description", "A recent successful snapshot was restored from this browser. No refresh request was needed.");
+      setText("data-source-state", "Restored from local browser storage · last verified " + formatDate(snapshot.fetchedAt));
+    } else refresh();
   } else refresh();
-} else refresh();
+}
+initializeDashboard();

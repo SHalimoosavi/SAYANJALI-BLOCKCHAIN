@@ -49,3 +49,10 @@ test("freshness rejects absent and malformed timestamps", () => {
   assert.equal(freshness(new Date(1000).toISOString(), 2000, 1500).state, "FRESH");
   assert.equal(freshness(new Date(1000).toISOString(), 3000, 500).state, "STALE");
 });
+
+test("published snapshot freshness uses the scheduled refresh tolerance",()=>{
+  const generatedAt="2026-12-17T00:00:00.000Z";
+  const now=Date.parse(generatedAt)+46*60*1000;
+  assert.equal(freshness(generatedAt,now,45*60*1000).state,"STALE");
+  assert.equal(freshness(generatedAt,now-2*60*1000,45*60*1000).state,"FRESH");
+});
