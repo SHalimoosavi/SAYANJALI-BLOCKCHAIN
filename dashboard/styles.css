@@ -22,8 +22,8 @@ button,a,select,summary{-webkit-tap-highlight-color:transparent}
 .skip-link:focus{transform:translateY(0)}
 .topbar{position:sticky;z-index:20;top:0;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;padding:9px clamp(14px,3vw,34px);border-bottom:1px solid var(--line-soft);background:rgba(13,22,37,.97);backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none}
-.brand-tile{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:13px;background:#fff;border:1px solid rgba(255,255,255,.72);box-shadow:0 3px 12px rgba(0,0,0,.16)}
-.brand-tile img{display:block;width:42px;height:42px;object-fit:contain}
+.brand-tile{display:grid;place-items:center;flex:none;width:46px;height:46px;padding:5px;border-radius:13px;background:#fff;border:1px solid rgba(255,255,255,.72);box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.brand-tile img{display:block;width:100%;height:100%;object-fit:contain}
 .brand-copy{display:grid;gap:2px;min-width:0}
 .brand-copy strong{font-size:12px;line-height:1.2;letter-spacing:.095em;font-weight:760}
 .brand-copy span{font-size:9px;color:var(--muted);letter-spacing:.15em}
@@ -88,7 +88,7 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 .metric-card strong{overflow-wrap:anywhere;font-size:22px;line-height:1.2;font-weight:680;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .metric-card small{grid-column:2;color:var(--quiet);font-size:8px}
 .main-commit-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:10px 13px;border:1px solid var(--line-soft);border-radius:10px;background:#111d30}
-.hero-commit{display:flex;align-items:center;gap:10px;min-width:0}.hero-commit>span:last-child{display:grid;gap:3px;min-width:0}.hero-brand-tile{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:#fff;border:1px solid rgba(255,255,255,.7)}.hero-brand-tile img{display:block;width:40px;height:40px;object-fit:contain}.main-commit-strip>div{display:flex;align-items:center;gap:10px;min-width:0}
+.hero-commit{display:flex;align-items:center;gap:10px;min-width:0}.hero-commit>span:last-child{display:grid;gap:3px;min-width:0}.main-commit-strip>div{display:flex;align-items:center;gap:10px;min-width:0}
 .main-commit-strip strong{font-size:11px}
 .mono,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .text-link{color:#e6c477;text-decoration:none;font-size:10px;font-weight:650}
@@ -178,8 +178,8 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
   .sidebar-nav{display:none}
   .page-shell{width:100%;margin:0;padding:17px 16px 40px}
   .topbar{min-height:60px;padding:7px 13px}
-  .brand-tile{width:40px;height:40px;border-radius:11px}
-  .brand-tile img{width:37px;height:37px}
+  .brand-tile{width:40px;height:40px;padding:5px;border-radius:11px}
+  .brand-tile img{width:100%;height:100%}
   .brand-copy strong{font-size:10px}
   .brand-copy span{font-size:8px}
   .mobile-nav-toggle{display:flex}
@@ -217,7 +217,7 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
   .metric-label{font-size:8px}
   .metric-card strong{font-size:18px}
   .metric-card small{font-size:7px}
-  .main-commit-strip{margin-top:8px;padding:8px 10px}.hero-brand-tile{width:37px;height:37px}.hero-brand-tile img{width:34px;height:34px}
+  .main-commit-strip{margin-top:8px;padding:8px 10px}
   .main-commit-strip strong{font-size:9px}
   .main-commit-strip .text-link{font-size:9px}
   .section{margin-top:28px}
@@ -236,8 +236,8 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 }
 @media(max-width:360px){
   .topbar{padding-right:9px;padding-left:9px}
-  .brand-tile{width:36px;height:36px}
-  .brand-tile img{width:34px;height:34px}
+  .brand-tile{width:36px;height:36px;padding:4px}
+  .brand-tile img{width:100%;height:100%}
   .brand-copy strong{font-size:8px}
   .brand-copy span{font-size:6px}
   .top-actions{gap:4px}
@@ -251,4 +251,8 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+@media(max-width:480px){
+  .brand-copy span{display:none}
 }

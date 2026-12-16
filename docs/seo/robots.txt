@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shalimoosavi.github.io/SAYANJALI-BLOCKCHAIN/sitemap.xml

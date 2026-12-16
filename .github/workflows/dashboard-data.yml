@@ -88,7 +88,8 @@ jobs:
       - name: Assemble public Pages artifact
         run: |
           mkdir -p _site
-          cp dashboard/index.html dashboard/styles.css dashboard/app.js dashboard/github-api.js dashboard/status.js dashboard/protocol-status.js dashboard/favicon.svg dashboard/sayanjali-logo.png dashboard/data.json _site/
+          cp dashboard/index.html dashboard/styles.css dashboard/app.js dashboard/github-api.js dashboard/status.js dashboard/protocol-status.js dashboard/favicon.svg dashboard/sayanjali-logo.png dashboard/data.json dashboard/llms.txt dashboard/sitemap.xml dashboard/og-image.png _site/
+          cp docs/seo/robots.txt _site/robots.txt
 
       - name: Upload dashboard site artifact
         uses: actions/upload-pages-artifact@v5.0.0

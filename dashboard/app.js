@@ -53,7 +53,12 @@ function renderOverview() {
   setText("freshness-note", age.state === "FRESH" ? "Fresh" : age.state === "STALE" ? "Stale" : "Unknown");
   setText("rate-limit", snapshot?.published ? "GitHub Actions" : rate?.remaining === null || rate?.remaining === undefined ? "Unknown" : String(rate.remaining) + " / " + String(rate.limit ?? "Unknown"));
   const resetNote = $("rate-reset");
-  if (resetNote) { resetNote.hidden = !rate?.reset; resetNote.textContent = rate?.reset ? "Reset " + formatDate(rate.reset) : ""; }
+  const resetTime = rate?.reset;
+  if (resetNote) {
+    const hasResetTime = typeof resetTime === "string" && Number.isFinite(Date.parse(resetTime));
+    resetNote.hidden = !hasResetTime;
+    resetNote.textContent = hasResetTime ? "Reset " + formatDate(resetTime) : "";
+  }
   const repo = data.repository ?? {};
   const commit = data.mainCommit ?? {};
   const pulls = data.pulls;
