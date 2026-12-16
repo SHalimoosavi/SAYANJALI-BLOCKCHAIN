@@ -45,3 +45,16 @@ test("brand logo and favicon remain local and available to GitHub Pages", () => 
   assert.match(favicon, /href=["']\.\/sayanjali-logo\.png["']/);
   assert.doesNotMatch(favicon, /(?:href|src)=["']\/(?!\/)/);
 });
+
+test("SEO metadata, canonical project URL and share image are present", () => {
+  assert.match(html, /<title>SAYANJALI BLOCKCHAIN \\| Engineering Command Center<\\/title>/);
+  assert.match(html, /name="description" content="SAYANJALI BLOCKCHAIN's engineering command center: repository health, CI checks, security evidence and protocol maturity\\. Built by SAYANJALI NEXUS\\."/);
+  assert.match(html, /rel="canonical" href="https:\\/\\/shalimoosavi\\.github\\.io\\/SAYANJALI-BLOCKCHAIN\\/dashboard\\/"/);
+  assert.match(html, /property="og:image" content="https:\\/\\/shalimoosavi\\.github\\.io\\/SAYANJALI-BLOCKCHAIN\\/dashboard\\/og-image\\.svg"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /"@type": "SoftwareSourceCode"/);
+  for (const type of ["WebSite","WebPage","Organization","Person"]) assert.match(html, new RegExp('"@type": "' + type + '"'));
+  assert.ok(existsSync(resolve(dashboard, "sitemap.xml")));
+  assert.ok(existsSync(resolve(dashboard, "llms.txt")));
+  assert.ok(existsSync(resolve(dashboard, "og-image.svg")));
+});
