@@ -320,6 +320,33 @@ function setupNavigation() {
     sections.forEach(section => observer.observe(section));
   }
 }
+function setupHowItWorks() {
+  const pauseButtons = [...(document.querySelectorAll?.("[data-how-pause]") ?? [])];
+  pauseButtons.forEach(button => button.addEventListener("click", () => {
+    const card = button.closest?.("[data-how-card]");
+    if (!card) return;
+    const paused = card.classList.toggle("is-paused");
+    button.setAttribute("aria-pressed", String(paused));
+    button.textContent = paused ? "Resume motion" : "Pause motion";
+  }));
+
+  const dialog = $("diagram-dialog");
+  const dialogImage = $("diagram-dialog-image");
+  const dialogTitle = $("diagram-dialog-title");
+  [...(document.querySelectorAll?.("[data-how-zoom]") ?? [])].forEach(button => {
+    button.addEventListener("click", () => {
+      if (!dialog || typeof dialog.showModal !== "function" || !dialogImage) return;
+      dialogImage.src = button.dataset.zoomSrc || "";
+      dialogImage.alt = button.dataset.zoomAlt || "Enlarged diagram";
+      if (dialogTitle) dialogTitle.textContent = button.getAttribute("aria-label")?.replace(/^Enlarge /, "") || "Diagram detail";
+      dialog.showModal();
+    });
+  });
+  $("diagram-dialog-close")?.addEventListener("click", () => dialog?.close?.());
+  dialog?.addEventListener?.("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+}
 function setupActions() {
   $("refresh")?.addEventListener("click", refresh);
   $("refresh-interval")?.addEventListener("change", configureAutoRefresh);
@@ -340,6 +367,7 @@ function configureAutoRefresh() {
 }
 renderCapabilities();
 setupNavigation();
+setupHowItWorks();
 setupActions();
 configureAutoRefresh();
 async function initializeDashboard() {

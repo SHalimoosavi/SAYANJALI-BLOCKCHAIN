@@ -137,3 +137,15 @@ test("SEO deployment changes preserve the scheduled data snapshot fallback contr
   assert.match(workflow, /GITHUB_TOKEN: \$\{\{ github\.token \}\}/);
   assert.doesNotMatch(workflow, /secrets\.[A-Z_]+|contents: write/);
 });
+
+test("How it works SVGs are local pre-rendered assets",()=>{
+  assert.match(html,/<section id="how-it-works"/);
+  for (const name of ["system-architecture","transaction-lifecycle","block-validation","ci-dashboard-data-flow"]) {
+    const asset = resolve(dashboard,"assets","how-it-works",name+".svg");
+    assert.ok(existsSync(asset),"missing diagram SVG: "+name);
+    const svg = readFileSync(asset,"utf8");
+    assert.match(svg,/<title/);
+    assert.match(svg,/<desc/);
+    assert.match(svg,/viewBox="0 0 360 /);
+  }
+});

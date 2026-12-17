@@ -266,3 +266,35 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 @media(max-width:480px){
   .brand-copy span{display:none}
 }
+
+
+/* How it works — pre-rendered, mobile-first diagrams */
+.how-diagram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.how-diagram-card{min-width:0;padding:14px}
+.how-diagram-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.how-diagram-heading>div{display:grid;gap:3px;min-width:0}
+.how-diagram-heading h3{font-size:14px}
+.how-motion-toggle{flex:none;margin:0;min-height:32px;padding:6px 9px;font-size:10px}
+.how-diagram-summary{min-height:42px;margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.55}
+.how-diagram-zoom{display:block;width:100%;padding:0;overflow:hidden;border:1px solid var(--line-soft);border-radius:10px;background:var(--navy-950);cursor:zoom-in}
+.how-diagram-zoom:hover{border-color:var(--gold)}
+.how-diagram-image{display:block;width:100%;height:auto;animation:how-diagram-drift 8s ease-in-out infinite;transform-origin:center}
+.how-diagram-card.is-paused .how-diagram-image{animation-play-state:paused}
+@keyframes how-diagram-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.how-motion-note{margin-top:10px}
+.diagram-dialog{width:min(94vw,760px);max-width:760px;max-height:90vh;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--navy-900);color:var(--text)}
+.diagram-dialog::backdrop{background:rgba(2,8,18,.82)}
+.diagram-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.diagram-dialog-header h2{font-size:16px}
+.diagram-dialog-image{display:block;width:100%;max-height:calc(90vh - 76px);object-fit:contain;background:var(--navy-950);border-radius:8px}
+@media(max-width:820px){.how-diagram-grid{grid-template-columns:1fr}}
+@media(max-width:560px){
+  .how-diagram-card{padding:11px}
+  .how-diagram-heading{align-items:flex-start}
+  .how-diagram-heading h3{font-size:13px}
+  .how-diagram-summary{min-height:0;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .how-diagram-image{animation:none!important;transform:none!important}
+  .how-motion-toggle{display:none}
+}

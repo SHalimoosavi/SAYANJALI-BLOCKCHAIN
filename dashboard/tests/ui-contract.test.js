@@ -8,8 +8,8 @@ const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const api = await readFile(new URL("../github-api.js", import.meta.url), "utf8");
 const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
 
-test("dashboard exposes five engineering sections and accessible page landmarks",()=>{
-  for (const id of ["main","overview","repository-health","delivery-activity","security-evidence","protocol-maturity","connection","refresh","last-updated","alert","protocol-list"]) assert.match(html,new RegExp('id="' + id + '"'));
+test("dashboard exposes six engineering sections and accessible page landmarks",()=>{
+  for (const id of ["main","overview","how-it-works","repository-health","delivery-activity","security-evidence","protocol-maturity","connection","refresh","last-updated","alert","protocol-list"]) assert.match(html,new RegExp('id="' + id + '"'));
   assert.match(html,/<main id="main"/);
   assert.match(html,/role="status"/);
   assert.match(html,/role="alert"/);
@@ -17,7 +17,7 @@ test("dashboard exposes five engineering sections and accessible page landmarks"
   const sections = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match=>match[1]));
   const links = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
   const uniqueLinks = new Set(links);
-  assert.equal(uniqueLinks.size,6);
+  assert.equal(uniqueLinks.size,7);
   assert.equal(links.length,uniqueLinks.size * 2);
   for (const target of uniqueLinks) assert.ok(sections.has(target),"missing navigation target " + target);
 });
@@ -104,4 +104,17 @@ test("latest commit strip has no duplicate logo and rate reset is hidden without
   assert.ok(app.includes('const hasResetTime = typeof resetTime === "string" && Number.isFinite(Date.parse(resetTime));'));
   assert.ok(app.includes("resetNote.hidden = !hasResetTime"));
   assert.match(html,/id="rate-reset"[^>]*class="reset-note"/);
+});
+
+test("How it works diagrams are pre-rendered, accessible and interactive",()=>{
+  assert.match(html,/<section id="how-it-works"/);
+  assert.equal((html.match(/class="how-diagram-image"/g) ?? []).length,4);
+  assert.equal((html.match(/data-how-pause/g) ?? []).length,4);
+  assert.equal((html.match(/data-how-zoom/g) ?? []).length,4);
+  assert.match(html,/aria-haspopup="dialog"/);
+  assert.match(html,/alt="Block validation order/);
+  assert.match(app,/function setupHowItWorks/);
+  assert.match(app,/aria-pressed/);
+  assert.match(css,/@keyframes how-diagram-drift/);
+  assert.match(css,/prefers-reduced-motion:\s*reduce/);
 });

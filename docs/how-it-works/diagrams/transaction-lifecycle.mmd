@@ -1,0 +1,26 @@
+flowchart TD
+  wallet["Wallet signs transaction"] --> submit["POST /transactions<br/>Bearer auth"]
+  submit --> decode["Strict JSON decode"]
+  decode --> validate["Validate signature, network,<br/>amount and nonce"]
+  validate --> admit["Mempool admission<br/>duplicate, capacity, balance"]
+  admit --> accepted["HTTP 202 · accepted"]
+  admit -.-> rejected["Reject on admission failure"]
+  accepted --> relay["Broadcast to peers"]
+  relay --> pending["Pending · not yet mined"]
+  caller["Caller requests mining later"] --> mine["POST /mine<br/>Bearer auth · separate request"]
+  pending -.-> mine
+  mine --> select["Select pending transactions"]
+  select --> coinbase["Add coinbase"]
+  coinbase --> pow["Proof-of-Work"]
+  pow --> accept["Chain.Accept"]
+  accept --> persist["Persist block"]
+  persist --> work{"Higher cumulative work?"}
+  work -->|yes| tip["Checkpoint if due · set tip"]
+  work -->|no| side["Keep stored side branch"]
+  tip --> finish["Remove confirmed txs · broadcast block"]
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb;
+  classDef success fill:#10291d,stroke:#258b31,color:#eaffef;
+  classDef reject fill:#321d24,stroke:#b4535a,color:#ffe4e6;
+  class wallet,submit,decode,validate,admit,relay,pending,caller,mine,select,coinbase,pow,accept,persist,work,side,finish current;
+  class accepted,tip success;
+  class rejected reject;
