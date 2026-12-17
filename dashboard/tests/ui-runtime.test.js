@@ -14,6 +14,16 @@ class FakeElement {
 }
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+await test("dashboard Phase 10.1 wording matches the authoritative validation record",()=>{
+  assert.match(html,/Phase 10\.1 — Runtime, Consensus &amp; Production-Gate Validation/);
+  assert.match(html,/400\/400 blocks/);
+  assert.match(html,/40 retarget boundaries/);
+  assert.match(html,/restart\/reload validation/);
+  assert.match(html,/temporary crypto stub/);
+  assert.match(html,/Production-toolchain build\/test\/vet validation was NOT EXECUTED/);
+  assert.match(html,/NOT PRODUCTION-READY \/ NOT MAINNET-READY/);
+});
+
 const elements = new Map(ids.map(id => [id,new FakeElement(id)]));
 elements.get("mobile-nav").hidden = true;
 globalThis.document = {
