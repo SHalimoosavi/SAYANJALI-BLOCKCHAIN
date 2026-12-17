@@ -49,6 +49,15 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
     get(checkRunsPath),
     runId ? get("/actions/runs/" + encodeURIComponent(String(runId))) : Promise.resolve(null)
   ]);
+  let mainProtection = { status: "unknown", rulesetCount: null };
+  try {
+    const branchRules = await get("/rules/branches/main");
+    if (Array.isArray(branchRules)) {
+      mainProtection = { status: branchRules.length > 0 ? "protected" : "not_protected", rulesetCount: branchRules.length };
+    }
+  } catch {
+    // A ruleset lookup failure is not evidence that main is unprotected.
+  }
   requireShape(checkRuns && Array.isArray(checkRuns.check_runs), "main commit check runs");
   const publisherCheckSuiteId = publisherRun?.check_suite_id ?? null;
   if (runId) requireShape(Number.isInteger(publisherCheckSuiteId), "publisher workflow run check-suite identity");
@@ -70,6 +79,7 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
       }
     },
     branches: branches.map(item => ({ name: item.name, protected: Boolean(item.protected) })),
+    mainProtection,
     pulls: pulls.map(item => ({
       number: item.number, title: item.title, html_url: item.html_url, state: item.state,
       draft: Boolean(item.draft), mergeable: typeof item.mergeable === "boolean" ? item.mergeable : null,
