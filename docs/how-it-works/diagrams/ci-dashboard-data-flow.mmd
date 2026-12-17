@@ -1,21 +1,19 @@
 flowchart TD
-  push["Push to main"] --> publisher["Dashboard publisher"]
-  push --> checks["Main CI workflows run"]
-  checks --> completed["Workflow completion event<br/>workflow_run on main"]
-  schedule["30-minute schedule"] --> publisher
-  manual["Manual workflow dispatch"] --> publisher
-  completed --> publisher
-  publisher --> guard["Main-only publish guard"]
+  push["Push to main"] --> checks["Main CI workflows"]
+  checks --> done["workflow_run completed on main"]
+  push --> publish["Dashboard publisher"]
+  done --> publish
+  schedule["30-minute schedule"] --> publish
+  manual["Manual dispatch"] --> publish
+  publish --> guard["Main-only publish guard"]
   guard --> checkout["Checkout latest main"]
-  checkout --> validate["Run dashboard tests<br/>and static checks"]
-  validate --> api["Read public GitHub repository data<br/>commits, branches, PRs, issues,<br/>workflow runs, checks and rulesets"]
-  api --> filter["Exclude only this publisher run's<br/>own check suite"]
-  filter --> snapshot["Write dashboard/data.json<br/>preserve last good snapshot on fetch failure"]
-  snapshot --> pages["Assemble GitHub Pages artifact"]
-  pages --> deploy["Deploy dashboard to GitHub Pages"]
-  deploy --> visitor["Visitor loads published dashboard"]
-
-  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
+  checkout --> tests["Dashboard tests + static checks"]
+  tests --> api["Read public GitHub repository data"]
+  api --> filter["Exclude only publisher's own check suite"]
+  filter --> snapshot["Write dashboard/data.json<br/>Keep last good snapshot on fetch failure"]
+  snapshot --> pages["Build and deploy GitHub Pages"]
+  pages --> visitor["Visitor loads dashboard"]
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb;
   classDef data fill:#10291d,stroke:#258b31,color:#eaffef;
-  class push,checks,completed,publisher,guard,checkout,validate,api,filter,pages,deploy,visitor current;
+  class push,checks,done,publish,guard,checkout,tests,api,filter,pages,visitor current;
   class schedule,manual,snapshot data;

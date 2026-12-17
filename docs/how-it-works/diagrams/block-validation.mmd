@@ -1,33 +1,24 @@
 flowchart TD
-  incoming["Candidate block received or locally mined"] --> parent["Find parent chain prefix"]
-  parent --> link["Check sequential index<br/>and previous-hash link"]
-  link --> time["Check protocol timestamp rules"]
-  time --> difficulty["Calculate required next difficulty"]
-  difficulty --> txs["Version-aware transaction checks<br/>signature / integrity / network rules<br/>nonce, duplicate and confirmed-ID checks"]
-  txs --> coinbase["Check exactly one valid coinbase<br/>and expected reward"]
-  coinbase --> merkle["Recompute transaction Merkle root<br/>and block header hash"]
-  merkle --> pow["Verify Proof-of-Work target"]
-  pow --> state["Apply balance, issuance and supply rules"]
-  state --> persist["Persist accepted block"]
-  persist --> work{"More accumulated work<br/>than active chain?"}
-  work -->|yes| checkpoint["Write state checkpoint when due<br/>then persist new chain tip"]
-  checkpoint --> active["Publish new active chain state"]
-  work -->|no| side["Keep valid block as stored side-branch data"]
-  invalid["Any failed check"] -.-> reject["Reject candidate"]
-  link -.-> invalid
-  time -.-> invalid
-  difficulty -.-> invalid
-  txs -.-> invalid
-  coinbase -.-> invalid
-  merkle -.-> invalid
-  pow -.-> invalid
-  state -.-> invalid
-
-  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
+  incoming["Candidate block"] --> parent["Find parent chain"]
+  parent --> link["Check index + previous hash"]
+  link --> time["Check timestamp"]
+  time --> reward["Check reward available"]
+  reward --> difficulty["Check next difficulty"]
+  difficulty --> tx["Check txs, signatures,<br/>network, nonce and duplicates"]
+  tx --> merkle["Check coinbase, Merkle root<br/>and header hash"]
+  merkle --> pow["Verify Proof-of-Work"]
+  pow --> state["Apply balances and supply"]
+  state --> save["Persist valid block"]
+  save --> work{"Higher cumulative work?"}
+  work -->|yes| checkpoint["Save checkpoint when due"]
+  checkpoint --> tip["Persist durable tip"]
+  tip --> active["Publish active chain state"]
+  work -->|no| side["Keep valid side branch"]
+  note["Any failed check rejects the block"]
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb;
   classDef data fill:#10291d,stroke:#258b31,color:#eaffef;
-  classDef reject fill:#321d24,stroke:#b4535a,color:#ffe4e6;
   classDef decision fill:#302819,stroke:#e6a51a,color:#fff2cf;
-  class incoming,parent,link,time,difficulty,txs,coinbase,merkle,pow,state,persist,active,side current;
-  class checkpoint data;
+  class incoming,parent,link,time,reward,difficulty,tx,merkle,pow,state,save,active,side current;
+  class checkpoint,tip data;
   class work decision;
-  class invalid,reject reject;
+  style note fill:#321d24,stroke:#b4535a,color:#ffe4e6;

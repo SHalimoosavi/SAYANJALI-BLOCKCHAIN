@@ -1,27 +1,24 @@
-flowchart LR
-  clients["Wallet / CLI clients"] -->|signed requests| node["Go node<br/>cmd/syjd"]
-  node --> api["HTTP API<br/>read status, chain, peers<br/>submit transactions, mine"]
-  node --> chain["Chain orchestrator"]
-  node --> pool["Mempool<br/>V1 / V2 rules"]
-  node --> p2p["P2P network"]
-  node -->|mine candidate| pow["Proof-of-Work<br/>difficulty + nonce"]
-  chain -->|verify candidate| pow
-  chain --> storage[("Persistent chain storage<br/>journal + state checkpoints")]
-  pool --> chain
-  p2p <-->|handshake, transactions,<br/>blocks, headers and block requests| peers["Connected peer nodes"]
-  p2p -->|received block| chain
-  p2p -->|received transaction| pool
-  python["Python implementation<br/>reference / oracle for tests<br/>not the production node API"]
-  python -.->|vectors and compatibility tests| testing["Test and validation suites"]
-  future["PROPOSED / NOT SHIPPED<br/>PoS / DPoS<br/>BFT / CometBFT<br/>Production-grade sync readiness<br/>NOT ESTABLISHED<br/>(basic peer header/block sync exists)"] -.->|future work / readiness gap| node
-  readiness["Current status<br/>NOT PRODUCTION-READY<br/>NOT MAINNET-READY"]
-  node -.-> readiness
-
-  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
-  classDef data fill:#10291d,stroke:#258b31,color:#f5f7fb;
-  classDef future fill:#302819,stroke:#e6a51a,color:#fff2cf,stroke-dasharray:5 4;
+flowchart TD
+  clients["Wallet / CLI"] --> api["Go node API · cmd/syjd"]
+  api --> submit["POST /transactions"]
+  api --> mine["Separate POST /mine"]
+  submit --> pool["Mempool · V1 / V2 rules"]
+  pool -->|later, on request| mine
+  mine --> pow["Current Proof-of-Work"]
+  pow --> chain["Chain validation + state"]
+  chain --> store["Persistent chain storage"]
+  chain --> p2p["P2P peer network"]
+  p2p --> peers["Connected peer nodes"]
+  p2p -.-> sync["EXISTS, NOT PRODUCTION-READY<br/>Basic header / block sync"]
+  python["Python reference / oracle"] -.-> tests["Compatibility and test suites"]
+  proposed["PROPOSED · NOT SHIPPED<br/>PoS / DPoS<br/>BFT / CometBFT"] -.-> api
+  status["NOT PRODUCTION-READY<br/>NOT MAINNET-READY"]
+  chain -.-> status
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb;
+  classDef data fill:#10291d,stroke:#258b31,color:#eaffef;
+  classDef proposed fill:#302819,stroke:#e6a51a,color:#fff2cf,stroke-dasharray:5 4;
   classDef note fill:#172338,stroke:#64748b,color:#e2e8f0;
-  class clients,node,api,chain,pool,p2p,pow,peers current;
-  class storage data;
-  class future future;
-  class python,testing,readiness note;
+  class clients,api,submit,mine,pool,pow,chain,p2p,peers current;
+  class store data;
+  class sync,python,tests,status note;
+  class proposed proposed;
