@@ -107,6 +107,7 @@ await test("mobile navigation toggle updates visibility and its accessible expan
 });
 
 await test("branch protection UI uses active ruleset evidence and preserves unknown",async()=>{
+  mode = "success";
   mainProtection = {status:"not_protected",rulesetCount:0};
   await refresh();
   assert.equal(elements.get("branch-protection").textContent,"Not protected");
