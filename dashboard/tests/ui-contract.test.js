@@ -116,5 +116,5 @@ test("How it works diagrams are pre-rendered, accessible and interactive",()=>{
   assert.match(app,/function setupHowItWorks/);
   assert.match(app,/aria-pressed/);
   assert.match(css,/@keyframes how-diagram-drift/);
-  assert.match(css,/prefers-reduced-motion:\\s*reduce/);
+  assert.match(css,/prefers-reduced-motion:\s*reduce/);
 });
