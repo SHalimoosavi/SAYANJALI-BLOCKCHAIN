@@ -221,16 +221,11 @@
     <section id="faq" class="section" aria-labelledby="faq-title">
       <div class="section-heading"><div><p class="eyebrow">HELP / CLARITY</p><h2 id="faq-title">Frequently asked questions</h2><p class="section-subtitle">Straight answers about project status and dashboard evidence.</p></div></div>
       <div class="panel static-faq">
-        <article class="panel">
-          <h3>Frequently asked questions</h3>
-          <div class="static-faq">
-            <h4>Is SAYANJALI BLOCKCHAIN mainnet-ready?</h4><p>No. The repository explicitly states NOT PRODUCTION-READY and NOT MAINNET-READY.</p>
+<h4>Is SAYANJALI BLOCKCHAIN mainnet-ready?</h4><p>No. The repository explicitly states NOT PRODUCTION-READY and NOT MAINNET-READY.</p>
             <h4>Is this dashboard connected to a running blockchain network?</h4><p>No. It reads published public GitHub repository, workflow and check metadata. It does not connect to blockchain nodes or report live chain telemetry.</p>
             <h4>Which consensus is active in the current implementation?</h4><p>The current implementation is a transitional Proof-of-Work track. Cosmos SDK and CometBFT are documented as proposed architecture, not shipped or integrated.</p>
             <h4>Does a successful CI run certify protocol security?</h4><p>No. CI is limited evidence about the jobs and tests that ran. It is not an independent security audit or mainnet approval.</p>
             <h4>Does this dashboard show complete repository history?</h4><p>No. Several GitHub API views are deliberately bounded to first-page results. Details and security alerts are fetched only when requested.</p>
-          </div>
-        </article>
       </div>
     </section>
     <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public repository data is fetched by GitHub Actions using its short-lived built-in token. The token is never published or sent to visitors.</li><li>GitHub Actions refreshes public repository metadata, pull requests, issues, workflow summaries, commits and main check runs. Security alerts are never published.</li><li>A server-generated public snapshot is published every 30 minutes. Visitors load the main dashboard values from data.json without browser GitHub API calls. Expanded details remain on demand.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
