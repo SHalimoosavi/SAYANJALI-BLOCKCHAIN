@@ -4,7 +4,7 @@ flowchart TD
   api --> mine["Separate POST /mine"]
   submit --> pool["Mempool · V1 / V2 rules"]
   pool -->|later, on request| mine
-  mine --> pow["Current Proof-of-Work"]
+  mine --> pow["Current PoW · legacy / transitional"]
   pow --> chain["Chain validation + state"]
   chain --> store["Persistent chain storage"]
   chain --> p2p["P2P peer network"]
