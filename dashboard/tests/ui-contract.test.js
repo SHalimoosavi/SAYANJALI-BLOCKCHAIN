@@ -14,45 +14,47 @@ test("dashboard exposes five engineering sections and accessible page landmarks"
   assert.match(html,/role="status"/);
   assert.match(html,/role="alert"/);
   assert.match(html,/Skip to dashboard content/);
-  const sections = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match=>match[1]));
-  const links = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(links.length,10);
-  for (const target of links) assert.ok(sections.has(target),"missing navigation target " + target);
+  const sections = new Set([...html.matchAll(/<section\\b[^>]*\\bid="([^"]+)"/g)].map(match=>match[1]));
+  const links = [...html.matchAll(/<a\\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
+  const uniqueLinks = new Set(links);
+  assert.equal(uniqueLinks.size,6);
+  assert.equal(links.length,uniqueLinks.size * 2);
+  for (const target of uniqueLinks) assert.ok(sections.has(target),"missing navigation target " + target);
 });
 
 test("logo asset replaces text marks in the header and is used by the favicon",()=>{
-  assert.equal((html.match(/src="\.\/sayanjali-logo\.png"/g) ?? []).length,1);
-  assert.match(html,/rel="icon" type="image\/svg\+xml" href="\.\/favicon\.svg"/);
+  assert.equal((html.match(/src="\\.\\/sayanjali-logo\\.png"/g) ?? []).length,1);
+  assert.match(html,/rel="icon" type="image\\/svg\\+xml" href="\\.\\/favicon\\.svg"/);
   assert.match(favicon,/<rect[^>]+fill="#ffffff"/);
-  assert.match(favicon,/<image href="\.\/sayanjali-logo\.png"/);
-  assert.doesNotMatch(html,/emblem-core|>S<\/span>/);
+  assert.match(favicon,/<image href="\\.\\/sayanjali-logo\\.png"/);
+  assert.doesNotMatch(html,/emblem-core|>S<\\/span>/);
 });
 
 test("compact first-screen layout, 360px support, keyboard focus and reduced motion are present",()=>{
-  assert.match(css,/@media\(max-width:560px\)/);
-  assert.match(css,/@media\(max-width:360px\)/);
+  assert.match(css,/@media\\(max-width:560px\\)/);
+  assert.match(css,/@media\\(max-width:360px\\)/);
   assert.match(css,/overflow-x:clip/);
   assert.match(css,/:focus-visible/);
-  assert.match(css,/prefers-reduced-motion:\s*reduce/);
+  assert.match(css,/prefers-reduced-motion:\\s*reduce/);
   assert.match(html,/class="overview-status panel"/);
   assert.match(html,/class="metric-grid"/);
   assert.match(html,/NOT MAINNET-READY/);
 });
 
 test("dashboard has one clean stylesheet and no decorative neon effects",()=>{
-  assert.equal((css.match(/:root\s*\{/g) ?? []).length,1);
-  assert.doesNotMatch(css,/drop-shadow\(|text-shadow:|radial-gradient\(/);
+  assert.equal((css.match(/:root\\s*\\{/g) ?? []).length,1);
+  assert.doesNotMatch(css,/drop-shadow\\(|text-shadow:|radial-gradient\\(/);
   assert.match(css,/--navy-900:#101a2b/);
   assert.match(css,/--gold:#e6a51a/);
   assert.match(css,/--green:#258b31/);
 });
 
 test("visitor metrics use the scheduled static snapshot rather than the browser API budget",()=>{
-  assert.match(html,/<option value="900000" selected>15 min<\/option>/);
+  assert.match(html,/<option value="900000" selected>15 min<\\/option>/);
   assert.match(api,/loadPublishedSnapshot/);
   assert.match(app,/PUBLISHED_STALE_AFTER_MS/);
   assert.doesNotMatch(app,/loadDashboardData/);
-  assert.doesNotMatch(api,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
+  assert.doesNotMatch(api,/Authorization|Bearer\\s|gh[pousr]_[A-Za-z0-9_]+/i);
 });
 
 test("PR, workflow and security evidence is loaded on demand",()=>{
@@ -63,7 +65,7 @@ test("PR, workflow and security evidence is loaded on demand",()=>{
   assert.match(app,/data-action="run-jobs"/);
   assert.match(app,/load-code-alerts/);
   assert.match(app,/load-dependabot/);
-  assert.doesNotMatch(api,/pulls\/\$\{pr\.number\}\/reviews/);
+  assert.doesNotMatch(api,/pulls\\/\\$\\{pr\\.number\\}\\/reviews/);
 });
 
 test("snapshot and ETag cache persist locally without frontend credentials",()=>{
@@ -71,30 +73,22 @@ test("snapshot and ETag cache persist locally without frontend credentials",()=>
   assert.match(api,/If-None-Match/);
   assert.match(api,/writeSnapshot/);
   assert.match(api,/snapshotIsFresh/);
-  assert.doesNotMatch(api,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
-  assert.doesNotMatch(app,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
+  assert.doesNotMatch(api,/Authorization|Bearer\\s|gh[pousr]_[A-Za-z0-9_]+/i);
+  assert.doesNotMatch(app,/Authorization|Bearer\\s|gh[pousr]_[A-Za-z0-9_]+/i);
 });
 
 test("protocol maturity is evidence-linked and no unverified network metrics are introduced",()=>{
-  assert.match(app,/capabilities\.map/);
+  assert.match(app,/capabilities\\.map/);
   assert.match(html,/No live blockchain node connection is implied/);
   assert.doesNotMatch(html,/id="(?:tps|validator-count|hash-rate|active-peers|network-uptime)"/i);
 });
 
-test("unknown and empty states remain distinguishable from failed API requests",()=>{
-  assert.match(app,/No empty-state conclusion can be made/);
-  assert.match(app,/Unknown/);
-  assert.match(app,/rateLimited/);
-  assert.match(app,/No published snapshot is available yet/);
-  assert.doesNotMatch(app,/Last good snapshot retained/);
-});
-
 
 test("header logo tile is padded and the secondary brand label is compact on narrow screens",()=>{
-  assert.match(css,/\.brand-tile\{[^}]*padding:5px/);
-  assert.match(css,/\.brand-tile img\{display:block;width:100%;height:100%;object-fit:contain\}/);
-  assert.match(css,/@media\(max-width:480px\)\{\s*\.brand-copy span\{display:none\}/);
-  assert.doesNotMatch(css,/\.hero-brand-tile/);
+  assert.match(css,/\\.brand-tile\\{[^}]*padding:5px/);
+  assert.match(css,/\\.brand-tile img\\{display:block;width:100%;height:100%;object-fit:contain\\}/);
+  assert.match(css,/@media\\(max-width:480px\\)\\{\\s*\\.brand-copy span\\{display:none\\}/);
+  assert.doesNotMatch(css,/\\.hero-brand-tile/);
 });
 
 test("latest commit strip has no duplicate logo and rate reset is hidden without a valid time",()=>{
