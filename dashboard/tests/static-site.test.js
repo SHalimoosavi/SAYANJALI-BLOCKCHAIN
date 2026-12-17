@@ -148,4 +148,5 @@ test("How it works SVGs are local pre-rendered assets",()=>{
     assert.match(svg,/<desc/);
     assert.match(svg,/viewBox="0 0 360 /);
   }
+  assert.match(workflow,/cp -R dashboard\/assets _site\/assets/);
 });
