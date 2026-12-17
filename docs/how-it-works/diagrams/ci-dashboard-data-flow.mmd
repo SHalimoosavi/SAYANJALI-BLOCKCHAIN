@@ -1,7 +1,8 @@
 flowchart TD
-  push["Changes reach main"] --> checks["Main CI workflows run"]
+  push["Push to main"] --> publisher["Dashboard publisher"]
+  push --> checks["Main CI workflows run"]
   checks --> completed["Workflow completion event<br/>workflow_run on main"]
-  schedule["30-minute schedule"] --> publisher["Dashboard publisher"]
+  schedule["30-minute schedule"] --> publisher
   manual["Manual workflow dispatch"] --> publisher
   completed --> publisher
   publisher --> guard["Main-only publish guard"]
