@@ -4,14 +4,18 @@ flowchart LR
   node --> chain["Chain orchestrator"]
   node --> pool["Mempool<br/>V1 / V2 rules"]
   node --> p2p["P2P network"]
-  chain --> pow["Proof-of-Work<br/>difficulty + nonce"]
+  node -->|mine candidate| pow["Proof-of-Work<br/>difficulty + nonce"]
+  chain -->|verify candidate| pow
   chain --> storage[("Persistent chain storage<br/>journal + state checkpoints")]
   pool --> chain
   p2p <-->|handshake, transactions,<br/>blocks, headers and block requests| peers["Connected peer nodes"]
   p2p -->|received block| chain
   p2p -->|received transaction| pool
-  future["PROPOSED / NOT SHIPPED<br/>PoS / DPoS<br/>BFT / CometBFT"] -.->|future research only| node
+  python["Python implementation<br/>reference / oracle for tests<br/>not the production node API"]
+  python -.->|vectors and compatibility tests| testing["Test and validation suites"]
+  future["PROPOSED / NOT SHIPPED<br/>PoS / DPoS<br/>BFT / CometBFT<br/>Production-grade sync readiness<br/>NOT ESTABLISHED<br/>(basic peer header/block sync exists)"] -.->|future work / readiness gap| node
   readiness["Current status<br/>NOT PRODUCTION-READY<br/>NOT MAINNET-READY"]
+  node -.-> readiness
 
   classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
   classDef data fill:#10291d,stroke:#258b31,color:#f5f7fb;
@@ -20,4 +24,4 @@ flowchart LR
   class clients,node,api,chain,pool,p2p,pow,peers current;
   class storage data;
   class future future;
-  class readiness note;
+  class python,testing,readiness note;
