@@ -6,17 +6,16 @@ flowchart TD
   duplicate -->|yes| reject["Reject request"]
   duplicate -->|no| admit["Mempool admission<br/>duplicate + capacity + balance / nonce checks"]
   admit --> accepted["HTTP 202 accepted"]
-  accepted --> relay["Broadcast NEW_TRANSACTION to peers"]
-  relay --> peercheck["Receiving peers validate<br/>and admit to their mempool"]
+  accepted --> relay["Broadcast NEW_TRANSACTION to connected peers"]
+  relay --> peercheck["Each receiving peer validates<br/>and admits it to its own mempool"]
   admit --> mine["Authenticated POST /mine<br/>select pending transactions"]
   mine --> coinbase["Add protocol coinbase transaction"]
   coinbase --> pow["Proof-of-Work nonce search"]
   pow --> candidate["Candidate block"]
   candidate --> check["Chain.Accept runs block and state validation"]
-  check --> stored["Persist block, checkpoint when due,<br/>then advance durable tip"]
-  stored --> remove["Remove confirmed transactions<br/>from mempool"]
-  remove --> broadcast["Broadcast NEW_BLOCK to peers"]
-  peercheck -.-> mine
+  check --> stored["Persist block, checkpoint when due,<br/>then advance durable tip if it wins by work"]
+  stored --> remove["Remove confirmed transactions<br/>from this node's mempool"]
+  remove --> broadcast["Broadcast NEW_BLOCK to connected peers"]
 
   classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
   classDef accepted fill:#10291d,stroke:#258b31,color:#eaffef;
