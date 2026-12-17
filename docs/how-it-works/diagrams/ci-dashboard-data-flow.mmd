@@ -1,0 +1,20 @@
+flowchart TD
+  push["Changes reach main"] --> checks["Main CI workflows run"]
+  checks --> completed["Workflow completion event<br/>workflow_run on main"]
+  schedule["30-minute schedule"] --> publisher["Dashboard publisher"]
+  manual["Manual workflow dispatch"] --> publisher
+  completed --> publisher
+  publisher --> guard["Main-only publish guard"]
+  guard --> checkout["Checkout latest main"]
+  checkout --> validate["Run dashboard tests<br/>and static checks"]
+  validate --> api["Read public GitHub repository data<br/>commits, branches, PRs, issues,<br/>workflow runs, checks and rulesets"]
+  api --> filter["Exclude only this publisher run's<br/>own check suite"]
+  filter --> snapshot["Write dashboard/data.json<br/>preserve last good snapshot on fetch failure"]
+  snapshot --> pages["Assemble GitHub Pages artifact"]
+  pages --> deploy["Deploy dashboard to GitHub Pages"]
+  deploy --> visitor["Visitor loads published dashboard"]
+
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
+  classDef data fill:#10291d,stroke:#258b31,color:#eaffef;
+  class push,checks,completed,publisher,guard,checkout,validate,api,filter,pages,deploy,visitor current;
+  class schedule,manual,snapshot data;
