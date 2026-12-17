@@ -1,0 +1,23 @@
+flowchart LR
+  clients["Wallet / CLI clients"] -->|signed requests| node["Go node<br/>cmd/syjd"]
+  node --> api["HTTP API<br/>read status, chain, peers<br/>submit transactions, mine"]
+  node --> chain["Chain orchestrator"]
+  node --> pool["Mempool<br/>V1 / V2 rules"]
+  node --> p2p["P2P network"]
+  chain --> pow["Proof-of-Work<br/>difficulty + nonce"]
+  chain --> storage[("Persistent chain storage<br/>journal + state checkpoints")]
+  pool --> chain
+  p2p <-->|handshake, transactions,<br/>blocks, headers and block requests| peers["Connected peer nodes"]
+  p2p -->|received block| chain
+  p2p -->|received transaction| pool
+  future["PROPOSED / NOT SHIPPED<br/>PoS / DPoS<br/>BFT / CometBFT"] -.->|future research only| node
+  readiness["Current status<br/>NOT PRODUCTION-READY<br/>NOT MAINNET-READY"]
+
+  classDef current fill:#101a2b,stroke:#e6a51a,color:#f5f7fb,stroke-width:1.5px;
+  classDef data fill:#10291d,stroke:#258b31,color:#f5f7fb;
+  classDef future fill:#302819,stroke:#e6a51a,color:#fff2cf,stroke-dasharray:5 4;
+  classDef note fill:#172338,stroke:#64748b,color:#e2e8f0;
+  class clients,node,api,chain,pool,p2p,pow,peers current;
+  class storage data;
+  class future future;
+  class readiness note;
