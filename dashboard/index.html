@@ -101,7 +101,7 @@
   </header>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Dashboard sections" hidden>
-    <a data-section-link href="#overview">Overview</a><a data-section-link href="#repository-health">Repository health</a>
+    <a data-section-link href="#overview">Overview</a><a data-section-link href="#how-it-works">How it works</a><a data-section-link href="#repository-health">Repository health</a>
     <a data-section-link href="#delivery-activity">Delivery activity</a><a data-section-link href="#security-evidence">Security evidence</a>
     <a data-section-link href="#protocol-maturity">Protocol maturity</a><a data-section-link href="#about">About</a>
   </nav>
@@ -109,6 +109,7 @@
     <p class="sidebar-label">WORKSPACE</p>
     <nav>
       <a data-section-link href="#overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</a>
+      <a data-section-link href="#how-it-works"><span class="nav-icon" aria-hidden="true">↧</span>How it works</a>
       <a data-section-link href="#repository-health"><span class="nav-icon" aria-hidden="true">⌘</span>Repository health</a>
       <a data-section-link href="#delivery-activity"><span class="nav-icon" aria-hidden="true">↗</span>Delivery activity</a>
       <a data-section-link href="#security-evidence"><span class="nav-icon" aria-hidden="true">◇</span>Security evidence</a>
@@ -146,6 +147,49 @@
       </div>
       <div id="alert" class="alert" role="alert" aria-live="assertive" hidden></div>
     </section>
+
+    <section id="how-it-works" class="section how-it-works-section" aria-labelledby="how-it-works-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / VISUAL GUIDE</p><h2 id="how-it-works-title">How it works</h2><p class="section-subtitle">A source-backed view of the current node, transaction path, block checks and dashboard publishing flow.</p></div>
+        <span class="section-meta">Current code · proposed work labelled</span>
+      </div>
+      <div class="how-diagram-grid">
+        <article class="panel how-diagram-card" data-how-card>
+          <div class="how-diagram-heading"><div><span class="panel-kicker">01 · NODE DESIGN</span><h3>System architecture</h3></div><button class="button button-secondary how-motion-toggle" type="button" data-how-pause aria-pressed="false">Pause motion</button></div>
+          <p class="how-diagram-summary" id="architecture-diagram-caption">Go node, API, mempool, Proof-of-Work, storage and P2P. Proposed consensus is separate from existing basic peer sync.</p>
+          <button class="how-diagram-zoom" type="button" data-how-zoom data-zoom-src="./assets/how-it-works/system-architecture.svg" data-zoom-alt="Vertical system architecture: wallet and CLI clients, Go node API, transaction mempool, separate mining request, current Proof-of-Work, chain state, persistent storage and P2P. Notes distinguish basic sync, Python reference code, proposed consensus and project readiness." aria-haspopup="dialog" aria-label="Enlarge system architecture diagram">
+            <img class="how-diagram-image" src="./assets/how-it-works/system-architecture.svg" alt="System architecture showing the current Go node, API, mempool, separate mining request, Proof-of-Work, chain state, storage and P2P, with proposed consensus and basic sync labelled separately." loading="lazy">
+          </button>
+        </article>
+        <article class="panel how-diagram-card" data-how-card>
+          <div class="how-diagram-heading"><div><span class="panel-kicker">02 · TRANSACTION PATH</span><h3>Transaction lifecycle</h3></div><button class="button button-secondary how-motion-toggle" type="button" data-how-pause aria-pressed="false">Pause motion</button></div>
+          <p class="how-diagram-summary" id="transaction-diagram-caption">Admission can reject a transaction. HTTP 202 means accepted into the mempool, not mined; mining needs a later POST /mine.</p>
+          <button class="how-diagram-zoom" type="button" data-how-zoom data-zoom-src="./assets/how-it-works/transaction-lifecycle.svg" data-zoom-alt="Vertical transaction lifecycle from signed wallet transaction through authenticated POST transactions, strict decoding, validation and mempool admission to HTTP 202 and peer relay. A later separate authenticated POST mine request starts mining." aria-haspopup="dialog" aria-label="Enlarge transaction lifecycle diagram">
+            <img class="how-diagram-image" src="./assets/how-it-works/transaction-lifecycle.svg" alt="Transaction lifecycle showing validation and mempool admission rejection, accepted pending transactions, peer relay and a later separate authenticated POST /mine request." loading="lazy">
+          </button>
+        </article>
+        <article class="panel how-diagram-card" data-how-card>
+          <div class="how-diagram-heading"><div><span class="panel-kicker">03 · CONSENSUS CHECKS</span><h3>Block validation</h3></div><button class="button button-secondary how-motion-toggle" type="button" data-how-pause aria-pressed="false">Pause motion</button></div>
+          <p class="how-diagram-summary" id="block-diagram-caption">Validation follows the code order. A valid block is stored before work comparison; only a winning block advances the durable tip.</p>
+          <button class="how-diagram-zoom" type="button" data-how-zoom data-zoom-src="./assets/how-it-works/block-validation.svg" data-zoom-alt="Vertical block validation sequence: parent, index and hash link, timestamp, reward, difficulty, transaction and coinbase structure, Merkle root and header hash, Proof-of-Work, state transition, persistence, cumulative work, checkpoint and durable tip." aria-haspopup="dialog" aria-label="Enlarge block validation diagram">
+            <img class="how-diagram-image" src="./assets/how-it-works/block-validation.svg" alt="Block validation order from parent and link checks through timestamp, reward, difficulty, transactions, Merkle root, Proof-of-Work, state application and persistence before cumulative-work comparison." loading="lazy">
+          </button>
+        </article>
+        <article class="panel how-diagram-card" data-how-card>
+          <div class="how-diagram-heading"><div><span class="panel-kicker">04 · REPOSITORY OPERATIONS</span><h3>CI to dashboard</h3></div><button class="button button-secondary how-motion-toggle" type="button" data-how-pause aria-pressed="false">Pause motion</button></div>
+          <p class="how-diagram-summary" id="dashboard-diagram-caption">Main-branch CI and scheduled/manual refreshes publish a read-only GitHub Pages snapshot; the publisher excludes only its own check suite.</p>
+          <button class="how-diagram-zoom" type="button" data-how-zoom data-zoom-src="./assets/how-it-works/ci-dashboard-data-flow.svg" data-zoom-alt="Vertical CI dashboard publishing sequence with main-only guard, latest main checkout, tests, public GitHub data collection, publisher-own-check filtering, dashboard data JSON, last-good-snapshot fallback and GitHub Pages deployment." aria-haspopup="dialog" aria-label="Enlarge CI dashboard data flow diagram">
+            <img class="how-diagram-image" src="./assets/how-it-works/ci-dashboard-data-flow.svg" alt="CI dashboard data flow showing main-only publishing, tests, GitHub data collection, exclusion of the publisher's own check suite, snapshot generation and Pages deployment." loading="lazy">
+          </button>
+        </article>
+      </div>
+      <p class="fine-print how-motion-note">Diagram motion is decorative. Use Pause motion on any card, or enlarge a diagram for closer reading. Reduced-motion settings disable the animation.</p>
+    </section>
+
+    <dialog id="diagram-dialog" class="diagram-dialog" aria-labelledby="diagram-dialog-title">
+      <div class="diagram-dialog-header"><h2 id="diagram-dialog-title">Diagram detail</h2><button id="diagram-dialog-close" class="button button-secondary" type="button">Close</button></div>
+      <img id="diagram-dialog-image" alt="" class="diagram-dialog-image">
+    </dialog>
 
     <section id="repository-health" class="section" aria-labelledby="health-title">
       <div class="section-heading"><div><p class="eyebrow">01 / SOURCE CONTROL</p><h2 id="health-title">Repository health</h2><p class="section-subtitle">Branch integrity, mainline evidence and recent source activity.</p></div><span class="section-meta">GitHub repository API</span></div>
