@@ -14,6 +14,16 @@ class FakeElement {
 }
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+await test("dashboard Phase 10.1 wording matches the authoritative validation record",()=>{
+  assert.match(html,/Phase 10\.1 — Runtime, Consensus &amp; Production-Gate Validation/);
+  assert.match(html,/400\/400 blocks/);
+  assert.match(html,/40 retarget boundaries/);
+  assert.match(html,/restart\/reload validation/);
+  assert.match(html,/temporary crypto stub/);
+  assert.match(html,/Production-toolchain build\/test\/vet validation was NOT EXECUTED/);
+  assert.match(html,/NOT PRODUCTION-READY \/ NOT MAINNET-READY/);
+});
+
 const elements = new Map(ids.map(id => [id,new FakeElement(id)]));
 elements.get("mobile-nav").hidden = true;
 globalThis.document = {
@@ -31,6 +41,7 @@ const pr = {
   base:{ref:"main"},head:{ref:"feature/test",sha:"head-sha"}
 };
 let mode = "success";
+let mainProtection = {status:"protected",rulesetCount:2};
 const seen = [];
 globalThis.fetch = async urlValue => {
   const url = new URL(urlValue);
@@ -40,7 +51,7 @@ globalThis.fetch = async urlValue => {
     return new Response(JSON.stringify({schemaVersion:1,generatedAt,data:{
       repository:{default_branch:"main",visibility:"public"},
       mainCommit:{sha:"main-sha",commit:{author:{date:"2026-12-16T00:00:00Z"}}},
-      branches:[{name:"main",protected:false}],pulls:[pr],issues:[],
+      branches:[{name:"main",protected:false}],mainProtection,pulls:[pr],issues:[],
       runs:{workflow_runs:[]},commits:[],
       mainChecks:[{name:"unit-check",status:"completed",conclusion:"success"}]
     }}),{status:200,headers:{"Content-Type":"application/json"}});
@@ -73,6 +84,9 @@ await test("first screen renders actual repository status, freshness and metrics
   assert.equal(elements.get("open-pr-count").textContent,"1");
   assert.equal(elements.get("open-issue-count").textContent,"0");
   assert.equal(elements.get("main-check-status").textContent,"PASSING");
+  assert.equal(elements.get("branch-protection").textContent,"Protected · 2 active rules");
+  assert.match(elements.get("pr-list").innerHTML,/status-unknown">UNKNOWN<\/span>/);
+  assert.match(elements.get("pr-list").innerHTML,/Base freshness: Not checked/);
   assert.equal(elements.get("rate-limit").textContent,"GitHub Actions");
   assert.match(elements.get("overall-status").textContent,/Published snapshot/);
   assert.equal(seen.length,0);
@@ -101,4 +115,14 @@ await test("mobile navigation toggle updates visibility and its accessible expan
   toggle.listeners.click();
   assert.equal(menu.hidden,true);
   assert.equal(toggle.getAttribute("aria-expanded"),"false");
+});
+
+await test("branch protection UI uses active ruleset evidence and preserves unknown",async()=>{
+  mode = "success";
+  mainProtection = {status:"not_protected",rulesetCount:0};
+  await refresh();
+  assert.equal(elements.get("branch-protection").textContent,"Not protected");
+  mainProtection = {status:"unknown",rulesetCount:null};
+  await refresh();
+  assert.equal(elements.get("branch-protection").textContent,"Unknown");
 });

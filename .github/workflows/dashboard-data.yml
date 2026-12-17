@@ -6,6 +6,14 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Audit Go Race and Coverage
+      - Build 1 C-1 Verification
+      - Dashboard Validation
+      - Production Validation
+    types: [completed]
+    branches: [main]
 
 permissions:
   actions: read

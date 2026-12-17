@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="google-site-verification" content="RhRpM-kPpzv-uHKu5XET8z_0lpO1PIuzYQjgypyHrho" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101a2b">
@@ -102,7 +103,7 @@
   <nav id="mobile-nav" class="mobile-nav" aria-label="Dashboard sections" hidden>
     <a data-section-link href="#overview">Overview</a><a data-section-link href="#repository-health">Repository health</a>
     <a data-section-link href="#delivery-activity">Delivery activity</a><a data-section-link href="#security-evidence">Security evidence</a>
-    <a data-section-link href="#protocol-maturity">Protocol maturity</a>
+    <a data-section-link href="#protocol-maturity">Protocol maturity</a><a data-section-link href="#about">About</a>
   </nav>
   <aside class="sidebar-nav" aria-label="Primary dashboard navigation">
     <p class="sidebar-label">WORKSPACE</p>
@@ -112,6 +113,7 @@
       <a data-section-link href="#delivery-activity"><span class="nav-icon" aria-hidden="true">↗</span>Delivery activity</a>
       <a data-section-link href="#security-evidence"><span class="nav-icon" aria-hidden="true">◇</span>Security evidence</a>
       <a data-section-link href="#protocol-maturity"><span class="nav-icon" aria-hidden="true">▤</span>Protocol maturity</a>
+      <a data-section-link href="#about"><span class="nav-icon" aria-hidden="true">◉</span>About</a>
     </nav>
     <div class="sidebar-foot"><span class="sidebar-lock" aria-hidden="true">●</span> PUBLIC READ-ONLY DATA</div>
   </aside>
@@ -119,7 +121,7 @@
   <main id="main" class="page-shell">
     <section id="overview" class="overview-section" aria-labelledby="overview-title">
       <div class="overview-heading">
-        <div><p class="eyebrow">ENGINEERING OPERATIONS <span> / </span> LIVE REPOSITORY VIEW</p><h1 id="overview-title">Command center</h1></div>
+        <div><p class="eyebrow">ENGINEERING OPERATIONS <span> / </span> REPOSITORY SNAPSHOT</p><h1 id="overview-title">Command center</h1></div>
         <span class="status-pill status-failing mainnet-badge">NOT MAINNET-READY</span>
       </div>
       <div class="overview-grid">
@@ -145,41 +147,6 @@
       <div id="alert" class="alert" role="alert" aria-live="assertive" hidden></div>
     </section>
 
-    <section id="project-overview" class="project-brief section" aria-labelledby="project-overview-title">
-      <div class="section-heading"><div><p class="eyebrow">PROJECT CONTEXT</p><h2 id="project-overview-title">About SAYANJALI BLOCKCHAIN</h2></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
-      <div class="project-brief-grid">
-        <article class="panel">
-          <h3>What this project is</h3>
-          <p>SAYANJALI BLOCKCHAIN is an independent Layer-1 protocol engineering project. Its repository contains a Go node and a Python reference/oracle implementation used for compatibility and regression work.</p>
-          <p><strong>Current documented stage:</strong> Phase 10.1 — Runtime, Consensus and Production-Gate Validation. This is an engineering-stage description, not a claim that a public network is operating.</p>
-        </article>
-        <article class="panel">
-          <h3>Current status and boundaries</h3>
-          <p>The project is <strong>NOT MAINNET-READY</strong>. Production state execution, PoS/BFT runtime, validator lifecycle, staking, slashing, governance execution, production genesis and independent security audits remain outstanding in the repository's documented limitations.</p>
-        </article>
-        <article class="panel">
-          <h3>Key engineering features</h3>
-          <ul>
-            <li>Go node and Python reference/oracle tracks.</li>
-            <li>Proof-of-Work chain validation and difficulty work.</li>
-            <li>Signed transactions, persistent storage and chain replay.</li>
-            <li>REST API, command-line interfaces and peer networking.</li>
-            <li>Repository-backed CI, test and security evidence.</li>
-          </ul>
-          <p class="fine-print">These are repository-described capabilities, not an independent audit or a live-network telemetry report.</p>
-        </article>
-        <article class="panel">
-          <h3>Frequently asked questions</h3>
-          <div class="static-faq">
-            <h4>Is SAYANJALI BLOCKCHAIN mainnet-ready?</h4><p>No. The repository explicitly states NOT PRODUCTION-READY and NOT MAINNET-READY.</p>
-            <h4>Is this dashboard connected to a running blockchain network?</h4><p>No. It reads published public GitHub repository, workflow and check metadata. It does not connect to blockchain nodes or report live chain telemetry.</p>
-            <h4>Which consensus is active in the current implementation?</h4><p>The current implementation is a transitional Proof-of-Work track. Cosmos SDK and CometBFT are documented as proposed architecture, not shipped or integrated.</p>
-            <h4>Does a successful CI run certify protocol security?</h4><p>No. CI is limited evidence about the jobs and tests that ran. It is not an independent security audit or mainnet approval.</p>
-            <h4>Does this dashboard show complete repository history?</h4><p>No. Several GitHub API views are deliberately bounded to first-page results. Details and security alerts are fetched only when requested.</p>
-          </div>
-        </article>
-      </div>
-    </section>
     <section id="repository-health" class="section" aria-labelledby="health-title">
       <div class="section-heading"><div><p class="eyebrow">01 / SOURCE CONTROL</p><h2 id="health-title">Repository health</h2><p class="section-subtitle">Branch integrity, mainline evidence and recent source activity.</p></div><span class="section-meta">GitHub repository API</span></div>
       <div class="health-grid">
@@ -227,6 +194,42 @@
       <div class="readiness-note"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
     </section>
 
+    <section id="about" class="section" aria-labelledby="about-title">
+      <div class="section-heading"><div><p class="eyebrow">PROJECT CONTEXT</p><h2 id="about-title">About SAYANJALI BLOCKCHAIN</h2><p class="section-subtitle">Project scope, current engineering stage and implementation boundaries.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
+      <div class="about-grid">
+        <article class="panel">
+          <h3>What this project is</h3>
+          <p>SAYANJALI BLOCKCHAIN is an independent Layer-1 protocol engineering project. Its repository contains a Go node and a Python reference/oracle implementation used for compatibility and regression work.</p>
+          <p><strong>Current documented stage:</strong> Phase 10.1 — Runtime, Consensus &amp; Production-Gate Validation. This is an engineering-stage description, not a claim that a public network is operating.</p>
+          <p><strong>Phase 10.1 evidence:</strong> The isolated consensus-path regression accepted 400/400 blocks, crossed 40 retarget boundaries, passed restart/reload validation and reproduced deterministic consensus fields across two runs. The experiment used a temporary crypto stub in a disposable validation copy; it does not establish cryptographic validation.</p><p><strong>Outstanding gate:</strong> Production-toolchain build/test/vet validation was NOT EXECUTED. The project remains NOT PRODUCTION-READY / NOT MAINNET-READY.</p>
+        </article>
+        <article class="panel">
+          <h3>Current status and boundaries</h3>
+          <p>The project is <strong>NOT MAINNET-READY</strong>. Production state execution, PoS/BFT runtime, validator lifecycle, staking, slashing, governance execution, production genesis and independent security audits remain outstanding in the repository's documented limitations.</p>
+        </article>
+        <article class="panel">
+          <h3>Key engineering features</h3>
+          <ul>
+            <li>Go node and Python reference/oracle tracks.</li>
+            <li>Proof-of-Work chain validation and difficulty work.</li>
+            <li>Signed transactions, persistent storage and chain replay.</li>
+            <li>REST API, command-line interfaces and peer networking.</li>
+            <li>Repository-backed CI, test and security evidence.</li>
+          </ul>
+          <p class="fine-print">These are repository-described capabilities, not an independent audit or a live-network telemetry report.</p>
+        </article>
+      </div>
+    </section>
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="section-heading"><div><p class="eyebrow">HELP / CLARITY</p><h2 id="faq-title">Frequently asked questions</h2><p class="section-subtitle">Straight answers about project status and dashboard evidence.</p></div></div>
+      <div class="panel static-faq">
+<h4>Is SAYANJALI BLOCKCHAIN mainnet-ready?</h4><p>No. The repository explicitly states NOT PRODUCTION-READY and NOT MAINNET-READY.</p>
+            <h4>Is this dashboard connected to a running blockchain network?</h4><p>No. It reads published public GitHub repository, workflow and check metadata. It does not connect to blockchain nodes or report live chain telemetry.</p>
+            <h4>Which consensus is active in the current implementation?</h4><p>The current implementation is a transitional Proof-of-Work track. Cosmos SDK and CometBFT are documented as proposed architecture, not shipped or integrated.</p>
+            <h4>Does a successful CI run certify protocol security?</h4><p>No. CI is limited evidence about the jobs and tests that ran. It is not an independent security audit or mainnet approval.</p>
+            <h4>Does this dashboard show complete repository history?</h4><p>No. Several GitHub API views are deliberately bounded to first-page results. Details and security alerts are fetched only when requested.</p>
+      </div>
+    </section>
     <section id="data-sources" class="data-sources" aria-labelledby="sources-title"><div class="section-heading"><div><p class="eyebrow">TRANSPARENCY</p><h2 id="sources-title">Data and limitations</h2></div></div><div class="panel"><ul class="source-list"><li>Public repository data is fetched by GitHub Actions using its short-lived built-in token. The token is never published or sent to visitors.</li><li>GitHub Actions refreshes public repository metadata, pull requests, issues, workflow summaries, commits and main check runs. Security alerts are never published.</li><li>A server-generated public snapshot is published every 30 minutes. Visitors load the main dashboard values from data.json without browser GitHub API calls. Expanded details remain on demand.</li><li>Refresh interval defaults to 15 minutes. Rate-limit responses pause retries and display GitHub's retry timing when supplied.</li><li>Branch, pull-request, workflow and commit results represent bounded first-page API responses, not exhaustive history.</li><li>Protocol maturity labels reference repository files and documentation; they are not independent verification.</li></ul><p id="data-source-state" class="fine-print">No successful data refresh yet.</p></div></section>
     <footer class="footer"><span>SAYANJALI BLOCKCHAIN · Engineering Command Center</span><span>Evidence first · Unknown stays unknown</span></footer>
   </main>

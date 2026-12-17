@@ -74,8 +74,11 @@ function renderOverview() {
   setText("main-date", formatDate(dateOfCommit(commit)));
   const branches = data.branches;
   setText("branch-count", Array.isArray(branches) ? String(branches.length) + (branches.length === 100 ? "+" : "") : "Unknown");
-  const mainBranch = Array.isArray(branches) ? branches.find(item => item.name === "main") : null;
-  setText("branch-protection", mainBranch ? (mainBranch.protected ? "Protected · policy unknown" : "Not protected") : errors.branches ? "Unknown · " + errors.branches : "Unknown");
+  const protection = data.mainProtection;
+  const protectionLabel = protection?.status === "protected"
+    ? "Protected · " + (Number.isInteger(protection.rulesetCount) ? protection.rulesetCount + (protection.rulesetCount === 1 ? " active rule" : " active rules") : "active rules")
+    : protection?.status === "not_protected" ? "Not protected" : "Unknown";
+  setText("branch-protection", protectionLabel);
   setText("security-posture", "Unknown · alert evidence not loaded");
   renderMainChecks();
 }
@@ -119,7 +122,7 @@ function renderPullRequests() {
   if (!filtered.length) { target.innerHTML = '<div class="empty-state">No pull requests match these filters.</div>'; return; }
   target.innerHTML = filtered.map(pr => {
     const detail = snapshot.details?.prs?.[pr.number];
-    const checkState = detail?.checks ? aggregateChecks(detail.checks) : "UNKNOWN";
+    const checkState = Array.isArray(detail?.checks) ? aggregateChecks(detail.checks) : "Not checked";
     const review = detail?.reviews ? reviewState(detail.reviews) : "Not loaded";
     const behind = detail?.behindBy === null || detail?.behindBy === undefined ? "Not checked" : detail.behindBy + " commit(s) behind";
     return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(pr.html_url, "PR #" + pr.number + " · " + (pr.title || "Untitled pull request")) + '</h4><p>' + esc(pr.head?.ref || "Unknown") + ' → ' + esc(pr.base?.ref || "Unknown") + ' · ' + esc(pr.user?.login || "Unknown author") + ' · ' + (pr.draft ? "Draft" : "Ready for review") + '</p></div>' + pill(detail ? checkState : "UNKNOWN") + '</div><p>Mergeability: ' + esc(pr.mergeable === true ? "Mergeable" : pr.mergeable === false ? "Not mergeable" : "Unknown") + ' · Review: ' + esc(review) + ' · Base freshness: ' + esc(behind) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="pr-details" data-pr="' + esc(pr.number) + '">' + (detail ? "Refresh review evidence" : "Load checks & review evidence") + '</button></div>' + (detail?.errors?.some(Boolean) ? '<div class="details-output">' + esc(detail.errors.filter(Boolean).join(" · ")) + '</div>' : "") + (detail ? '<div class="details-output">Observed checks: ' + esc(detail.checks?.length ?? "Unknown") + ' · Base freshness: ' + esc(behind) + '. Required-check policy remains Unknown.</div>' : "") + '</article>';

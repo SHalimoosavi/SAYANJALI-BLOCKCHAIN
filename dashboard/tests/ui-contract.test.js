@@ -16,8 +16,10 @@ test("dashboard exposes five engineering sections and accessible page landmarks"
   assert.match(html,/Skip to dashboard content/);
   const sections = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match=>match[1]));
   const links = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(links.length,10);
-  for (const target of links) assert.ok(sections.has(target),"missing navigation target " + target);
+  const uniqueLinks = new Set(links);
+  assert.equal(uniqueLinks.size,6);
+  assert.equal(links.length,uniqueLinks.size * 2);
+  for (const target of uniqueLinks) assert.ok(sections.has(target),"missing navigation target " + target);
 });
 
 test("logo asset replaces text marks in the header and is used by the favicon",()=>{
