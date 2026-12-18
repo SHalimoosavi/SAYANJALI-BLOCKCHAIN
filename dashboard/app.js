@@ -193,7 +193,7 @@ function renderSecurity() {
     const record = security[key];
     const target = $(listId);
     if (!record || record.status !== "available" || !record.openBySeverity) {
-      setStatus(stateId, "NOT PUBLICLY AVAILABLE");
+      setStatus(stateId, "UNAVAILABLE");
       if (target) target.innerHTML = '<p class="muted">Not publicly available · ' + githubLink(record?.link || (key === "codeScanning" ? "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/code-scanning" : "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/dependabot"), "view Security tab") + '</p>';
       continue;
     }
