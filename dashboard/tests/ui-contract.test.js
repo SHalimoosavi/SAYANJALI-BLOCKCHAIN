@@ -65,6 +65,8 @@ test("PR checks are published and security UI exposes aggregate counts only",()=
   assert.match(app,/pr\.checkStatus/);
   assert.match(app,/Not loaded/);
   assert.match(app,/openBySeverity/);
+  assert.match(app,/run\.publisher/);
+  assert.match(app,/>Publisher<\/span>/);
   assert.doesNotMatch(app,/load-code-alerts|load-dependabot|loadSecurityAlerts/);
   assert.doesNotMatch(app,/item\.rule\?\.id|item\.security_advisory|item\.dependency/);
   assert.doesNotMatch(api,/pulls\/\$\{pr\.number\}\/reviews/);
