@@ -7,6 +7,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const pagesWorkflow = await readFile(new URL("../../.github/workflows/dashboard-data.yml", import.meta.url), "utf8");
 const gapRegister = await readFile(new URL("../../docs/PROTOCOL_GAPS.md", import.meta.url), "utf8");
+const securityStatus = await readFile(new URL("../../SECURITY_STATUS.md", import.meta.url), "utf8");
 const statuses = ["Not started", "In progress", "Done", "Unknown"];
 const categories = ["Protocol and consensus", "Node, networking and security", "Operations and release"];
 const repository = "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/";
@@ -91,7 +92,7 @@ test("Pages publishes the readiness JSON at the path loaded by the dashboard", (
 
 test("every Not started item links to its numbered entry in the protocol gap register", () => {
   const notStarted = register.items.filter(item => item.status === "Not started");
-  assert.equal(notStarted.length, 13);
+  assert.equal(notStarted.length, 16);
   for (const item of notStarted) {
     const url = new URL(item.evidenceUrl);
     assert.ok(url.pathname.endsWith("/docs/PROTOCOL_GAPS.md"), item.id);
@@ -101,4 +102,47 @@ test("every Not started item links to its numbered entry in the protocol gap reg
   for (const gapId of ["G-024","G-025","G-026","G-027","G-028","G-029","G-030","G-031","G-032"]) {
     assert.ok(gapRegister.includes("### " + gapId), "missing " + gapId);
   }
+});
+
+test("every In progress item has direct progress evidence and no gap-only item remains In progress", () => {
+  const inProgress = register.items.filter(item => item.status === "In progress");
+  assert.equal(inProgress.length, 11);
+  for (const item of inProgress) {
+    assert.ok(item.progressEvidenceUrl, item.id + " requires progressEvidenceUrl");
+    assert.ok(item.progressEvidenceLabel, item.id + " requires progressEvidenceLabel");
+    const url = new URL(item.progressEvidenceUrl);
+    assert.equal(url.origin, "https://github.com", item.id);
+    assert.ok(url.pathname.startsWith("/SHalimoosavi/SAYANJALI-BLOCKCHAIN/"), item.id);
+    assert.match(url.pathname, /(?:\/pull\/\d+|\/blob\/[a-f0-9]{40}\/)/, item.id);
+  }
+  for (const item of register.items.filter(item => item.status === "Not started")) {
+    assert.ok(item.progressEvidenceLabel, item.id + " must explain absent progress evidence");
+    if (!item.progressEvidenceUrl) assert.match(item.progressEvidenceLabel, /No merged implementation, test or document found/);
+  }
+});
+
+test("specific Phase 9.5 gaps have unique line anchors, and cited anchors contain the claimed text", () => {
+  const byId = Object.fromEntries(register.items.map(item => [item.id, item]));
+  const expected = {
+    "MR-04": ["G-005", "G-006", "G-007", "G-008"],
+    "MR-07": ["G-011", "G-012"],
+    "MR-10": ["G-016", "G-019"],
+    "MR-14": ["Crash/fault-injection proof of fully atomic block/state/tip persistence."],
+    "MR-15": ["Fuzzing."],
+    "MR-17": ["Historical V1 mempool/reorganization semantics."]
+  };
+  for (const [id, phrases] of Object.entries(expected)) {
+    const url = new URL(byId[id].evidenceUrl);
+    const match = url.hash.match(/^#L(\\d+)-L(\\d+)$/);
+    assert.ok(match, id + " line range");
+    const lines = gapRegister.split("\\n").slice(Number(match[1]) - 1, Number(match[2]));
+    const excerpt = lines.join("\\n");
+    for (const phrase of phrases) assert.ok(excerpt.includes(phrase), id + " anchor must contain " + phrase);
+  }
+  const securityUrl = new URL(byId["MR-19"].evidenceUrl);
+  const securityRange = securityUrl.hash.match(/^#L(\\d+)-L(\\d+)$/);
+  assert.ok(securityRange);
+  const securityExcerpt = securityStatus.split("\\n").slice(Number(securityRange[1])-1,Number(securityRange[2])).join("\\n");
+  assert.match(securityExcerpt,/Scanner status/);
+  assert.match(securityExcerpt,/NOT EXECUTED/);
 });
