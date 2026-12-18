@@ -158,6 +158,8 @@ await test("badge rule permits removal only when every item is Done with sign-of
   assert.equal(validateMainnetRegister(allDone),allDone);
   const invalid = {...allDone,items:allDone.items.map((item,index)=>index===0?{...item,prReference:null}:item)};
   assert.throws(()=>validateMainnetRegister(invalid),/requires owner sign-off and a pull-request reference/);
+  const missingSignoff = {...allDone,items:allDone.items.map((item,index)=>index===0?{...item,ownerSignoff:null}:item)};
+  assert.throws(()=>validateMainnetRegister(missingSignoff),/requires owner sign-off and a pull-request reference/);
 });
 await test("refresh does not eagerly request PR reviews, workflow jobs or security alerts",()=>{
   assert.equal(seen.some(path=>path.endsWith("/reviews") || path.endsWith("/jobs") || path.includes("/security/") || path.endsWith("/code-scanning/alerts") || path.endsWith("/dependabot/alerts")),false);
