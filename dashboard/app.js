@@ -47,8 +47,8 @@ export function validateMainnetRegister(value) {
     if (item.status === "In progress") {
       let progressEvidence;
       try { progressEvidence = new URL(item.progressEvidenceUrl); } catch { throw new Error("In-progress readiness item " + item.id + " requires progress evidence."); }
-      const validPull = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\\/SHalimoosavi\\/SAYANJALI-BLOCKCHAIN\\/pull\\/\\d+$/.test(progressEvidence.pathname);
-      const validCommit = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\\/SHalimoosavi\\/SAYANJALI-BLOCKCHAIN\\/blob\\/[a-f0-9]{40}\\/.+/.test(progressEvidence.pathname);
+      const validPull = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/pull\/\d+$/.test(progressEvidence.pathname);
+      const validCommit = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/blob\/[a-f0-9]{40}\/.+/.test(progressEvidence.pathname);
       if ((!validPull && !validCommit) || typeof item.progressEvidenceLabel !== "string" || !item.progressEvidenceLabel.trim()) throw new Error("In-progress readiness item " + item.id + " has invalid progress evidence.");
     }
   }
