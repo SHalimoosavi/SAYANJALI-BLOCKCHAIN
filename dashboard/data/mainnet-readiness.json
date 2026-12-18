@@ -12,7 +12,9 @@
       "evidenceLabel": "Gap register · G-001",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/11",
+      "progressEvidenceLabel": "Merged PR #11 · Phase 9 protocol specification and architecture documents"
     },
     {
       "id": "MR-02",
@@ -24,7 +26,9 @@
       "evidenceLabel": "Gap register · G-002",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/6",
+      "progressEvidenceLabel": "Merged PR #6 · Go production core and cross-language compatibility foundation; PR #5 vectors"
     },
     {
       "id": "MR-03",
@@ -48,7 +52,9 @@
       "evidenceLabel": "Gap register · G-005–G-008",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/13",
+      "progressEvidenceLabel": "Merged PR #13 · 400-block consensus, timestamp and difficulty regression; PR #14 V3 time semantics"
     },
     {
       "id": "MR-05",
@@ -96,7 +102,9 @@
       "evidenceLabel": "Gap register · G-013 and Phase 9.5 deferred items",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/13",
+      "progressEvidenceLabel": "Merged PR #13 · 400-block state-root and Merkle-root progression regression"
     },
     {
       "id": "MR-09",
@@ -108,7 +116,9 @@
       "evidenceLabel": "Gap register · G-015",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/7",
+      "progressEvidenceLabel": "Merged PR #7 · frozen production P2P v1.0 locator/header and block-retrieval wire contract; node sync engine remains pending"
     },
     {
       "id": "MR-10",
@@ -120,7 +130,9 @@
       "evidenceLabel": "Gap register · G-016 and G-019",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/1",
+      "progressEvidenceLabel": "Merged PR #1 · peer authentication, replay protection, identity-change detection and bounded failure backoff; persistent reputation/Sybil defenses remain open"
     },
     {
       "id": "MR-11",
@@ -132,19 +144,23 @@
       "evidenceLabel": "Gap register · G-017",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/9",
+      "progressEvidenceLabel": "Merged PR #9 · TLS transport wrapper and encrypted node identity hardening; certificate/CA lifecycle remains open"
     },
     {
       "id": "MR-12",
       "category": "Node, networking and security",
       "title": "Resolve DNS rebinding and connection IP-pinning risks",
       "description": "Pin validated resolved addresses to actual outbound connections and add regression coverage for rebinding attempts.",
-      "status": "In progress",
+      "status": "Not started",
       "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L153-L159",
       "evidenceLabel": "Gap register · G-018",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": null,
+      "progressEvidenceLabel": "No merged implementation, test or document found for this specific gate; retained as Not started."
     },
     {
       "id": "MR-13",
@@ -164,23 +180,27 @@
       "title": "Complete crash/fault-injection proof of atomic block, state and tip persistence",
       "description": "Demonstrate crash-safe atomicity across block, state, checkpoint and durable-tip updates with reproducible fault-injection evidence.",
       "status": "In progress",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L269-L283",
-      "evidenceLabel": "Gap register · Phase 9.5 still-open items",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L274-L274",
+      "evidenceLabel": "Gap register · Phase 9.5 deferred item · atomic block/state/tip persistence",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/22",
+      "progressEvidenceLabel": "Merged PR #22 crash-boundary tests and PR #29 retry-safe persisted-block promotion; full atomic block/state/tip proof remains open"
     },
     {
       "id": "MR-15",
       "category": "Node, networking and security",
       "title": "Complete fuzzing and adversarial consensus/network testing",
       "description": "Establish sustained fuzzing, property testing and adversarial network/consensus suites with retained reproducible results.",
-      "status": "In progress",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L269-L283",
-      "evidenceLabel": "Gap register · Phase 9.5 still-open items",
+      "status": "Not started",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L276-L276",
+      "evidenceLabel": "Gap register · Phase 9.5 deferred item · Fuzzing",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": null,
+      "progressEvidenceLabel": "No merged implementation, test or document found for this specific gate; retained as Not started."
     },
     {
       "id": "MR-16",
@@ -199,12 +219,14 @@
       "category": "Node, networking and security",
       "title": "Complete historical V1 mempool/reorganization compatibility decisions",
       "description": "Resolve and test legacy V1 mempool and reorganization semantics before declaring compatibility complete.",
-      "status": "In progress",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L269-L283",
-      "evidenceLabel": "Gap register · Phase 9.5 still-open items",
+      "status": "Not started",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/docs/PROTOCOL_GAPS.md#L273-L273",
+      "evidenceLabel": "Gap register · Phase 9.5 deferred item · Historical V1 mempool/reorganization semantics",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": null,
+      "progressEvidenceLabel": "No merged implementation, test or document found for this specific gate; retained as Not started."
     },
     {
       "id": "MR-18",
@@ -216,7 +238,9 @@
       "evidenceLabel": "Gap register · G-021",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/requirements.lock.txt",
+      "progressEvidenceLabel": "Merged-main dependency lockfile used by Production Validation; reproducibility policy still requires broader review"
     },
     {
       "id": "MR-19",
@@ -224,11 +248,13 @@
       "title": "Complete security scanner execution and CI/status enforcement",
       "description": "Run required scanners on the supported toolchain and enforce their results as required CI/status checks; prior scanner execution was unavailable.",
       "status": "In progress",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/d2e2c2436c2b73d918dc60c41a02cb36a0704422/SECURITY_STATUS.md#L15-L19",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/SECURITY_STATUS.md#L1-L17#L1-L17",
       "evidenceLabel": "Security status · scanner execution not completed",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/.github/workflows/production-validation.yml",
+      "progressEvidenceLabel": "Merged-main Production Validation installs and runs govulncheck, staticcheck, gosec, pip-audit and Bandit; scanner result enforcement still requires verified CI runs"
     },
     {
       "id": "MR-20",
@@ -324,7 +350,9 @@
       "evidenceLabel": "Gap register · G-013",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
-      "prReference": null
+      "prReference": null,
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/13",
+      "progressEvidenceLabel": "Merged PR #13 · 400-block regression records state-root progression and Merkle-root validation"
     }
   ]
 }
