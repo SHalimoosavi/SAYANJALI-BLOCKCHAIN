@@ -63,7 +63,7 @@ test("mainnet readiness section is navigable and uses semantic, keyboard-operabl
   assert.match(html, /<section id="mainnet-readiness"/);
   assert.equal((html.match(/href="#mainnet-readiness"/g) || []).length, 2);
   assert.match(html, /<ul id="mainnet-readiness-list"/);
-  assert.match(html, /<details><summary aria-expanded="false"/);
+  assert.match(html, /<details[^>]*><summary aria-expanded="false"/);
   assert.match(html, /data-category-filter="all" aria-pressed="true"/);
   assert.match(html, /<select id="mainnet-status-filter"/);
   assert.match(html, /role="alert" aria-live="assertive"/);
