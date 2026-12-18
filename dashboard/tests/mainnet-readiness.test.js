@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const register = JSON.parse(await readFile(new URL("../data/mainnet-readiness.json", import.meta.url), "utf8"));
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const pagesWorkflow = await readFile(new URL("../../.github/workflows/dashboard-data.yml", import.meta.url), "utf8");
 const statuses = ["Not started", "In progress", "Done", "Unknown"];
 const categories = ["Protocol and consensus", "Node, networking and security", "Operations and release"];
 const repository = "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/";
@@ -79,5 +80,10 @@ test("failed readiness loads expose an error and never render a zero-progress fa
   assert.match(app, /content\.hidden = true/);
   assert.match(app, /Showing the last successfully loaded browser-cached register/);
   assert.match(app, /MAINNET_READINESS_CACHE_KEY/);
+  assert.match(app, /fetch\("\.\/data\/mainnet-readiness\.json"/);
+});
+
+test("Pages publishes the readiness JSON at the path loaded by the dashboard", () => {
+  assert.match(pagesWorkflow, /mkdir -p _site\/data[\s\S]*cp dashboard\/data\/mainnet-readiness\.json _site\/data\/mainnet-readiness\.json/);
   assert.match(app, /fetch\("\.\/data\/mainnet-readiness\.json"/);
 });
