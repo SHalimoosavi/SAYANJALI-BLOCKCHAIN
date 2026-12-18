@@ -114,7 +114,7 @@ await test("in-progress gates require progress evidence and cards expose both ev
   assert.ok(first.progressEvidenceUrl);
   assert.ok(first.progressEvidenceLabel);
   assert.match(elements.get("mainnet-readiness-list").innerHTML,/Merged PR #11/);
-  assert.match(elements.get("mainnet-readiness-list").innerHTML,/progress evidence/);
+  assert.match(elements.get("mainnet-readiness-list").innerHTML,/mainnet-progress-evidence/);
   assert.match(elements.get("mainnet-readiness-list").innerHTML,/No merged implementation, test or document found/);
 });
 await test("mainnet readiness summary counts only Done and renders all 27 evidence cards",()=>{
