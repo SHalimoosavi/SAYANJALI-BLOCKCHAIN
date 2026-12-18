@@ -44,6 +44,13 @@ export function validateMainnetRegister(value) {
     const updateDate = new Date((item.lastUpdated || "") + "T00:00:00Z");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(item.lastUpdated || "") || !Number.isFinite(updateDate.getTime()) || updateDate.toISOString().slice(0, 10) !== item.lastUpdated) throw new Error("Readiness item " + item.id + " has an invalid update date.");
     if (item.status === "Done" && (item.ownerSignoff !== "Owner sign-off: SHalimoosavi" || !/^https:\/\/github\.com\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/pull\/\d+$/.test(item.prReference || ""))) throw new Error("Done readiness item " + item.id + " requires owner sign-off and a pull-request reference.");
+    if (item.status === "In progress") {
+      let progressEvidence;
+      try { progressEvidence = new URL(item.progressEvidenceUrl); } catch { throw new Error("In-progress readiness item " + item.id + " requires progress evidence."); }
+      const validPull = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\\/SHalimoosavi\\/SAYANJALI-BLOCKCHAIN\\/pull\\/\\d+$/.test(progressEvidence.pathname);
+      const validCommit = progressEvidence.protocol === "https:" && progressEvidence.hostname === "github.com" && /^\\/SHalimoosavi\\/SAYANJALI-BLOCKCHAIN\\/blob\\/[a-f0-9]{40}\\/.+/.test(progressEvidence.pathname);
+      if ((!validPull && !validCommit) || typeof item.progressEvidenceLabel !== "string" || !item.progressEvidenceLabel.trim()) throw new Error("In-progress readiness item " + item.id + " has invalid progress evidence.");
+    }
   }
   return value;
 }
@@ -90,7 +97,7 @@ function renderMainnetReadiness() {
   list.innerHTML = filtered.map(item => {
     const updated = Date.parse(item.lastUpdated + "T00:00:00Z");
     const stale = Number.isFinite(updated) && now - updated > 90 * 24 * 60 * 60 * 1000;
-    return '<li class="mainnet-readiness-item"><details><summary aria-expanded="false"><span class="mainnet-item-heading"><span class="mainnet-item-id">' + esc(item.id) + ' · ' + esc(item.category) + '</span><span class="mainnet-item-title">' + esc(item.title) + '</span></span><span class="mainnet-item-status status-' + esc(readinessStatusClass(item.status)) + '">' + esc(item.status) + '</span></summary><div class="mainnet-item-body"><p>' + esc(item.description) + '</p><div class="mainnet-item-meta"><span>Last updated: ' + esc(item.lastUpdated) + '</span>' + (stale ? '<span class="mainnet-stale">Stale · over 90 days</span>' : '') + '<a href="' + esc(item.evidenceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.evidenceLabel || "View evidence") + ' ↗</a></div></div></details></li>';
+    return '<li class="mainnet-readiness-item"><details><summary aria-expanded="false"><span class="mainnet-item-heading"><span class="mainnet-item-id">' + esc(item.id) + ' · ' + esc(item.category) + '</span><span class="mainnet-item-title">' + esc(item.title) + '</span></span><span class="mainnet-item-status status-' + esc(readinessStatusClass(item.status)) + '">' + esc(item.status) + '</span></summary><div class="mainnet-item-body"><p>' + esc(item.description) + '</p><div class="mainnet-item-meta"><span>Last updated: ' + esc(item.lastUpdated) + '</span>' + (stale ? '<span class="mainnet-stale">Stale · over 90 days</span>' : '') + '<a href="' + esc(item.evidenceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.evidenceLabel || "View evidence") + ' ↗</a>' + (item.progressEvidenceUrl ? '<a class="mainnet-progress-evidence" href="' + esc(item.progressEvidenceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.progressEvidenceLabel || "View progress evidence") + ' ↗</a>' : (item.progressEvidenceLabel ? '<span class="mainnet-progress-note">' + esc(item.progressEvidenceLabel) + '</span>' : '')) + '</div></div></details></li>';
   }).join("");
   for (const details of list.querySelectorAll?.("details") ?? []) {
     const summary = details.querySelector("summary");
