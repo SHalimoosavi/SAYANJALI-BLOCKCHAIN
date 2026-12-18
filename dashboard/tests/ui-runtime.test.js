@@ -107,6 +107,16 @@ await test("first screen renders actual repository status, freshness and metrics
   assert.notEqual(elements.get("last-updated").textContent,"Unknown");
   assert.equal(elements.get("freshness-note").textContent,"Fresh");
 });
+await test("in-progress gates require progress evidence and cards expose both evidence links",()=>{
+  const missing = {...readiness,items:readiness.items.map(item=>item.id==="MR-01"?{...item,progressEvidenceUrl:null}:item)};
+  assert.throws(()=>validateMainnetRegister(missing),/requires progress evidence/);
+  const first = readiness.items.find(item=>item.id==="MR-01");
+  assert.ok(first.progressEvidenceUrl);
+  assert.ok(first.progressEvidenceLabel);
+  assert.match(elements.get("mainnet-readiness-list").innerHTML,/Merged PR #11/);
+  assert.match(elements.get("mainnet-readiness-list").innerHTML,/progress evidence/);
+  assert.match(elements.get("mainnet-readiness-list").innerHTML,/No merged implementation, test or document found/);
+});
 await test("mainnet readiness summary counts only Done and renders all 27 evidence cards",()=>{
   const summary = summarizeMainnetReadiness(readiness.items);
   assert.equal(summary.done,0);
