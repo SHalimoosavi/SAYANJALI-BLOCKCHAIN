@@ -28,7 +28,7 @@
       "ownerSignoff": null,
       "prReference": null,
       "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/6",
-      "progressEvidenceLabel": "Merged PR #6 · Go production core and cross-language compatibility foundation; PR #5 vectors"
+      "progressEvidenceLabel": "Merged PR #6 · Go production core compatibility foundation and cross-language compatibility test suite"
     },
     {
       "id": "MR-03",
@@ -56,7 +56,7 @@
       "ownerSignoff": null,
       "prReference": null,
       "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/13",
-      "progressEvidenceLabel": "Merged PR #13 · 400-block consensus, timestamp and difficulty regression; PR #14 V3 time semantics"
+      "progressEvidenceLabel": "Merged PR #13 · 400-block consensus, timestamp and difficulty regression"
     },
     {
       "id": "MR-05",
@@ -196,7 +196,7 @@
       "ownerSignoff": null,
       "prReference": null,
       "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/22",
-      "progressEvidenceLabel": "Merged PR #22 crash-boundary tests and PR #29 retry-safe persisted-block promotion; full atomic block/state/tip proof remains open"
+      "progressEvidenceLabel": "Merged PR #22 · storage journal crash-boundary tests; full atomic block/state/tip proof remains open"
     },
     {
       "id": "MR-15",
@@ -251,8 +251,8 @@
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
       "prReference": null,
-      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/requirements.lock.txt",
-      "progressEvidenceLabel": "Merged-main dependency lockfile used by Production Validation; reproducibility policy still requires broader review"
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/d2e2c2436c2b73d918dc60c41a02cb36a0704422/requirements.lock.txt",
+      "progressEvidenceLabel": "Main commit d2e2c2 · requirements.lock.txt pins Python dependencies; broader reproducibility policy remains open"
     },
     {
       "id": "MR-19",
@@ -265,8 +265,8 @@
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
       "prReference": null,
-      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/.github/workflows/production-validation.yml",
-      "progressEvidenceLabel": "Merged-main Production Validation installs and runs govulncheck, staticcheck, gosec, pip-audit and Bandit; scanner result enforcement still requires verified CI runs"
+      "progressEvidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/d2e2c2436c2b73d918dc60c41a02cb36a0704422/.github/workflows/production-validation.yml",
+      "progressEvidenceLabel": "Main commit d2e2c2 · Production Validation installs and runs govulncheck, staticcheck, gosec, pip-audit and Bandit"
     },
     {
       "id": "MR-20",
