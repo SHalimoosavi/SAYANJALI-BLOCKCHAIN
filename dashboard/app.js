@@ -41,7 +41,8 @@ export function validateMainnetRegister(value) {
     let evidence;
     try { evidence = new URL(item.evidenceUrl); } catch { throw new Error("Readiness item " + item.id + " has an invalid evidence URL."); }
     if (evidence.protocol !== "https:" || evidence.hostname !== "github.com" || !evidence.pathname.startsWith("/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/") || !/\/blob\/[a-f0-9]{40}\//.test(evidence.pathname)) throw new Error("Readiness item " + item.id + " evidence must be a commit-pinned repository permalink.");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.lastUpdated || "") || !Number.isFinite(Date.parse(item.lastUpdated + "T00:00:00Z"))) throw new Error("Readiness item " + item.id + " has an invalid update date.");
+    const updateDate = new Date((item.lastUpdated || "") + "T00:00:00Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.lastUpdated || "") || !Number.isFinite(updateDate.getTime()) || updateDate.toISOString().slice(0, 10) !== item.lastUpdated) throw new Error("Readiness item " + item.id + " has an invalid update date.");
     if (item.status === "Done" && (item.ownerSignoff !== "Owner sign-off: SHalimoosavi" || !/^https:\/\/github\.com\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/pull\/\d+$/.test(item.prReference || ""))) throw new Error("Done readiness item " + item.id + " requires owner sign-off and a pull-request reference.");
   }
   return value;
