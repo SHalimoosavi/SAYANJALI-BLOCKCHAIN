@@ -101,6 +101,43 @@ test("PR check summaries are bounded and remaining PRs are marked not_loaded",as
   assert.equal(result.data.pulls.length,2);
 });
 
+test("publisher caps eager PR check lookups at ten and marks the rest Not loaded",async()=>{
+  let prCheckRequests=0;
+  const result=await fetchDashboardSnapshot({token:"test-token",runId:null,fetchImpl:async url=>{
+    const parsed=new URL(url);
+    if(parsed.pathname.endsWith("/pulls")) {
+      return new Response(JSON.stringify(Array.from({length:12},(_,index)=>({
+        number:index+1,title:"PR "+(index+1),html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/"+(index+1),
+        state:"open",draft:false,mergeable:true,user:{login:"author"},head:{ref:"feature-"+index,sha:"pr-"+index},base:{ref:"main"}
+      }))),{status:200});
+    }
+    if(parsed.pathname.includes("/commits/pr-")&&parsed.pathname.endsWith("/check-runs")) {
+      prCheckRequests+=1;
+      return new Response(JSON.stringify({check_runs:[{status:"completed",conclusion:"success"}]}),{status:200});
+    }
+    return new Response(JSON.stringify(fixture(url)),{status:200});
+  }});
+  assert.equal(prCheckRequests,10);
+  assert.equal(result.data.pulls.length,12);
+  assert.equal(result.data.pulls[9].checkStatus.status,"success");
+  assert.deepEqual(result.data.pulls[10].checkStatus,{status:"not_loaded",count:null});
+  assert.deepEqual(result.data.pulls[11].checkStatus,{status:"not_loaded",count:null});
+});
+
+test("security counts are withheld when alert pagination exceeds the bounded scan",async()=>{
+  const result=await fetchDashboardSnapshot({token:"test-token",runId:null,fetchImpl:async(url)=>{
+    const parsed=new URL(url);
+    if(parsed.pathname.endsWith("/code-scanning/alerts")) {
+      return new Response(JSON.stringify([{state:"open",rule:{severity:"critical"}}]),{
+        status:200,headers:{Link:'<https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/code-scanning/alerts?state=open&per_page=100&page=2>; rel="next"'}
+      });
+    }
+    return new Response(JSON.stringify(fixture(url)),{status:200});
+  }});
+  assert.equal(result.data.security.codeScanning.status,"unavailable");
+  assert.equal("totalOpen" in result.data.security.codeScanning,false);
+});
+
 test("a failed endpoint rejects before any replacement snapshot is written",async()=>{
   const directory=mkdtempSync(join(tmpdir(),"syj-dashboard-"));
   const path=join(directory,"data.json");
