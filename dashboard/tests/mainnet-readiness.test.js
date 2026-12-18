@@ -6,6 +6,7 @@ const register = JSON.parse(await readFile(new URL("../data/mainnet-readiness.js
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const pagesWorkflow = await readFile(new URL("../../.github/workflows/dashboard-data.yml", import.meta.url), "utf8");
+const gapRegister = await readFile(new URL("../../docs/PROTOCOL_GAPS.md", import.meta.url), "utf8");
 const statuses = ["Not started", "In progress", "Done", "Unknown"];
 const categories = ["Protocol and consensus", "Node, networking and security", "Operations and release"];
 const repository = "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/";
@@ -86,4 +87,18 @@ test("failed readiness loads expose an error and never render a zero-progress fa
 test("Pages publishes the readiness JSON at the path loaded by the dashboard", () => {
   assert.match(pagesWorkflow, /mkdir -p _site\/data[\s\S]*cp dashboard\/data\/mainnet-readiness\.json _site\/data\/mainnet-readiness\.json/);
   assert.match(app, /fetch\("\.\/data\/mainnet-readiness\.json"/);
+});
+
+test("every Not started item links to its numbered entry in the protocol gap register", () => {
+  const notStarted = register.items.filter(item => item.status === "Not started");
+  assert.equal(notStarted.length, 13);
+  for (const item of notStarted) {
+    const url = new URL(item.evidenceUrl);
+    assert.ok(url.pathname.endsWith("/docs/PROTOCOL_GAPS.md"), item.id);
+    assert.match(url.hash, /^#L\d+-L\d+$/, item.id);
+    assert.ok(item.evidenceLabel.startsWith("Gap register · "), item.id);
+  }
+  for (const gapId of ["G-024","G-025","G-026","G-027","G-028","G-029","G-030","G-031","G-032"]) {
+    assert.ok(gapRegister.includes("### " + gapId), "missing " + gapId);
+  }
 });
