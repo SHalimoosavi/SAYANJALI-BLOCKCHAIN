@@ -30,7 +30,7 @@ const MAINNET_STATUSES = ["Not started", "In progress", "Done", "Unknown"];
 const MAINNET_CATEGORIES = ["Protocol and consensus", "Node, networking and security", "Operations and release"];
 let mainnetRegister = null;
 let mainnetCategoryFilter = "all";
-function validateMainnetRegister(value) {
+export function validateMainnetRegister(value) {
   if (!value || value.schemaVersion !== 1 || !/^[a-f0-9]{40}$/.test(value.generatedFromCommit || "") || !Array.isArray(value.items) || value.items.length !== 27) throw new Error("Readiness register has an invalid schema or item count.");
   const ids = new Set();
   for (let index = 0; index < value.items.length; index += 1) {
@@ -46,15 +46,28 @@ function validateMainnetRegister(value) {
   }
   return value;
 }
+
+export function summarizeMainnetReadiness(items) {
+  const counts = Object.fromEntries(MAINNET_STATUSES.map(status => [status, items.filter(item => item.status === status).length]));
+  return { counts, done: counts.Done, total: items.length, latestUpdate: items.map(item => item.lastUpdated).sort().at(-1) || "Unknown" };
+}
+export function filterMainnetItems(items, category = "all", status = "all") {
+  return items.filter(item => (category === "all" || item.category === category) && (status === "all" || item.status === status));
+}
+function updateMainnetReadinessBadge(items) {
+  const showBadge = items.some(item => item.status !== "Done");
+  for (const badge of document.querySelectorAll?.(".mainnet-badge") ?? []) badge.hidden = !showBadge;
+}
 function readinessStatusClass(status) { return String(status).toLowerCase().replaceAll(" ", "-"); }
 function renderMainnetReadiness() {
   const content = $("mainnet-readiness-content"), list = $("mainnet-readiness-list");
   if (!mainnetRegister || !content || !list) return;
   content.hidden = false;
   const items = mainnetRegister.items;
-  const counts = Object.fromEntries(MAINNET_STATUSES.map(status => [status, items.filter(item => item.status === status).length]));
-  setText("mainnet-done-count", counts.Done + " of " + items.length + " items done");
-  setText("mainnet-latest-update", "Latest update: " + (items.map(item => item.lastUpdated).sort().at(-1) || "Unknown"));
+  const summary = summarizeMainnetReadiness(items), counts = summary.counts;
+  updateMainnetReadinessBadge(items);
+  setText("mainnet-done-count", summary.done + " of " + summary.total + " items done");
+  setText("mainnet-latest-update", "Latest update: " + summary.latestUpdate);
   const progress = $("mainnet-progress");
   if (progress) {
     progress.setAttribute("aria-label", MAINNET_STATUSES.map(status => status + ": " + counts[status]).join(", "));
@@ -68,7 +81,7 @@ function renderMainnetReadiness() {
     if (count) count.textContent = String(counts[status]);
   }
   const statusFilter = $("mainnet-status-filter")?.value ?? "all";
-  const filtered = items.filter(item => (mainnetCategoryFilter === "all" || item.category === mainnetCategoryFilter) && (statusFilter === "all" || item.status === statusFilter));
+  const filtered = filterMainnetItems(items, mainnetCategoryFilter, statusFilter);
   setText("mainnet-filter-summary", "Showing " + filtered.length + " of " + items.length + " readiness items.");
   if (!filtered.length) { list.innerHTML = '<li class="mainnet-empty">No readiness items match these filters.</li>'; return; }
   const now = Date.now();
