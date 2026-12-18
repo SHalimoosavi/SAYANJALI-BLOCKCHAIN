@@ -152,6 +152,20 @@ await test("a failed readiness fetch without cache hides progress instead of sho
   assert.equal(elements.get("mainnet-readiness-error").hidden,false);
   assert.match(elements.get("mainnet-readiness-error").textContent,/Progress is unavailable; no completion count is displayed/);
 });
+await test("readiness schema rejects invalid status, duplicate IDs, foreign evidence URLs and impossible dates",()=>{
+  const invalidStatus = JSON.parse(JSON.stringify(readiness));
+  invalidStatus.items[0].status = "Complete";
+  assert.throws(()=>validateMainnetRegister(invalidStatus),/invalid category or status/);
+  const duplicateId = JSON.parse(JSON.stringify(readiness));
+  duplicateId.items[1].id = "MR-01";
+  assert.throws(()=>validateMainnetRegister(duplicateId),/unique and ordered/);
+  const foreignEvidence = JSON.parse(JSON.stringify(readiness));
+  foreignEvidence.items[0].evidenceUrl = "https://example.com/evidence.md";
+  assert.throws(()=>validateMainnetRegister(foreignEvidence),/commit-pinned repository permalink/);
+  const impossibleDate = JSON.parse(JSON.stringify(readiness));
+  impossibleDate.items[0].lastUpdated = "2026-02-31";
+  assert.throws(()=>validateMainnetRegister(impossibleDate),/invalid update date/);
+});
 await test("badge rule permits removal only when every item is Done with sign-off and PR evidence",()=>{
   const allDone = {...readiness,items:readiness.items.map(item=>({...item,status:"Done",ownerSignoff:"Owner sign-off: SHalimoosavi",prReference:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/999"}))};
   assert.equal(mainnetBadgeRequired(allDone.items),false);
