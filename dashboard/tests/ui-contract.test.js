@@ -8,8 +8,8 @@ const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const api = await readFile(new URL("../github-api.js", import.meta.url), "utf8");
 const favicon = await readFile(new URL("../favicon.svg", import.meta.url), "utf8");
 
-test("dashboard exposes six engineering sections and accessible page landmarks",()=>{
-  for (const id of ["main","overview","how-it-works","repository-health","delivery-activity","security-evidence","protocol-maturity","connection","refresh","last-updated","alert","protocol-list"]) assert.match(html,new RegExp('id="' + id + '"'));
+test("dashboard exposes eight engineering sections and accessible page landmarks",()=>{
+  for (const id of ["main","overview","how-it-works","repository-health","delivery-activity","security-evidence","protocol-maturity","mainnet-readiness","mainnet-readiness-list","mainnet-done-count","mainnet-readiness-error","connection","refresh","last-updated","alert","protocol-list"]) assert.match(html,new RegExp('id="' + id + '"'));
   assert.match(html,/<main id="main"/);
   assert.match(html,/role="status"/);
   assert.match(html,/role="alert"/);
@@ -17,7 +17,7 @@ test("dashboard exposes six engineering sections and accessible page landmarks",
   const sections = new Set([...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match=>match[1]));
   const links = [...html.matchAll(/<a\b[^>]*data-section-link[^>]*href="#([^"]+)"/g)].map(match=>match[1]);
   const uniqueLinks = new Set(links);
-  assert.equal(uniqueLinks.size,7);
+  assert.equal(uniqueLinks.size,8);
   assert.equal(links.length,uniqueLinks.size * 2);
   for (const target of uniqueLinks) assert.ok(sections.has(target),"missing navigation target " + target);
 });

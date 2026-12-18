@@ -100,6 +100,8 @@ jobs:
           mkdir -p _site
           cp dashboard/index.html dashboard/styles.css dashboard/app.js dashboard/github-api.js dashboard/status.js dashboard/protocol-status.js dashboard/favicon.svg dashboard/sayanjali-logo.png dashboard/data.json dashboard/llms.txt dashboard/sitemap.xml dashboard/og-image.png _site/
           cp -R dashboard/assets _site/assets
+          mkdir -p _site/data
+          cp dashboard/data/mainnet-readiness.json _site/data/mainnet-readiness.json
           cp docs/seo/robots.txt _site/robots.txt
 
       - name: Upload dashboard site artifact
