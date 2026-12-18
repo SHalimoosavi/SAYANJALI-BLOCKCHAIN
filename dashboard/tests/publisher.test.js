@@ -15,7 +15,7 @@ function fixture(path) {
     {number:5,title:"Second PR",html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/pull/5",state:"open",draft:false,mergeable:true,user:{login:"another"},head:{ref:"feature-2",sha:"pr-sha-2"},base:{ref:"main"}}
   ];
   if (pathname.endsWith("/issues")) return [{number:1,title:"Issue"},{number:2,pull_request:{url:"https://api.github.com/pulls/2"}}];
-  if (pathname.endsWith("/actions/runs") && pathname.includes("/workflows/")) return {workflow_runs:[{id:20,workflow_id:55,check_suite_id:777},{id:21,workflow_id:55,check_suite_id:778}]};
+  if (pathname.includes("/actions/workflows/") && pathname.endsWith("/runs")) return {workflow_runs:[{id:20,workflow_id:55,check_suite_id:777},{id:21,workflow_id:55,check_suite_id:778}]};
   if (pathname.endsWith("/actions/runs")) return {workflow_runs:[
     {id:10,workflow_id:55,name:"Dashboard Data and GitHub Pages",status:"in_progress",conclusion:null,html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/runs/10",head_branch:"main",head_sha:"main-sha",event:"schedule",updated_at:"2026-12-17T00:00:00Z",created_at:"2026-12-17T00:00:00Z"},
     {id:11,workflow_id:99,name:"CI",status:"completed",conclusion:"success",html_url:"https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/runs/11",head_branch:"main",head_sha:"main-sha",event:"push",updated_at:"2026-12-17T00:00:00Z",created_at:"2026-12-17T00:00:00Z"}
