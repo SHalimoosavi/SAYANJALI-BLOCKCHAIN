@@ -260,7 +260,7 @@
       "title": "Complete security scanner execution and CI/status enforcement",
       "description": "Run required scanners on the supported toolchain and enforce their results as required CI/status checks; prior scanner execution was unavailable.",
       "status": "In progress",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/SECURITY_STATUS.md#L1-L17#L1-L17",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/55edb82fe4ccdbf706d3971b00ca74fcb2896a5d/SECURITY_STATUS.md#L1-L17",
       "evidenceLabel": "Security status · scanner execution not completed",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
