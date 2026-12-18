@@ -133,16 +133,16 @@ test("specific Phase 9.5 gaps have unique line anchors, and cited anchors contai
   };
   for (const [id, phrases] of Object.entries(expected)) {
     const url = new URL(byId[id].evidenceUrl);
-    const match = url.hash.match(/^#L(\\d+)-L(\\d+)$/);
+    const match = url.hash.match(/^#L(\d+)-L(\d+)$/);
     assert.ok(match, id + " line range");
-    const lines = gapRegister.split("\\n").slice(Number(match[1]) - 1, Number(match[2]));
-    const excerpt = lines.join("\\n");
+    const lines = gapRegister.split("\n").slice(Number(match[1]) - 1, Number(match[2]));
+    const excerpt = lines.join("\n");
     for (const phrase of phrases) assert.ok(excerpt.includes(phrase), id + " anchor must contain " + phrase);
   }
   const securityUrl = new URL(byId["MR-19"].evidenceUrl);
-  const securityRange = securityUrl.hash.match(/^#L(\\d+)-L(\\d+)$/);
+  const securityRange = securityUrl.hash.match(/^#L(\d+)-L(\d+)$/);
   assert.ok(securityRange);
-  const securityExcerpt = securityStatus.split("\\n").slice(Number(securityRange[1])-1,Number(securityRange[2])).join("\\n");
+  const securityExcerpt = securityStatus.split("\n").slice(Number(securityRange[1])-1,Number(securityRange[2])).join("\n");
   assert.match(securityExcerpt,/Scanner status/);
   assert.match(securityExcerpt,/NOT EXECUTED/);
 });
