@@ -54,8 +54,9 @@ export function summarizeMainnetReadiness(items) {
 export function filterMainnetItems(items, category = "all", status = "all") {
   return items.filter(item => (category === "all" || item.category === category) && (status === "all" || item.status === status));
 }
+export function mainnetBadgeRequired(items) { return items.some(item => item.status !== "Done"); }
 function updateMainnetReadinessBadge(items) {
-  const showBadge = items.some(item => item.status !== "Done");
+  const showBadge = mainnetBadgeRequired(items);
   for (const badge of document.querySelectorAll?.(".mainnet-badge") ?? []) badge.hidden = !showBadge;
 }
 function readinessStatusClass(status) { return String(status).toLowerCase().replaceAll(" ", "-"); }
