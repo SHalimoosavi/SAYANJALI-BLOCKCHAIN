@@ -83,6 +83,22 @@ test("publisher check suites are excluded by workflow identity, not just the cur
   assert.equal(result.data.runs.workflow_runs.filter(item=>item.publisher).length,1);
 });
 
+test("publisher workflow check suites are excluded across every paginated run page",async()=>{
+  const result=await fetchDashboardSnapshot({token:"test-token",runId:null,fetchImpl:async url=>{
+    const parsed=new URL(url);
+    if(parsed.pathname.includes("/actions/workflows/")&&parsed.pathname.endsWith("/runs")) {
+      if(parsed.searchParams.get("page")==="2") {
+        return new Response(JSON.stringify({workflow_runs:[{workflow_id:55,check_suite_id:778}]}),{status:200});
+      }
+      return new Response(JSON.stringify({workflow_runs:[{workflow_id:55,check_suite_id:777}]}),{
+        status:200,headers:{Link:'<https://api.github.com/repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/55/runs?head_sha=main-sha&per_page=100&page=2>; rel="next"'}
+      });
+    }
+    return new Response(JSON.stringify(fixture(url)),{status:200});
+  }});
+  assert.deepEqual(result.data.mainChecks.map(item=>item.name),["other-pending","other-failed"]);
+});
+
 test("unreadable security endpoints stay unavailable and never become zero",async()=>{
   const result=await fetchDashboardSnapshot({token:"test-token",runId:null,fetchImpl:async url=>{
     const parsed=new URL(url);
