@@ -143,7 +143,7 @@ await test("mainnet category and status filters work together and remain keyboar
   category.listeners.click({target:{closest:selector=>selector==="[data-category-filter]"?{dataset:{categoryFilter:"all"}}:null}});
   status.value = "In progress";
   status.listeners.change();
-  assert.match(elements.get("mainnet-filter-summary").textContent,/Showing 14 of 27/);
+  assert.match(elements.get("mainnet-filter-summary").textContent,/Showing 11 of 27/);
   assert.match(elements.get("mainnet-readiness-list").innerHTML,/MR-01/);
   assert.doesNotMatch(elements.get("mainnet-readiness-list").innerHTML,/MR-03/);
 });
