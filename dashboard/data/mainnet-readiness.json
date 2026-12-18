@@ -188,7 +188,7 @@
       "title": "Complete independent external security audit and remediation",
       "description": "Commission an independent audit, publish the findings and demonstrate remediation/retest closure; no audit has been performed.",
       "status": "Not started",
-      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/d2e2c2436c2b73d918dc60c41a02cb36a0704422/docs/security/external-audit-plan.md#L1-L2",
+      "evidenceUrl": "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/d2e2c2436c2b73d918dc60c41a02cb36a0704422/docs/security/external-audit-plan.md#L1-L3",
       "evidenceLabel": "External audit plan · deferred; no audit performed",
       "lastUpdated": "2026-12-18",
       "ownerSignoff": null,
