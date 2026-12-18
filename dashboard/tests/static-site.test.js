@@ -69,7 +69,12 @@ test("generated data is the visitor source and the fixed PR readiness panel is r
   assert.match(workflow,/pull-requests: read/);
   assert.match(workflow,/checks: read/);
   assert.doesNotMatch(workflow,/contents: write|secrets\.[A-Z_]+/);
-  assert.doesNotMatch(publisher,/code-scanning\/alerts|dependabot\/alerts/);
+  assert.match(publisher,/securityCounts\("\/code-scanning\/alerts"/);
+  assert.match(publisher,/securityCounts\("\/dependabot\/alerts"/);
+  assert.match(publisher,/openBySeverity/);
+  assert.match(workflow,/security-events: read/);
+  assert.match(workflow,/vulnerability-alerts: read/);
+  assert.doesNotMatch(publisher,/html_url:\s*alert\.|rule:\s*alert\.|dependency:\s*alert\./);
   assert.match(publisher,/Authorization: "Bearer " \+ token/);
   assert.match(publisher,/repository.visibility === "public"/);
   assert.match(workflow,/if: github.ref == 'refs\/heads\/main'/);

@@ -57,14 +57,18 @@ test("visitor metrics use the scheduled static snapshot rather than the browser 
   assert.doesNotMatch(api,/Authorization|Bearer\s|gh[pousr]_[A-Za-z0-9_]+/i);
 });
 
-test("PR, workflow and security evidence is loaded on demand",()=>{
+test("PR checks are published and security UI exposes aggregate counts only",()=>{
   assert.match(api,/export async function loadPullRequestDetails/);
   assert.match(api,/export async function loadWorkflowJobs/);
-  assert.match(api,/export async function loadSecurityAlerts/);
   assert.match(app,/data-action="pr-details"/);
   assert.match(app,/data-action="run-jobs"/);
-  assert.match(app,/load-code-alerts/);
-  assert.match(app,/load-dependabot/);
+  assert.match(app,/pr\.checkStatus/);
+  assert.match(app,/Not loaded/);
+  assert.match(app,/openBySeverity/);
+  assert.match(app,/run\.publisher/);
+  assert.match(app,/>Publisher<\/span>/);
+  assert.doesNotMatch(app,/load-code-alerts|load-dependabot|loadSecurityAlerts/);
+  assert.doesNotMatch(app,/item\.rule\?\.id|item\.security_advisory|item\.dependency/);
   assert.doesNotMatch(api,/pulls\/\$\{pr\.number\}\/reviews/);
 });
 

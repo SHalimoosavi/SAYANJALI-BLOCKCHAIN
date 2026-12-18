@@ -85,10 +85,10 @@ await test("first screen renders actual repository status, freshness and metrics
   assert.equal(elements.get("open-issue-count").textContent,"0");
   assert.equal(elements.get("main-check-status").textContent,"PASSING");
   assert.equal(elements.get("branch-protection").textContent,"Protected · 2 active rules");
-  assert.match(elements.get("pr-list").innerHTML,/status-unknown">UNKNOWN<\/span>/);
+  assert.match(elements.get("pr-list").innerHTML,/status-not-loaded">Not loaded<\/span>/);
   assert.match(elements.get("pr-list").innerHTML,/Base freshness: Not checked/);
   assert.equal(elements.get("rate-limit").textContent,"GitHub Actions");
-  assert.match(elements.get("overall-status").textContent,/Published snapshot/);
+  assert.match(elements.get("overall-status").textContent,/Main CI passing/);
   assert.equal(seen.length,0);
   assert.match(elements.get("data-source-state").textContent,/no browser GitHub API calls for summary values/);
   assert.notEqual(elements.get("last-updated").textContent,"Unknown");
@@ -103,7 +103,7 @@ await test("manual refresh preserves the last published snapshot when the static
   assert.match(elements.get("alert").textContent,/Published dashboard data is unavailable/);
   assert.equal(elements.get("open-pr-count").textContent,"1");
   assert.equal(elements.get("connection").textContent,"ERROR");
-  assert.match(elements.get("overall-status").textContent,/Published snapshot/);
+  assert.match(elements.get("overall-status").textContent,/Main CI passing/);
   assert.equal(seen.length,0);
 });
 await test("mobile navigation toggle updates visibility and its accessible expanded state",()=>{

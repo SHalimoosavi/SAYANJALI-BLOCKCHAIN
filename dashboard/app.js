@@ -1,5 +1,5 @@
 import {
-  loadPublishedSnapshot, loadPullRequestDetails, loadWorkflowJobs, loadSecurityAlerts,
+  loadPublishedSnapshot, loadPullRequestDetails, loadWorkflowJobs,
   readSnapshot, writeSnapshot, snapshotIsFresh, getRateLimit
 } from "./github-api.js";
 import { STATUS, normalizeCheck, aggregateChecks, freshness } from "./status.js";
@@ -33,7 +33,12 @@ function overallState() {
   if (snapshot.rateLimited) return { label:"Rate limited",kind:"failing",detail:snapshot.hasData ? "GitHub has paused the fallback API. Previously loaded dashboard data remains visible." : "GitHub has paused requests and no published or locally saved snapshot is available yet." };
   if (snapshot.published) {
     const age = freshness(snapshot.generatedAt || snapshot.fetchedAt, Date.now(), PUBLISHED_STALE_AFTER_MS);
-    return age.state === "STALE" ? {label:"Published snapshot · stale",kind:"pending",detail:"Showing the last successfully generated public repository snapshot. A newer scheduled refresh has not been published."} : {label:"Published snapshot",kind:"passing",detail:"Showing GitHub Actions generated public repository data. Visitors do not need GitHub API access."};
+    if (age.state === "STALE") return {label:"Published snapshot · stale",kind:"pending",detail:"Showing the last successfully generated public repository snapshot. A newer scheduled refresh has not been published."};
+    const ci = aggregateChecks(snapshot.data?.mainChecks);
+    if (ci === STATUS.FAILING) return {label:"Main CI failing",kind:"failing",detail:"At least one non-publisher check on the current main commit has failed."};
+    if (ci === STATUS.PENDING) return {label:"Main CI pending",kind:"pending",detail:"One or more non-publisher checks on the current main commit are still running."};
+    if (ci === STATUS.PASSING) return {label:"Main CI passing",kind:"passing",detail:"All observed non-publisher checks on the current main commit passed."};
+    return {label:"Published snapshot · CI unknown",kind:"unknown",detail:"The public snapshot is available, but current main CI evidence is incomplete or unavailable."};
   }
   if (errors.length) return { label:"Partial evidence",kind:"pending",detail:errors.length + " source(s) unavailable. " + (snapshot.hasData ? "Previously available values remain visible." : "No previous snapshot is available.") };
   if (snapshot.cached) return { label: "Cached snapshot", kind: "unknown", detail: "Showing locally saved evidence; refresh is not needed yet." };
@@ -122,10 +127,11 @@ function renderPullRequests() {
   if (!filtered.length) { target.innerHTML = '<div class="empty-state">No pull requests match these filters.</div>'; return; }
   target.innerHTML = filtered.map(pr => {
     const detail = snapshot.details?.prs?.[pr.number];
-    const checkState = Array.isArray(detail?.checks) ? aggregateChecks(detail.checks) : "Not checked";
+    const publishedCheck = pr.checkStatus?.status ?? "not_loaded";
+    const checkState = ({success:"PASSING",failure:"FAILING",pending:"PENDING",unknown:"UNKNOWN",unavailable:"Unavailable",not_loaded:"Not loaded"})[publishedCheck] ?? "Unknown";
     const review = detail?.reviews ? reviewState(detail.reviews) : "Not loaded";
     const behind = detail?.behindBy === null || detail?.behindBy === undefined ? "Not checked" : detail.behindBy + " commit(s) behind";
-    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(pr.html_url, "PR #" + pr.number + " · " + (pr.title || "Untitled pull request")) + '</h4><p>' + esc(pr.head?.ref || "Unknown") + ' → ' + esc(pr.base?.ref || "Unknown") + ' · ' + esc(pr.user?.login || "Unknown author") + ' · ' + (pr.draft ? "Draft" : "Ready for review") + '</p></div>' + pill(detail ? checkState : "UNKNOWN") + '</div><p>Mergeability: ' + esc(pr.mergeable === true ? "Mergeable" : pr.mergeable === false ? "Not mergeable" : "Unknown") + ' · Review: ' + esc(review) + ' · Base freshness: ' + esc(behind) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="pr-details" data-pr="' + esc(pr.number) + '">' + (detail ? "Refresh review evidence" : "Load checks & review evidence") + '</button></div>' + (detail?.errors?.some(Boolean) ? '<div class="details-output">' + esc(detail.errors.filter(Boolean).join(" · ")) + '</div>' : "") + (detail ? '<div class="details-output">Observed checks: ' + esc(detail.checks?.length ?? "Unknown") + ' · Base freshness: ' + esc(behind) + '. Required-check policy remains Unknown.</div>' : "") + '</article>';
+    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(pr.html_url, "PR #" + pr.number + " · " + (pr.title || "Untitled pull request")) + '</h4><p>' + esc(pr.head?.ref || "Unknown") + ' → ' + esc(pr.base?.ref || "Unknown") + ' · ' + esc(pr.user?.login || "Unknown author") + ' · ' + (pr.draft ? "Draft" : "Ready for review") + '</p></div>' + pill(checkState) + '</div><p>Mergeability: ' + esc(pr.mergeable === true ? "Mergeable" : pr.mergeable === false ? "Not mergeable" : "Unknown") + ' · Review: ' + esc(review) + ' · Base freshness: ' + esc(behind) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="pr-details" data-pr="' + esc(pr.number) + '">' + (detail ? "Refresh review evidence" : "Load checks & review evidence") + '</button></div>' + (detail?.errors?.some(Boolean) ? '<div class="details-output">' + esc(detail.errors.filter(Boolean).join(" · ")) + '</div>' : "") + (detail ? '<div class="details-output">Observed checks: ' + esc(detail.checks?.length ?? "Unknown") + ' · Base freshness: ' + esc(behind) + '. Required-check policy remains Unknown.</div>' : "") + '</article>';
   }).join("");
 }
 function reviewState(reviews) {
@@ -147,7 +153,7 @@ function renderWorkflows() {
   target.innerHTML = filtered.map(run => {
     const jobs = snapshot.details?.runs?.[run.id];
     const conclusion = runState(run);
-    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(run.html_url, run.name || "Workflow run") + '</h4><p>Run ' + esc(run.id) + ' · ' + esc(run.head_branch || "Unknown branch") + ' · ' + esc(shortSha(run.head_sha)) + '</p></div>' + pill(conclusion) + '</div><p>' + esc(run.event || "Unknown event") + ' · Updated ' + esc(formatDate(run.updated_at || run.created_at)) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="run-jobs" data-run="' + esc(run.id) + '">' + (jobs ? "Refresh job evidence" : "Load job details") + '</button></div>' + (jobs ? '<div class="details-output">' + jobs.map(job => esc(job.name || "Unnamed job") + ": " + esc(job.conclusion || job.status || "Unknown")).join(" · ") + '</div>' : "") + '</article>';
+    return '<article class="activity-item"><div class="activity-top"><div><h4>' + githubLink(run.html_url, run.name || "Workflow run") + (run.publisher ? ' <span class="status-pill status-unknown">Publisher</span>' : '') + '</h4><p>Run ' + esc(run.id) + ' · ' + esc(run.head_branch || "Unknown branch") + ' · ' + esc(shortSha(run.head_sha)) + '</p></div>' + pill(conclusion) + '</div><p>' + esc(run.event || "Unknown event") + ' · Updated ' + esc(formatDate(run.updated_at || run.created_at)) + '</p><div class="activity-actions"><button class="small-button" type="button" data-action="run-jobs" data-run="' + esc(run.id) + '">' + (jobs ? "Refresh job evidence" : "Load job details") + '</button></div>' + (jobs ? '<div class="details-output">' + jobs.map(job => esc(job.name || "Unnamed job") + ": " + esc(job.conclusion || job.status || "Unknown")).join(" · ") + '</div>' : "") + '</article>';
   }).join("");
 }
 function renderCommitChart() {
@@ -178,17 +184,25 @@ function renderCommits() {
   target.innerHTML = commits.slice(0,8).map(commit => '<div class="commit-item"><div><strong>' + githubLink(commit.html_url, shortSha(commit.sha)) + '</strong><small>' + esc((commit.commit?.message || "Commit message unavailable").split("\n")[0]) + '</small></div><small>' + esc(formatDate(dateOfCommit(commit))) + '</small></div>').join("") || '<p class="muted">No commit records returned.</p>';
 }
 function renderSecurity() {
-  const security = snapshot?.details?.security ?? {};
-  for (const [kind, id] of [["code-scanning","code-alert-list"],["dependabot","dependabot-list"]]) {
-    const stateId = kind === "code-scanning" ? "code-alert-state" : "dependabot-state";
-    const target = $(id); const record = security[kind];
-    if (!record) { setStatus(stateId, "NOT LOADED"); continue; }
-    if (record.error) { setStatus(stateId, "UNKNOWN"); if (target) target.innerHTML = '<p class="muted">' + esc(record.error) + '</p>'; continue; }
-    setStatus(stateId, "RETRIEVED");
-    if (target) target.innerHTML = Array.isArray(record.data) && record.data.length
-      ? record.data.slice(0,12).map(item => '<div class="evidence-row"><span>' + esc(item.rule?.id || item.security_advisory?.ghsa_id || item.dependency?.package?.name || "Alert #" + item.number) + '<small>' + esc(item.rule?.severity || item.security_vulnerability?.severity || item.state || "Severity unknown") + ' · ' + esc(item.state || "State unknown") + '</small></span>' + githubLink(item.html_url, "View") + '</div>').join("")
-      : Array.isArray(record.data) ? '<p class="muted">Zero alerts returned by this endpoint. This does not certify security.</p>' : '<p class="muted">Unknown response shape.</p>';
+  const security = getData().security ?? {};
+  const items = [
+    ["codeScanning", "code-alert-state", "code-alert-list"],
+    ["dependabot", "dependabot-state", "dependabot-list"]
+  ];
+  for (const [key, stateId, listId] of items) {
+    const record = security[key];
+    const target = $(listId);
+    if (!record || record.status !== "available" || !record.openBySeverity) {
+      setStatus(stateId, "UNAVAILABLE");
+      if (target) target.innerHTML = '<p class="muted">Not publicly available · ' + githubLink(record?.link || (key === "codeScanning" ? "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/code-scanning" : "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/dependabot"), "view Security tab") + '</p>';
+      continue;
+    }
+    setStatus(stateId, "AVAILABLE");
+    const counts = record.openBySeverity;
+    if (target) target.innerHTML = '<p><strong>' + esc(record.totalOpen) + ' open alert(s)</strong></p><p class="muted">Critical: ' + esc(counts.critical) + ' · High: ' + esc(counts.high) + ' · Medium: ' + esc(counts.medium) + ' · Low: ' + esc(counts.low) + (counts.unknown ? ' · Unknown severity: ' + esc(counts.unknown) : '') + '</p>' + githubLink(record.link, "view Security tab");
   }
+  const code = security.codeScanning, dependabot = security.dependabot;
+  setText("security-posture", [code?.status === "available" ? "Code scanning counts available" : "Code scanning not publicly available", dependabot?.status === "available" ? "Dependabot counts available" : "Dependabot not publicly available"].join(" · "));
 }
 function renderCapabilities() {
   const target = $("protocol-list"); if (!target) return;
@@ -270,26 +284,7 @@ async function loadRunJobs(runId) {
     renderWorkflows();
   }
 }
-async function loadAlerts(kind) {
-  const buttonId = kind === "code-scanning" ? "load-code-alerts" : "load-dependabot";
-  const stateId = kind === "code-scanning" ? "code-alert-state" : "dependabot-state";
-  const button = $(buttonId);
-  if (button) { button.disabled = true; button.textContent = "Loading evidence…"; }
-  setStatus(stateId, "LOADING");
-  try {
-    const data = await loadSecurityAlerts(kind);
-    snapshot.details ??= {}; snapshot.details.security ??= {};
-    snapshot.details.security[kind] = { data: Array.isArray(data) ? data : null };
-    if (kind === "code-scanning") setText("security-posture", "Code-scanning endpoint responded; review findings");
-    else setText("security-posture", "Dependabot endpoint responded; review findings");
-  } catch (error) {
-    snapshot.details ??= {}; snapshot.details.security ??= {};
-    snapshot.details.security[kind] = { error: error?.message ?? "Security evidence unavailable." };
-  } finally {
-    writeSnapshot(snapshot); renderSecurity();
-    if (button) { button.disabled = false; button.textContent = kind === "code-scanning" ? "Refresh code-scanning evidence" : "Refresh dependency evidence"; }
-  }
-}
+
 function setupNavigation() {
   const toggle = $("mobile-nav-toggle"), menu = $("mobile-nav");
   if (toggle && menu) {
@@ -353,8 +348,6 @@ function setupActions() {
   $("pr-author")?.addEventListener("change", renderPullRequests);
   $("pr-draft")?.addEventListener("change", renderPullRequests);
   $("run-filter")?.addEventListener("change", renderWorkflows);
-  $("load-code-alerts")?.addEventListener("click", () => loadAlerts("code-scanning"));
-  $("load-dependabot")?.addEventListener("click", () => loadAlerts("dependabot"));
   $("pr-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=pr-details]"); if (button) loadPrDetails(button.dataset.pr); });
   $("workflow-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=run-jobs]"); if (button) loadRunJobs(button.dataset.run); });
 }
