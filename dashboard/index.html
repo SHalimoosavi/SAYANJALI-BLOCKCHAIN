@@ -103,7 +103,7 @@
   <nav id="mobile-nav" class="mobile-nav" aria-label="Dashboard sections" hidden>
     <a data-section-link href="#overview">Overview</a><a data-section-link href="#how-it-works">How it works</a><a data-section-link href="#repository-health">Repository health</a>
     <a data-section-link href="#delivery-activity">Delivery activity</a><a data-section-link href="#security-evidence">Security evidence</a>
-    <a data-section-link href="#protocol-maturity">Protocol maturity</a><a data-section-link href="#about">About</a>
+    <a data-section-link href="#protocol-maturity">Protocol maturity</a><a data-section-link href="#mainnet-readiness">Mainnet readiness</a><a data-section-link href="#about">About</a>
   </nav>
   <aside class="sidebar-nav" aria-label="Primary dashboard navigation">
     <p class="sidebar-label">WORKSPACE</p>
@@ -114,6 +114,7 @@
       <a data-section-link href="#delivery-activity"><span class="nav-icon" aria-hidden="true">↗</span>Delivery activity</a>
       <a data-section-link href="#security-evidence"><span class="nav-icon" aria-hidden="true">◇</span>Security evidence</a>
       <a data-section-link href="#protocol-maturity"><span class="nav-icon" aria-hidden="true">▤</span>Protocol maturity</a>
+      <a data-section-link href="#mainnet-readiness"><span class="nav-icon" aria-hidden="true">◆</span>Mainnet readiness</a>
       <a data-section-link href="#about"><span class="nav-icon" aria-hidden="true">◉</span>About</a>
     </nav>
     <div class="sidebar-foot"><span class="sidebar-lock" aria-hidden="true">●</span> PUBLIC READ-ONLY DATA</div>
@@ -236,6 +237,46 @@
       <div id="protocol-summary" class="protocol-summary"></div>
       <div id="protocol-list" class="capability-grid"></div>
       <div class="readiness-note"><div><strong>Engineering status is not mainnet approval.</strong><p>Production readiness requires independent security review, operational validation, deployment controls and owner sign-off.</p></div><span class="status-pill status-failing">NOT MAINNET-READY</span></div>
+    </section>
+
+    <section id="mainnet-readiness" class="section mainnet-readiness-section" aria-labelledby="mainnet-readiness-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">06 / RELEASE GATES</p><h2 id="mainnet-readiness-title">Mainnet readiness</h2><p class="section-subtitle">A 27-item, evidence-linked register. Progress is not a launch approval or independent audit.</p></div>
+        <span class="status-pill status-failing mainnet-badge">NOT MAINNET-READY</span>
+      </div>
+      <noscript><div class="mainnet-static-summary"><strong>NOT MAINNET-READY · 0 of 27 items done</strong><p>All 27 readiness gates remain open or in progress in the published register. JavaScript is required to inspect individual evidence and filters.</p><a class="text-link" href="./data/mainnet-readiness.json">Read the mainnet readiness JSON</a></div></noscript>
+      <div id="mainnet-readiness-error" class="mainnet-error" role="alert" aria-live="assertive" hidden></div>
+      <div id="mainnet-readiness-content" hidden>
+        <article class="panel mainnet-summary-card" aria-labelledby="mainnet-summary-title">
+          <div class="mainnet-summary-heading"><div><span class="panel-kicker">EVIDENCE-BASED COMPLETION</span><h3 id="mainnet-summary-title"><span id="mainnet-done-count">0 of 27 items done</span></h3></div><span id="mainnet-latest-update" class="section-meta">Latest update: 2026-12-18</span></div>
+          <div id="mainnet-progress" class="mainnet-progress" role="img" aria-label="Readiness status distribution">
+            <span class="progress-done" data-progress-segment="Done"></span><span class="progress-in-progress" data-progress-segment="In progress"></span><span class="progress-not-started" data-progress-segment="Not started"></span><span class="progress-unknown" data-progress-segment="Unknown"></span>
+          </div>
+          <ul id="mainnet-progress-legend" class="mainnet-progress-legend" aria-label="Status counts">
+            <li><span class="legend-swatch progress-done"></span><span>Done <strong data-progress-count="Done">0</strong></span></li>
+            <li><span class="legend-swatch progress-in-progress"></span><span>In progress <strong data-progress-count="In progress">0</strong></span></li>
+            <li><span class="legend-swatch progress-not-started"></span><span>Not started <strong data-progress-count="Not started">0</strong></span></li>
+            <li><span class="legend-swatch progress-unknown"></span><span>Unknown <strong data-progress-count="Unknown">0</strong></span></li>
+          </ul>
+          <p class="fine-print">Only Done counts as complete. In progress is shown as a separate state, never as a completion percentage.</p>
+        </article>
+        <div class="mainnet-filters">
+          <div class="mainnet-category-filters" role="group" aria-label="Filter by category">
+            <button type="button" class="filter-chip is-active" data-category-filter="all" aria-pressed="true">All categories</button>
+            <button type="button" class="filter-chip" data-category-filter="Protocol and consensus" aria-pressed="false">Protocol and consensus</button>
+            <button type="button" class="filter-chip" data-category-filter="Node, networking and security" aria-pressed="false">Node, networking and security</button>
+            <button type="button" class="filter-chip" data-category-filter="Operations and release" aria-pressed="false">Operations and release</button>
+          </div>
+          <label class="mainnet-status-filter" for="mainnet-status-filter">Status
+            <select id="mainnet-status-filter">
+              <option value="all">All statuses</option><option value="Not started">Not started</option><option value="In progress">In progress</option><option value="Done">Done</option><option value="Unknown">Unknown</option>
+            </select>
+          </label>
+        </div>
+        <p id="mainnet-filter-summary" class="fine-print" aria-live="polite">Showing all 27 readiness items.</p>
+        <ul id="mainnet-readiness-list" class="mainnet-readiness-list" aria-label="Mainnet readiness items"></ul>
+        <p class="fine-print">Evidence links are commit-pinned repository documents. A document's existence does not make a gate Done. Owner sign-off and a pull-request reference are mandatory for every Done item.</p>
+      </div>
     </section>
 
     <section id="about" class="section" aria-labelledby="about-title">
