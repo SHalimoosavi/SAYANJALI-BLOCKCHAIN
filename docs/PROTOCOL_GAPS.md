@@ -193,6 +193,60 @@ production-facing node API.
 **Status:** Open\
 README and badge counts do not match the verified Phase 3 baseline.
 
+### G-024 --- Validator identity and lifecycle separation
+
+**Severity:** Critical for public testnet and mainnet\
+**Status:** Open\
+Validator identity separation, key lifecycle, validator membership transitions and operational separation require an explicit production design and independent validation.
+
+### G-025 --- Independent external security audit
+
+**Severity:** Critical\
+**Status:** Open / Deferred\
+An independent third-party security audit, findings report, remediation evidence and retest are required. No external audit has been performed.
+
+### G-026 --- Production monitoring and incident response
+
+**Severity:** High\
+**Status:** Open\
+Production monitoring, alert thresholds, on-call ownership, incident response procedures and rehearsals are not yet established as launch evidence.
+
+### G-027 --- Operational recovery and disaster recovery
+
+**Severity:** High\
+**Status:** Open\
+Backup, restore, disaster recovery and service recovery procedures require documented ownership, successful rehearsals and retained evidence.
+
+### G-028 --- External key custody and genesis approval
+
+**Severity:** Critical for mainnet\
+**Status:** Open\
+External key custody, compromise drills, genesis approval and a reproducible genesis ceremony require explicit controls and independent evidence.
+
+### G-029 --- Validator, staking and governance parameters
+
+**Severity:** Critical for mainnet\
+**Status:** Open\
+Final validator, staking and governance parameters require formal approval, deterministic configuration and operational/governance rehearsal.
+
+### G-030 --- Upgrade, rollback and release-artifact verification
+
+**Severity:** High\
+**Status:** Open\
+Safe protocol upgrades, rollback procedures, compatibility validation and reproducible release-artifact verification require documented and rehearsed evidence.
+
+### G-031 --- Legal and regulatory review
+
+**Severity:** High\
+**Status:** Open\
+Qualified legal and regulatory review for the intended network launch and operating jurisdictions has not been completed or recorded.
+
+### G-032 --- Public testnet history with independent validators
+
+**Severity:** Critical for mainnet\
+**Status:** Open\
+A sustained public testnet history with independently operated validators, documented incidents, upgrades and operational evidence is required before mainnet consideration.
+
 ## Phase 9.5 Gap Status
 
 Phase 9.5 addresses a subset of the state-validation and commitment gaps
