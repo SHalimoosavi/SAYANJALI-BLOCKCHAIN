@@ -197,7 +197,7 @@ function renderSecurity() {
       if (target) target.innerHTML = '<p class="muted">Not publicly available · ' + githubLink(record?.link || (key === "codeScanning" ? "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/code-scanning" : "https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/security/dependabot"), "view Security tab") + '</p>';
       continue;
     }
-    setStatus(stateId, "COUNTS AVAILABLE");
+    setStatus(stateId, "AVAILABLE");
     const counts = record.openBySeverity;
     if (target) target.innerHTML = '<p><strong>' + esc(record.totalOpen) + ' open alert(s)</strong></p><p class="muted">Critical: ' + esc(counts.critical) + ' · High: ' + esc(counts.high) + ' · Medium: ' + esc(counts.medium) + ' · Low: ' + esc(counts.low) + (counts.unknown ? ' · Unknown severity: ' + esc(counts.unknown) : '') + '</p>' + githubLink(record.link, "view Security tab");
   }
