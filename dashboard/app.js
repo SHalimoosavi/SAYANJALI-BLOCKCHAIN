@@ -25,6 +25,94 @@ function setText(id, value) { const element = $(id); if (element) element.textCo
 function setStatus(id, value) { const element = $(id); if (!element) return; element.textContent = value; element.className = "status-pill status-" + String(value).toLowerCase().replaceAll("_", "-").replaceAll(" ", "-"); }
 function setAlert(message, hidden = false) { const alert = $("alert"); if (!alert) return; alert.textContent = message; alert.hidden = hidden; }
 function getData() { return snapshot?.data ?? {}; }
+const MAINNET_READINESS_CACHE_KEY = "syj-mainnet-readiness-v1";
+const MAINNET_STATUSES = ["Not started", "In progress", "Done", "Unknown"];
+const MAINNET_CATEGORIES = ["Protocol and consensus", "Node, networking and security", "Operations and release"];
+let mainnetRegister = null;
+let mainnetCategoryFilter = "all";
+function validateMainnetRegister(value) {
+  if (!value || value.schemaVersion !== 1 || !/^[a-f0-9]{40}$/.test(value.generatedFromCommit || "") || !Array.isArray(value.items) || value.items.length !== 27) throw new Error("Readiness register has an invalid schema or item count.");
+  const ids = new Set();
+  for (let index = 0; index < value.items.length; index += 1) {
+    const item = value.items[index], expectedId = "MR-" + String(index + 1).padStart(2, "0");
+    if (item.id !== expectedId || ids.has(item.id)) throw new Error("Readiness item IDs must be unique and ordered MR-01 to MR-27.");
+    ids.add(item.id);
+    if (!MAINNET_CATEGORIES.includes(item.category) || !MAINNET_STATUSES.includes(item.status)) throw new Error("Readiness item " + item.id + " has an invalid category or status.");
+    let evidence;
+    try { evidence = new URL(item.evidenceUrl); } catch { throw new Error("Readiness item " + item.id + " has an invalid evidence URL."); }
+    if (evidence.protocol !== "https:" || evidence.hostname !== "github.com" || !evidence.pathname.startsWith("/SHalimoosavi/SAYANJALI-BLOCKCHAIN/blob/") || !/\/blob\/[a-f0-9]{40}\//.test(evidence.pathname)) throw new Error("Readiness item " + item.id + " evidence must be a commit-pinned repository permalink.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.lastUpdated || "") || !Number.isFinite(Date.parse(item.lastUpdated + "T00:00:00Z"))) throw new Error("Readiness item " + item.id + " has an invalid update date.");
+    if (item.status === "Done" && (item.ownerSignoff !== "Owner sign-off: SHalimoosavi" || !/^https:\/\/github\.com\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/pull\/\d+$/.test(item.prReference || ""))) throw new Error("Done readiness item " + item.id + " requires owner sign-off and a pull-request reference.");
+  }
+  return value;
+}
+function readinessStatusClass(status) { return String(status).toLowerCase().replaceAll(" ", "-"); }
+function renderMainnetReadiness() {
+  const content = $("mainnet-readiness-content"), list = $("mainnet-readiness-list");
+  if (!mainnetRegister || !content || !list) return;
+  content.hidden = false;
+  const items = mainnetRegister.items;
+  const counts = Object.fromEntries(MAINNET_STATUSES.map(status => [status, items.filter(item => item.status === status).length]));
+  setText("mainnet-done-count", counts.Done + " of " + items.length + " items done");
+  setText("mainnet-latest-update", "Latest update: " + (items.map(item => item.lastUpdated).sort().at(-1) || "Unknown"));
+  const progress = $("mainnet-progress");
+  if (progress) {
+    progress.setAttribute("aria-label", MAINNET_STATUSES.map(status => status + ": " + counts[status]).join(", "));
+    for (const status of MAINNET_STATUSES) {
+      const segment = progress.querySelector?.('[data-progress-segment="' + status + '"]');
+      if (segment) segment.style.flexBasis = (counts[status] / items.length * 100) + "%";
+    }
+  }
+  for (const status of MAINNET_STATUSES) {
+    const count = $("mainnet-progress-legend")?.querySelector?.('[data-progress-count="' + status + '"]');
+    if (count) count.textContent = String(counts[status]);
+  }
+  const statusFilter = $("mainnet-status-filter")?.value ?? "all";
+  const filtered = items.filter(item => (mainnetCategoryFilter === "all" || item.category === mainnetCategoryFilter) && (statusFilter === "all" || item.status === statusFilter));
+  setText("mainnet-filter-summary", "Showing " + filtered.length + " of " + items.length + " readiness items.");
+  if (!filtered.length) { list.innerHTML = '<li class="mainnet-empty">No readiness items match these filters.</li>'; return; }
+  const now = Date.now();
+  list.innerHTML = filtered.map(item => {
+    const updated = Date.parse(item.lastUpdated + "T00:00:00Z");
+    const stale = Number.isFinite(updated) && now - updated > 90 * 24 * 60 * 60 * 1000;
+    return '<li class="mainnet-readiness-item"><details><summary aria-expanded="false"><span class="mainnet-item-heading"><span class="mainnet-item-id">' + esc(item.id) + ' · ' + esc(item.category) + '</span><span class="mainnet-item-title">' + esc(item.title) + '</span></span><span class="mainnet-item-status status-' + esc(readinessStatusClass(item.status)) + '">' + esc(item.status) + '</span></summary><div class="mainnet-item-body"><p>' + esc(item.description) + '</p><div class="mainnet-item-meta"><span>Last updated: ' + esc(item.lastUpdated) + '</span>' + (stale ? '<span class="mainnet-stale">Stale · over 90 days</span>' : '') + '<a href="' + esc(item.evidenceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(item.evidenceLabel || "View evidence") + ' ↗</a></div></div></details></li>';
+  }).join("");
+  for (const details of list.querySelectorAll?.("details") ?? []) {
+    const summary = details.querySelector("summary");
+    if (summary) {
+      summary.setAttribute("aria-expanded", String(details.open));
+      details.addEventListener("toggle", () => summary.setAttribute("aria-expanded", String(details.open)));
+    }
+  }
+}
+export async function loadMainnetReadiness() {
+  const content = $("mainnet-readiness-content"), error = $("mainnet-readiness-error");
+  if (!content || !error) return;
+  try {
+    const response = await fetch("./data/mainnet-readiness.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    mainnetRegister = validateMainnetRegister(await response.json());
+    try { globalThis.localStorage?.setItem(MAINNET_READINESS_CACHE_KEY, JSON.stringify(mainnetRegister)); } catch {}
+    error.hidden = true; error.textContent = "";
+    renderMainnetReadiness();
+  } catch (loadError) {
+    let cached = null;
+    try {
+      const raw = globalThis.localStorage?.getItem(MAINNET_READINESS_CACHE_KEY);
+      if (raw) cached = validateMainnetRegister(JSON.parse(raw));
+    } catch {}
+    if (cached) {
+      mainnetRegister = cached; renderMainnetReadiness();
+      error.textContent = "The published readiness file could not be loaded (" + (loadError?.message || "request failed") + "). Showing the last successfully loaded browser-cached register.";
+      error.hidden = false;
+    } else {
+      mainnetRegister = null; content.hidden = true;
+      error.textContent = "Mainnet readiness data could not be loaded (" + (loadError?.message || "request failed") + "). No cached register is available. Progress is unavailable; no completion count is displayed.";
+      error.hidden = false;
+    }
+  }
+}
+
 function getErrors() { return snapshot?.errors ?? {}; }
 function dateOfCommit(commit) { return commit?.commit?.author?.date || commit?.commit?.committer?.date || null; }
 function overallState() {
@@ -348,6 +436,18 @@ function setupActions() {
   $("pr-author")?.addEventListener("change", renderPullRequests);
   $("pr-draft")?.addEventListener("change", renderPullRequests);
   $("run-filter")?.addEventListener("change", renderWorkflows);
+  $("mainnet-status-filter")?.addEventListener("change", renderMainnetReadiness);
+  $("mainnet-category-filters")?.addEventListener("click", event => {
+    const button = event.target?.closest?.("[data-category-filter]");
+    if (!button) return;
+    mainnetCategoryFilter = button.dataset.categoryFilter || "all";
+    for (const chip of $("mainnet-category-filters")?.querySelectorAll?.("[data-category-filter]") ?? []) {
+      const active = chip.dataset.categoryFilter === mainnetCategoryFilter;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    }
+    renderMainnetReadiness();
+  });
   $("pr-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=pr-details]"); if (button) loadPrDetails(button.dataset.pr); });
   $("workflow-list")?.addEventListener("click", event => { const button = event.target?.closest?.("[data-action=run-jobs]"); if (button) loadRunJobs(button.dataset.run); });
 }
@@ -363,6 +463,7 @@ setupNavigation();
 setupHowItWorks();
 setupActions();
 configureAutoRefresh();
+loadMainnetReadiness();
 async function initializeDashboard() {
   try {
     snapshot = await loadPublishedSnapshot();
