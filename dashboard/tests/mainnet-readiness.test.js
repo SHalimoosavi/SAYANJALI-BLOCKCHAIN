@@ -34,6 +34,14 @@ test("every evidence URL belongs to this repository and is pinned to a full comm
     assert.ok(url.href.startsWith(repository), item.id);
     assert.match(url.pathname, /^\/SHalimoosavi\/SAYANJALI-BLOCKCHAIN\/blob\/[a-f0-9]{40}\/.+$/, item.id);
     assert.ok(url.pathname.endsWith(".md"), item.id + " must cite a repository document");
+    assert.ok(url.pathname.includes("/blob/" + register.generatedFromCommit + "/"), item.id + " must use the common docs commit");
+    const source = url.pathname.endsWith("/SECURITY_STATUS.md") ? securityStatus : gapRegister;
+    const range = url.hash.match(/^#L(\d+)-L(\d+)$/);
+    assert.ok(range, item.id + " must use a line-specific evidence anchor");
+    const excerpt = source.split("\n").slice(Number(range[1]) - 1, Number(range[2])).join("\n");
+    assert.ok(excerpt.trim(), item.id + " evidence anchor must not be empty");
+    for (const gapId of item.evidenceLabel.match(/G-\d+/g) || []) assert.ok(excerpt.includes(gapId), item.id + " anchor must contain " + gapId);
+    if (item.id === "MR-19") assert.match(excerpt, /Scanner status/);
   }
 });
 
@@ -90,7 +98,7 @@ test("Pages publishes the readiness JSON at the path loaded by the dashboard", (
   assert.match(app, /fetch\("\.\/data\/mainnet-readiness\.json"/);
 });
 
-test("every Not started item links to its numbered entry in the protocol gap register", () => {
+test("every Not started item links to a specific entry in the protocol gap register", () => {
   const notStarted = register.items.filter(item => item.status === "Not started");
   assert.equal(notStarted.length, 16);
   for (const item of notStarted) {
