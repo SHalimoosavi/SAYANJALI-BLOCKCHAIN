@@ -32,5 +32,7 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: dashboard
         run: npm run check
+      - name: Strictly validate every tracked SVG as XML
+        run: python3 dashboard/scripts/validate-svg.py
       - name: Verify static entry points
         run: test -s dashboard/index.html && test -s dashboard/styles.css && test -s dashboard/scripts/fetch-data.mjs
