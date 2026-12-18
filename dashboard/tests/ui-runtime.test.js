@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 class FakeElement {
   constructor(id) {
     this.id = id; this.innerHTML = ""; this.textContent = "";
-    this.value = ({ "pr-author":"all", "pr-draft":"all", "run-filter":"all", "refresh-interval":"0" })[id] ?? "";
+    this.value = ({ "pr-author":"all", "pr-draft":"all", "run-filter":"all", "mainnet-status-filter":"all", "refresh-interval":"0" })[id] ?? "";
     this.hidden = false; this.disabled = false; this.className = ""; this.listeners = {}; this.attributes = {}; this.dataset = {}; this.style = {};
     this.classList = { toggle: () => false };
   }
@@ -31,6 +31,8 @@ const storage = new Map();
 globalThis.localStorage = { getItem:key => storage.get(key) ?? null, setItem:(key,value) => storage.set(key,String(value)) };
 const readinessBadges = [new FakeElement("mainnet-badge-overview"),new FakeElement("mainnet-badge-section")];
 elements.get("mobile-nav").hidden = true;
+elements.get("mainnet-readiness-content").hidden = true;
+elements.get("mainnet-readiness-error").hidden = true;
 globalThis.document = {
   visibilityState:"visible",
   getElementById:id => elements.get(id) ?? new FakeElement(id),
