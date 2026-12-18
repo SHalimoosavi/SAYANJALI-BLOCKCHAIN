@@ -72,7 +72,7 @@ jobs:
                           failures.append(f"{path}: external href is forbidden: {value!r}")
                       if attr != "xmlns" and re.search(r"https?://", value, re.I):
                           failures.append(f"{path}: external URL is forbidden in {key!r}: {value!r}")
-                      if re.search(r"url\\s*\\(\\s*['\\"]?(?!#)", value, re.I):
+                      if re.search(r"url\s*\(\s*(?!#)", value.replace('"', "").replace("'", ""), re.I):
                           failures.append(f"{path}: external CSS url() is forbidden: {value!r}")
                       if re.search(r"@import", value, re.I):
                           failures.append(f"{path}: CSS @import is forbidden")
