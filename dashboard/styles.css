@@ -370,3 +370,5 @@ h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em}
 @media(prefers-reduced-motion:reduce){
   .mainnet-progress span{transition:none!important}
 }
+
+.mainnet-readiness-section .fine-print,.mainnet-summary-heading .section-meta{color:#b8c5d5}
