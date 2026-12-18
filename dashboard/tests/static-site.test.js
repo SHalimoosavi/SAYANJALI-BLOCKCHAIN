@@ -149,4 +149,9 @@ test("How it works SVGs are local pre-rendered assets",()=>{
     assert.match(svg,/viewBox="0 0 360 /);
   }
   assert.match(workflow,/cp -R dashboard\/assets _site\/assets/);
+  const validator = readFileSync(resolve(dashboard,"scripts","validate-svg.py"),"utf8");
+  const validationWorkflow = readFileSync(resolve(dashboard,"../.github/workflows/dashboard-validation.yml"),"utf8");
+  assert.match(validator,/git", "ls-files"/);
+  assert.match(validator,/ET\.parse/);
+  assert.match(validationWorkflow,/python3 dashboard\/scripts\/validate-svg\.py/);
 });
