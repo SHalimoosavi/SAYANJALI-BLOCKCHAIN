@@ -52,6 +52,28 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
     if (!response.ok) throw new Error("GitHub API request " + path + " failed with HTTP " + response.status + ".");
     return response.json();
   }
+  async function allPublisherRuns(path) {
+    let url = API + path;
+    const collected = [];
+    while (url) {
+      const response = await fetchImpl(url, {
+        method: "GET",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: "Bearer " + token,
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        redirect: "error"
+      });
+      if (!response.ok) throw new Error("GitHub API request " + path + " failed with HTTP " + response.status + ".");
+      const page = await response.json();
+      requireShape(page && Array.isArray(page.workflow_runs), "publisher workflow runs page");
+      collected.push(...page.workflow_runs);
+      const next = (response.headers.get("Link") ?? "").match(/<([^>]+)>;\\s*rel="next"/i);
+      url = next?.[1] ?? null;
+    }
+    return collected;
+  }
   async function securityCounts(path, link, severityOf) {
     const counts = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 };
     let url = API + path + "?state=open&per_page=100&page=1";
@@ -112,7 +134,7 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
   const publisherRunsPath = "/actions/workflows/" + publisherWorkflow.id + "/runs?head_sha=" + encodeURIComponent(mainCommit.sha) + "&per_page=100";
   const [checkRuns, publisherRuns] = await Promise.all([
     request(checkRunsPath),
-    request(publisherRunsPath)
+    allPublisherRuns(publisherRunsPath)
   ]);
   let mainProtection = { status: "unknown", rulesetCount: null };
   try {
@@ -124,8 +146,8 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
     // A ruleset lookup failure is not evidence that main is unprotected.
   }
   requireShape(checkRuns && Array.isArray(checkRuns.check_runs), "main commit check runs");
-  requireShape(publisherRuns && Array.isArray(publisherRuns.workflow_runs), "publisher workflow runs");
-  const publisherSuiteIds = new Set(publisherRuns.workflow_runs
+  requireShape(Array.isArray(publisherRuns), "publisher workflow runs");
+  const publisherSuiteIds = new Set(publisherRuns
     .filter(item => item.workflow_id === publisherWorkflow.id && Number.isInteger(item.check_suite_id))
     .map(item => item.check_suite_id));
   if (runId) {
