@@ -26,6 +26,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate How it works SVG XML and resources
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+
+          directory = Path("dashboard/assets/how-it-works")
+          files = sorted(directory.glob("*.svg"))
+          if not files:
+              sys.exit(f"No SVG files found in {directory}")
+
+          failures = []
+          for path in files:
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError as error:
+                  failures.append(f"{path}: invalid XML: {error}")
+                  continue
+
+              def local_name(tag):
+                  return tag.rsplit("}", 1)[-1]
+
+              if local_name(root.tag) != "svg":
+                  failures.append(f"{path}: root element is not <svg>")
+              if not root.get("viewBox", "").strip():
+                  failures.append(f"{path}: missing viewBox")
+
+              elements = list(root.iter())
+              names = [local_name(element.tag) for element in elements]
+              for required in ("title", "desc"):
+                  if not any(name == required and (element.text or "").strip()
+                             for name, element in zip(names, elements)):
+                      failures.append(f"{path}: missing non-empty <{required}>")
+              if "script" in names:
+                  failures.append(f"{path}: <script> elements are forbidden")
+
+              for element in elements:
+                  for key, value in element.attrib.items():
+                      attr = local_name(key).lower()
+                      if attr == "href" and value.strip() and not value.strip().startswith("#"):
+                          failures.append(f"{path}: external/non-fragment href is forbidden: {value!r}")
+                      if re.search(r"(?:https?:)?//", value, re.I):
+                          failures.append(f"{path}: URL reference is forbidden in attribute {key!r}: {value!r}")
+                      if re.search(r"url\s*\(\s*['\"]?(?!#)", value, re.I):
+                          failures.append(f"{path}: external CSS url() reference is forbidden: {value!r}")
+                      if re.search(r"@import", value, re.I):
+                          failures.append(f"{path}: CSS @import is forbidden")
+
+          if failures:
+              print("\n".join(failures), file=sys.stderr)
+              sys.exit(1)
+          print(f"Validated {len(files)} How it works SVG files: strict XML, viewBox, title, desc, no scripts or external URLs.")
+          PY
       - name: Run dashboard unit, publisher and API tests
         working-directory: dashboard
         run: npm test
