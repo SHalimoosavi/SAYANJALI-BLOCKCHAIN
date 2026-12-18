@@ -69,7 +69,7 @@ export async function fetchDashboardSnapshot({ token, fetchImpl = globalThis.fet
       const page = await response.json();
       requireShape(page && Array.isArray(page.workflow_runs), "publisher workflow runs page");
       collected.push(...page.workflow_runs);
-      const next = (response.headers.get("Link") ?? "").match(/<([^>]+)>;\\s*rel="next"/i);
+      const next = (response.headers.get("Link") ?? "").match(/<([^>]+)>;\s*rel="next"/i);
       url = next?.[1] ?? null;
     }
     return collected;
