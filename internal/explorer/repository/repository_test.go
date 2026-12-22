@@ -130,6 +130,10 @@ func TestAffectedAddressesUsesBoundBlockHashes(t *testing.T) {
 		}
 	}
 
+	if err := r.SetCanonical(ctx, []string{"g"}); err != nil {
+		t.Fatal(err)
+	}
+
 	tx, err := r.Writer().BeginTx(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
