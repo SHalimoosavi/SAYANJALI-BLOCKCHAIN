@@ -649,41 +649,61 @@ func affectedAddressesTx(
 		return nil, errors.New("canonical hash set is empty")
 	}
 
-	placeholders := strings.TrimRight(
-		strings.Repeat("?,", len(canonicalHashes)),
-		",",
-	)
+	// Keep the query shape constant instead of constructing an IN clause.
+	// A transaction-scoped temporary table also avoids SQLite's bound-variable
+	// limit when a reorganization affects a long chain.
+	if _, err := tx.ExecContext(ctx, `
+		CREATE TEMP TABLE affected_canonical_hashes (
+			hash TEXT PRIMARY KEY
+		) WITHOUT ROWID
+	`); err != nil {
+		return nil, fmt.Errorf("create affected hash table: %w", err)
+	}
+	defer func() {
+		_, _ = tx.ExecContext(context.Background(), `
+			DROP TABLE IF EXISTS affected_canonical_hashes
+		`)
+	}()
 
-	args := make([]any, 0, len(canonicalHashes))
 	for _, hash := range canonicalHashes {
-		args = append(args, hash)
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO affected_canonical_hashes(hash)
+			VALUES (?)
+		`, hash); err != nil {
+			return nil, fmt.Errorf("stage affected block hash: %w", err)
+		}
 	}
 
-	query := `
+	rows, err := tx.QueryContext(ctx, `
 		SELECT DISTINCT address
 		FROM address_transactions
 		WHERE is_canonical = 1
-		OR block_hash IN (` + placeholders + `)
+		OR block_hash IN (
+			SELECT hash
+			FROM affected_canonical_hashes
+		)
 		ORDER BY address
-	`
-
-	rows, err := tx.QueryContext(ctx, query, args...)
+	`)
 	if err != nil {
 		return nil, fmt.Errorf("find affected addresses: %w", err)
 	}
-	defer rows.Close()
 
 	var addresses []string
 	for rows.Next() {
 		var address string
 		if err := rows.Scan(&address); err != nil {
-			return nil, err
+			_ = rows.Close()
+			return nil, fmt.Errorf("scan affected address: %w", err)
 		}
 		addresses = append(addresses, address)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		_ = rows.Close()
+		return nil, fmt.Errorf("iterate affected addresses: %w", err)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("close affected address rows: %w", err)
 	}
 
 	return addresses, nil
