@@ -47,7 +47,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -z "$(gofmt -l .)"
+          offenders="$(gofmt -l .)"
+          echo "gofmt offenders:"
+          printf '%s\n' "$offenders"
+          echo "end of list"
+          test -z "$offenders"
 
       - name: go vet
         run: go vet ./...
