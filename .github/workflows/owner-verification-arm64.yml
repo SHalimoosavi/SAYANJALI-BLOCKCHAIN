@@ -26,6 +26,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
+    env:
+      GOTOOLCHAIN: local
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,6 +58,13 @@ jobs:
 
       - name: Vet
         run: go vet ./...
+
+      - name: gofmt check (diagnostic)
+        continue-on-error: true
+        run: |
+          echo "gofmt offenders:"
+          gofmt -l .
+          echo "end of list"
 
       - name: Test cmd/syjd
         run: go test ./cmd/syjd
