@@ -1,0 +1,97 @@
+# Reproduces docs/verification/OWNER_VERIFICATION_RUNBOOK.md on arm64.
+# Produces evidence only; does not certify the code.
+# Does not merge anything.
+name: Owner Verification (Linux arm64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or SHA to verify"
+        required: true
+        default: "main"
+        type: string
+      go-version:
+        description: "Go toolchain version"
+        required: true
+        default: "1.27.4"
+        type: string
+  pull_request:
+    types: [ready_for_review, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Report environment
+        run: |
+          echo "uname -a"
+          uname -a
+          echo "uname -m"
+          uname -m
+          echo "git rev-parse HEAD"
+          git rev-parse HEAD
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go-version }}
+          cache: false
+
+      - name: Confirm toolchain
+        run: go version
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test cmd/syjd
+        run: go test ./cmd/syjd
+
+      - name: Test internal/chain
+        run: go test ./internal/chain
+
+      - name: Test internal/node
+        run: go test ./internal/node
+
+      - name: Test internal/p2pnode
+        run: go test ./internal/p2pnode
+
+      - name: Test internal/storage
+        run: go test ./internal/storage
+
+      - name: Repeated race test
+        run: go test -race -count=20 ./internal/node -run '^TestConcurrentMineCannotCommitAfterFatalFlip$'
+
+      - name: Determinism run A
+        continue-on-error: false
+        run: bash scripts/phase10_1/run_400_block.sh "$RUNNER_TEMP/run-a"
+
+      - name: Determinism run B
+        run: bash scripts/phase10_1/run_400_block.sh "$RUNNER_TEMP/run-b"
+
+      - name: Comparison
+        run: python3 scripts/phase10_1/compare_runs.py "$RUNNER_TEMP/run-a/blocks.jsonl" "$RUNNER_TEMP/run-b/blocks.jsonl"
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-verification-arm64
+          path: |
+            ${{ runner.temp }}/run-a/blocks.jsonl
+            ${{ runner.temp }}/run-a/report.md
+            ${{ runner.temp }}/run-b/blocks.jsonl
+            ${{ runner.temp }}/run-b/report.md
