@@ -17,7 +17,7 @@ on:
         default: "1.27.4"
         type: string
   pull_request:
-    types: [ready_for_review]
+    types: [ready_for_review, synchronize]
 
 permissions:
   contents: read
