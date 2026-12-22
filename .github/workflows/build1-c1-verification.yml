@@ -43,10 +43,6 @@ jobs:
           fi
           go list -m all | grep -i 'decred/dcrd/dcrec/secp256k1/v4'
 
-      - name: gofmt diff (diagnostic)
-        continue-on-error: true
-        run: gofmt -d internal/node/api.go
-
       - name: gofmt
         shell: bash
         run: |
