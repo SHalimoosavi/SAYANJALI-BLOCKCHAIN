@@ -130,6 +130,8 @@ func testConcurrentMineCannotCommitAfterFatalFlip(t *testing.T) {
 		}
 	}
 	api := l02TestAPI(n)
+	// Keep this test focused on concurrent acceptance, not real proof-of-work.
+	api.mineNext = func() (*block.Block, error) { return &block.Block{}, nil }
 	beforeTip := n.Chain().TipHash()
 	mineDone := make(chan int, 1)
 	go func() {

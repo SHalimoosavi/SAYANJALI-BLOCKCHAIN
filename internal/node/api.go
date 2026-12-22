@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/internal/block"
 	"github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/internal/codec"
 	"github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/internal/security"
 	"github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/internal/storage"
@@ -23,6 +24,7 @@ type API struct {
 	rateMu         sync.Mutex
 	rates          map[string]*security.TokenBucket
 	maxRateEntries int
+	mineNext       func() (*block.Block, error)
 }
 
 func (n *Node) ServeAPI() *http.Server {
@@ -250,7 +252,13 @@ func (a *API) mine(w http.ResponseWriter, r *http.Request) {
 	} else {
 		txs = a.n.pool.List(500)
 	}
-	b, e := MineNextWithBootstrap(a.n.chain, receiver, txs, a.n.clock, a.n.peerMedian, a.n.cfg.V3SoloBootstrapMining, a.n.cfg.V3SoloBootstrapClockSanitySeconds)
+	var b *block.Block
+	var e error
+	if a.mineNext != nil {
+		b, e = a.mineNext()
+	} else {
+		b, e = MineNextWithBootstrap(a.n.chain, receiver, txs, a.n.clock, a.n.peerMedian, a.n.cfg.V3SoloBootstrapMining, a.n.cfg.V3SoloBootstrapClockSanitySeconds)
+}
 	if e != nil {
 		if a.n.chain.ProtocolVersion() >= 3 {
 			a.n.log.Warn("V3 mining refused", "reason", e.Error())
