@@ -15,6 +15,15 @@ import (
 	"github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/internal/codec"
 )
 
+var ErrStoreFailed = errors.New("store failed")
+
+func failedStoreError(cause error) error {
+	if cause == nil {
+		cause = ErrStoreFailed
+	}
+	return fmt.Errorf("store is failed after journal durability failure: %w", errors.Join(ErrStoreFailed, cause))
+}
+
 const (
 	magic                        = "SYJDB001"
 	version               uint16 = 1
@@ -24,45 +33,65 @@ const (
 	maxRecord                    = 4 * 1024 * 1024
 )
 
+type journalFile interface {
+	io.Reader
+	io.Writer
+	io.Seeker
+	io.Closer
+	Stat() (os.FileInfo, error)
+	Truncate(int64) error
+	Sync() error
+}
+
 type Store struct {
 	mu          sync.Mutex
 	dir         string
-	file        *os.File
+	file        journalFile
+	lock        *directoryLock
 	blocks      map[string][]byte
+	blockOrder  []string
 	tip         string
 	checkpoints map[string][]byte
+	failed      error
 }
 
 func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(dir, "ledger.journal"), os.O_CREATE|os.O_RDWR|os.O_APPEND, 0600) // #nosec G304 -- dir is the operator-configured node data directory; filename is fixed.
+	// The directory lock must be held before the journal is opened or replayed.
+	lock, err := acquireDirectoryLock(dir)
 	if err != nil {
 		return nil, err
 	}
-	s := &Store{dir: dir, file: f, blocks: make(map[string][]byte), checkpoints: make(map[string][]byte)}
+	f, err := os.OpenFile(filepath.Join(dir, "ledger.journal"), os.O_CREATE|os.O_RDWR|os.O_APPEND, 0600) // #nosec G304 -- dir is the operator-configured node data directory; filename is fixed.
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("open journal: %w", err), releaseDirectoryLock(lock))
+	}
+	s := &Store{dir: dir, file: f, lock: lock, blocks: make(map[string][]byte), checkpoints: make(map[string][]byte)}
 	if err := s.replay(); err != nil {
-		if closeErr := f.Close(); closeErr != nil {
-			return nil, errors.Join(err, closeErr)
-		}
-		return nil, err
+		closeErr := f.Close()
+		s.file = nil
+		lockErr := releaseDirectoryLock(s.lock)
+		s.lock = nil
+		return nil, errors.Join(err, closeErr, lockErr)
 	}
 	return s, nil
 }
 func (s *Store) Close() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.file == nil {
-		return nil
+	var syncErr, closeErr, lockErr error
+	if s.file != nil {
+		syncErr = s.file.Sync()
+		closeErr = s.file.Close()
+		s.file = nil
 	}
-	err := s.file.Sync()
-	ce := s.file.Close()
-	s.file = nil
-	if err != nil {
-		return err
+	if s.lock != nil {
+		lockErr = releaseDirectoryLock(s.lock)
+		s.lock = nil
 	}
-	return ce
+	return errors.Join(syncErr, closeErr, lockErr)
 }
 func (s *Store) replay() error {
 	if _, err := s.file.Seek(0, io.SeekStart); err != nil {
@@ -123,6 +152,9 @@ func (s *Store) replay() error {
 			if b.Hash == "" {
 				return fmt.Errorf("database corruption at offset %d: empty block hash", offset)
 			}
+			if _, exists := s.blocks[b.Hash]; !exists {
+				s.blockOrder = append(s.blockOrder, b.Hash)
+			}
 			s.blocks[b.Hash] = append([]byte(nil), payload...)
 		case recordTip:
 			s.tip = string(payload)
@@ -154,8 +186,34 @@ func (s *Store) truncateTail(offset int64) error {
 }
 
 func (s *Store) appendRecord(typ byte, payload []byte) error {
+	if s.failed != nil {
+		return failedStoreError(s.failed)
+	}
+	if s.file == nil {
+		return errors.New("store is closed")
+	}
 	if len(payload) > maxRecord || uint64(len(payload)) > uint64(^uint32(0)) {
 		return errors.New("record too large")
+	}
+	start, err := s.file.Seek(0, io.SeekEnd)
+	if err != nil {
+		return err
+	}
+	rollback := func(cause error) error {
+		poison := func(context string, rollbackErr error) error {
+			s.failed = fmt.Errorf("%s: %w", context, rollbackErr)
+			return errors.Join(cause, failedStoreError(s.failed))
+		}
+		if truncateErr := s.file.Truncate(start); truncateErr != nil {
+			return poison("rollback incomplete journal record", truncateErr)
+		}
+		if syncErr := s.file.Sync(); syncErr != nil {
+			return poison("sync journal rollback", syncErr)
+		}
+		if _, seekErr := s.file.Seek(0, io.SeekEnd); seekErr != nil {
+			return poison("seek after journal rollback", seekErr)
+		}
+		return cause
 	}
 	var hdr [19]byte
 	copy(hdr[:8], magic)
@@ -163,13 +221,24 @@ func (s *Store) appendRecord(typ byte, payload []byte) error {
 	hdr[10] = typ
 	binary.BigEndian.PutUint32(hdr[11:15], uint32(len(payload))) // #nosec G115 -- payload length is explicitly bounded to uint32.
 	binary.BigEndian.PutUint32(hdr[15:19], crc32.ChecksumIEEE(payload))
-	if _, err := s.file.Write(hdr[:]); err != nil {
-		return err
+	if n, writeErr := s.file.Write(hdr[:]); writeErr != nil {
+		return rollback(writeErr)
+	} else if n != len(hdr) {
+		return rollback(io.ErrShortWrite)
 	}
-	if _, err := s.file.Write(payload); err != nil {
-		return err
+	if n, writeErr := s.file.Write(payload); writeErr != nil {
+		return rollback(writeErr)
+	} else if n != len(payload) {
+		return rollback(io.ErrShortWrite)
 	}
-	return s.file.Sync()
+	if err := s.file.Sync(); err != nil {
+		rollbackErr := rollback(err)
+		if s.failed == nil {
+			s.failed = fmt.Errorf("append journal sync failed: %w", err)
+		}
+		return errors.Join(rollbackErr, failedStoreError(s.failed))
+	}
+	return nil
 }
 func (s *Store) SaveBlock(b *block.Block) error {
 	s.mu.Lock()
@@ -181,12 +250,21 @@ func (s *Store) SaveBlock(b *block.Block) error {
 	if err = s.appendRecord(recordBlock, payload); err != nil {
 		return err
 	}
+	if _, exists := s.blocks[b.Hash]; !exists {
+		s.blockOrder = append(s.blockOrder, b.Hash)
+	}
 	s.blocks[b.Hash] = append([]byte(nil), payload...)
 	return nil
 }
 func (s *Store) SetTip(hash string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.failed != nil {
+		return failedStoreError(s.failed)
+	}
+	if s.file == nil {
+		return errors.New("store is closed")
+	}
 	if hash != "" {
 		if _, ok := s.blocks[hash]; !ok {
 			return errors.New("tip block is not stored")
@@ -212,7 +290,11 @@ func (s *Store) AllBlocks() ([]*block.Block, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := make([]*block.Block, 0, len(s.blocks))
-	for _, data := range s.blocks {
+	for _, hash := range s.blockOrder {
+		data, ok := s.blocks[hash]
+		if !ok {
+			continue
+		}
 		b, err := codec.DecodeBlock(data)
 		if err != nil {
 			return nil, err

@@ -1,0 +1,30 @@
+name: Dashboard GitHub Pages Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-pages.yml"
+      - ".github/workflows/dashboard-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate dashboard and Pages project paths
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22"
+      - name: Run dashboard tests
+        working-directory: dashboard
+        run: npm test
+      - name: Check JavaScript syntax
+        working-directory: dashboard
+        run: npm run check
+      - name: Validate Pages workflow YAML
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/dashboard-data.yml"); YAML.load_file(".github/workflows/dashboard-pages.yml")'
