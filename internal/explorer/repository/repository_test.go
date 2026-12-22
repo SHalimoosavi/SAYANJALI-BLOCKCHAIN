@@ -116,6 +116,42 @@ func TestFreshMigrateAndRestart(t *testing.T) {
 	}
 }
 
+func TestAffectedAddressesUsesBoundBlockHashes(t *testing.T) {
+	r := openTestRepo(t)
+	ctx := context.Background()
+	const orphanHash = "orphan') OR 1=1 --"
+
+	for _, b := range []model.Block{
+		block("g", "", 0, txV1("genesis-tx", "", "A", 10)),
+		block(orphanHash, "g", 1, txV1("orphan-tx", "B", "C", 5)),
+	} {
+		if err := r.InsertBlock(ctx, b); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	tx, err := r.Writer().BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	addresses, err := affectedAddressesTx(ctx, tx, []string{orphanHash})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"A", "B", "C"}
+	if len(addresses) != len(want) {
+		t.Fatalf("affected addresses=%v, want %v", addresses, want)
+	}
+	for i := range want {
+		if addresses[i] != want[i] {
+			t.Fatalf("affected addresses=%v, want %v", addresses, want)
+		}
+	}
+}
+
 func TestDuplicateBlockInsertIsIdempotent(t *testing.T) {
 	r := openTestRepo(t)
 
