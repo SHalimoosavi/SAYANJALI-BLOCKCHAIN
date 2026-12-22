@@ -1,5 +1,9 @@
 # SAYANJALI BLOCKCHAIN — C-2 Design Freeze Report
 
+> **Reconciliation — 23 December 2026**
+>
+> The Build 2A C-2 package was refreshed onto `main` at `1a39892e` on 23 December 2026. Zero of the 16 package files overlapped with `main` changes since merge base `95029796`, and the refresh merge applied without conflict. Toolchain policy wording is reconciled to the authoritative `go.mod` declaration: `go 1.27` with `toolchain go1.27.5`, applying to all CI including ARM64 verification. The historical October Go 1.27.1 CI result below is retained unchanged as historical evidence, not current toolchain policy. All D1–D7 decisions and A-01–A-21 ambiguities remain open. **Freeze status is unchanged: DESIGN NOT FROZEN — BUILD 2B BLOCKED.**
+
 ## 1. Executive status
 
 **FINAL AUTHORIZATION: DESIGN NOT FROZEN — BUILD 2B BLOCKED**
