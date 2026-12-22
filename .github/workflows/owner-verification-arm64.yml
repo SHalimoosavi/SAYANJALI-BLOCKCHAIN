@@ -16,6 +16,8 @@ on:
         required: true
         default: "1.27.4"
         type: string
+  pull_request:
+    types: [ready_for_review]
 
 permissions:
   contents: read
