@@ -135,9 +135,9 @@ Existing V2 vectors MUST remain reproducible. Production fee/expiry fields requi
 - maximum-size boundary;
 - malformed/unknown version.
 
-## 13. Open questions
+## 13. Remaining V3 specification questions
 
-Maximum encoded transaction size; exact expiry representation; fee/gas accounting; minimum gas price; fee burn; failed-transaction fee semantics; address versioning; signature format upgrade path; and production transaction schema version are **TBD — requires governance, economic, and security review**.
+Maximum encoded transaction size, exact expiry representation if retained, F integer width/range, V3 signing/identity preimages, network/genesis binding, fee affordability/failure semantics, address versioning, signature format and production schema remain NEEDS SPECIFICATION. The founder has selected fixed exact F>0; dynamic fee and fee-burn options are not selected. V1/V2 payloads and signatures remain unchanged.
 
 ## 14. Review checklist
 
