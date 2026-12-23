@@ -1,6 +1,6 @@
 # SAYANJALI BLOCKCHAIN --- Protocol Gaps
 
-> **Historical baseline notice:** This register originated before the founder locked D1-D7, fee destination and A-22-A-24. Its “undefined” or “owner decision required” wording is historical baseline evidence where it concerns those selected directions. The V3 directions are now locked, but exact specifications and verification remain OPEN. D6.2 is PROVISIONAL. V1/V2 implementation gaps remain historical and are not rewritten as V3 behavior. See `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`.
+> **Historical baseline notice:** This register originated before the founder locked D1-D7, fee destination and A-22-A-24. Its “undefined” or “owner decision required” wording is historical baseline evidence where it concerns those selected directions. The V3 directions are now locked, but exact specifications and verification remain OPEN. D6.2 is locked: new V3 genesis, no migration; allocations and custody remain open. V1/V2 implementation gaps remain historical and are not rewritten as V3 behavior. See `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`.
 
 
 This is a gap register, not a redesign proposal. Missing behavior is
