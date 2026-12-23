@@ -85,7 +85,7 @@ The approved future C-2 direction is:
 - chunked checkpoints
 - authenticated sparse Merkle tree
 
-**Not implemented in Build 1. C-2 remains OPEN.**
+**Founder direction LOCKED; C-2 specification/verification OPEN. Not implemented in Build 1.**
 
 ## Q3 — ACCOUNT ECONOMICS
 
@@ -97,7 +97,7 @@ The approved future direction is:
 
 Numeric values require later spam-cost analysis.
 
-**Not implemented in Build 1. H-2 remains OPEN.**
+**Founder direction LOCKED; fee/account specification and economic verification OPEN. Not implemented in Build 1.**
 
 ## Compatibility
 
