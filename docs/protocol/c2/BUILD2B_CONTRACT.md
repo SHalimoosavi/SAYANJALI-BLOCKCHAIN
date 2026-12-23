@@ -1,13 +1,13 @@
 # SAYANJALI BLOCKCHAIN — Build 2B Implementation Contract
 
 **Contract status:** NOT AUTHORIZED  
-**Reason:** founder directions are locked, but their consensus-critical specifications, verification and benchmarks remain incomplete; D6.2 is provisional.
+**Reason:** founder directions are locked, but their consensus-critical specifications, verification and benchmarks remain incomplete; D6.2 is locked: new V3 genesis, no migration; allocations and custody remain open.
 
 This is a conditional implementation contract. It is not an implementation and deliberately contains no unselected consensus constants.
 
 ## 1. Authorization prerequisites
 
-Build 2B may begin only after complete normative specifications and independent verification for locked D1-D7/A-22-A-24, final founder confirmation of provisional D6.2, benchmarked parameters/resource limits, and closure of every consensus-critical ambiguity with evidence.
+Build 2B may begin only after complete normative specifications and independent verification for locked D1-D7/A-22-A-24, completion of the locked D6.2 genesis specification, benchmarked parameters/resource limits, and closure of every consensus-critical ambiguity with evidence.
 
 The frozen vector checksum must remain:
 
@@ -85,6 +85,6 @@ If Build 2B discovers a protocol question not answered by the frozen package, im
 
 ## Founder decision reconciliation
 
-D1-D7 and A-22-A-24 are now locked as directions in `FOUNDER_DECISION_RECONCILIATION.md`; D6.2 remains provisional. References above to “owner decisions” mean the remaining specification/verification gates, not that the founder has not selected the direction. The contract remains conditional and Build 2B remains unauthorized until every required consensus-critical specification, acceptance oracle, recovery rule, compatibility condition and benchmark gate is evidenced.
+D1-D7 and A-22-A-24 are now locked as directions in `FOUNDER_DECISION_RECONCILIATION.md`; D6.2 is locked. References above to “owner decisions” mean the remaining specification/verification gates, not that the founder has not selected the direction. The contract remains conditional and Build 2B remains unauthorized until every required consensus-critical specification, acceptance oracle, recovery rule, compatibility condition and benchmark gate is evidenced.
 
 The selected fee destination is the block miner. Post-exhaustion fee-only blocks require at least one valid ordinary transaction. A miner-originated transaction can satisfy that rule and its fee can return in coinbase, so fees alone do not guarantee anti-spam cost or security income. Resource caps and miner-economic/security analysis are required before F is numerically selected.
