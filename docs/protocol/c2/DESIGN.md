@@ -1,6 +1,6 @@
 # SAYANJALI BLOCKCHAIN — Build 2A C-2 Design
 
-**Founder direction status:** D1-D7, fee destination and A-22-A-24 are LOCKED as directions. **Specifications and verification remain OPEN. D6.2 remains PROVISIONAL. DESIGN NOT FROZEN. BUILD 2B NOT AUTHORIZED.**
+**Founder direction status:** D1-D7, fee destination and A-22-A-24 are LOCKED as directions. **Specifications and verification remain OPEN. D6.2 is LOCKED. DESIGN NOT FROZEN. BUILD 2B NOT AUTHORIZED.**
 
 ## Design boundary
 
@@ -32,9 +32,9 @@ One atomic logical journal record per block, containing the block, state delta a
 
 The V3 header commits to the authenticated state root covering account state and global monetary fields `GenesisSupply`, `MiningIssued`, and `Supply`. Exact field encoding, root envelope, hash preimage and activation rules remain NEEDS SPECIFICATION.
 
-### D6.2 (PROVISIONAL)
+### D6.2 (LOCKED)
 
-A new V3 genesis configuration is the provisional direction only. It is not final approval of genesis bytes, allocation, network identity, migration lineage or launch. Obtain explicit final founder confirmation before treating it as selected.
+New V3 genesis, no migration, is locked. Founder confirms no one else holds or depends on current-chain coins. Genesis bytes, allocations, custody, network identity and launch remain open.
 
 ## D7 — Parameters (LOCKED)
 
@@ -58,4 +58,4 @@ V1/V2 behavior and vectors remain unchanged. Current V2 has no fee field and rej
 
 ## Build 2B gate
 
-Do not begin Build 2B until the locked directions have complete normative schemas, canonical encodings, ordered transitions, proof/recovery rules, acceptance tests, deterministic resource bounds, V1/V2 compatibility evidence and benchmark results. D6.2 additionally requires final founder confirmation. No ambiguity is Closed merely because its direction is locked.
+Do not begin Build 2B until the locked directions have complete normative schemas, canonical encodings, ordered transitions, proof/recovery rules, acceptance tests, deterministic resource bounds, V1/V2 compatibility evidence and benchmark results. D6.2 still requires a complete genesis specification and verification. No ambiguity is Closed merely because its direction is locked.
