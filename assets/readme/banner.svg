@@ -14,7 +14,7 @@
     <path d="M0 72H1200M0 144H1200M0 216H1200M0 288H1200"/>
     <path d="M120 0V360M240 0V360M360 0V360M480 0V360M600 0V360M720 0V360M840 0V360M960 0V360M1080 0V360"/>
   </g>
-  <g transform="translate(760 45)">
+  <g transform="translate(700 45)">
     <path class="wire" d="M65 120L190 50L315 120L440 50M65 120L190 190L315 120L440 190"/>
     <rect class="block" x="18" y="82" width="94" height="76" rx="12"/>
     <rect class="block" x="143" y="12" width="94" height="76" rx="12"/>
@@ -28,8 +28,8 @@
     <text class="main" font-family="system-ui,sans-serif" font-size="42" font-weight="750">SAYANJALI</text>
     <text class="main" y="55" font-family="system-ui,sans-serif" font-size="42" font-weight="750">BLOCKCHAIN</text>
     <text class="sub" y="104" font-family="system-ui,sans-serif" font-size="20">Independent Layer-1 research and engineering</text>
-    <rect class="tag" y="139" width="258" height="38" rx="19"/>
-    <text x="18" y="164" fill="#153b24" font-family="system-ui,sans-serif" font-size="16" font-weight="700">EXPERIMENTAL • NOT MAINNET</text>
+    <rect class="tag" y="139" width="300" height="38" rx="19"/>
+    <text x="18" y="164" fill="#153b24" font-family="system-ui,sans-serif" font-size="14" font-weight="700">EXPERIMENTAL • NOT MAINNET</text>
     <text class="sub" y="215" font-family="system-ui,sans-serif" font-size="16">Go node · Python reference · Protocol research</text>
   </g>
 </svg>
