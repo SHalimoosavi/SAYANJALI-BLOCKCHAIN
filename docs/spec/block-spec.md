@@ -98,9 +98,9 @@ Current PoW blocks remain historical/reference data. The production block model 
 
 Block header serialization, transaction root, state root, receipt root, parent linkage, validator-set transition, commit certificate, invalid evidence, timestamp boundaries, and block-size boundaries.
 
-## 16. Open questions
+## 16. Remaining production-block specification questions
 
-Exact root algorithms, proof formats, block-size limit, hash domain, evidence encoding, metadata fields, and state snapshot format are **TBD — requires protocol/security/runtime review**.
+The V3 state-root header commitment is selected by D6.1, but exact root envelope, field encoding, hash domain, proof format, block-size limit, evidence encoding, metadata fields and snapshot format remain NEEDS SPECIFICATION. V1/V2 header bytes remain unchanged. D6.2 remains PROVISIONAL.
 
 ## 17. Review checklist
 
