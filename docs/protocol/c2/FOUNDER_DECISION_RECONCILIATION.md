@@ -1,105 +1,123 @@
 # Founder Decision Reconciliation — C-2 / V3
 
-**Target branch:** `build2a-c2-design`  
-**Decision record branch:** `docs/founder-decision-reconciliation`  
-**Scope:** documentation-only reconciliation.  
-**Status:** decisions below are locked; protocol specifications, independent verification, and implementation are not thereby complete. **DESIGN NOT FROZEN. BUILD 2B NOT AUTHORIZED.**
+**Authority:** Founder decisions supplied by Syed Ali Hasan Moosavi.  
+**Applies to:** future V3/C-2 protocol design.  
+**Status:** founder directions LOCKED; specifications and verification OPEN; D6.2 PROVISIONAL; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.
 
-## 1. Authority and interpretation
+A locked decision selects the direction only. It does not close the associated specification, prove code conformance, freeze vectors, or authorize implementation. Historical V1/V2 behavior remains unchanged.
 
-This document records the founder's explicit decisions supplied for this change. A locked decision fixes the selected direction; it does not close the associated ambiguity, approve an incomplete encoding, prove implementation correctness, or authorize Build 2B.
+## 1. Locked decisions and remaining specification
 
-The decisions apply to the future V3/C-2 design. V1 and V2 compatibility remains mandatory. No V1/V2 transaction, signature, state-root, block, or wire behavior is changed by this record.
-
-## 2. Locked founder decisions
-
-| Decision | Locked direction | Remaining work |
+| ID | Locked direction | Specification still required |
 |---|---|---|
-| D1 | Never delete account records. Account identity and nonce history persist; no deletion/recreation lifecycle. | Define canonical leaf/state representation, zero-balance retention, migration and pruning prohibition; tests. |
-| D2 | Every account must retain at least minimum balance **M**; no account closure. | Define creation/receiving/transfer/self-transfer/coinbase transition order, exact validation and failure atomicity. M remains parameterized. |
-| D3 | Plain 256-level Sparse Merkle Tree. | Freeze key derivation, leaf/node encodings, hash domains, empty hashes, bit order, proofs, canonical serialization and vectors. |
-| D4 | Per-block forward deltas plus undo records; checkpoint replay, with genesis replay fallback. | Define delta/undo schemas, branch linkage, checkpoint verification, retention and fail-closed recovery matrix. |
-| D5 | One atomic logical journal record per block. | Define canonical record bytes, length bounds, checksum/hash, fsync/durability, parent linkage, recovery and durable-tip publication. Checkpoints remain separately chunked and committed. |
-| D6.1 | V3 block header commits to authenticated state root covering account state and monetary fields `GenesisSupply`, `MiningIssued`, and `Supply`. | Define exact header field, serialization, hash/signing boundary, root envelope and transition validation. |
-| D6.2 | **PROVISIONAL:** new V3 genesis configuration. | Remains provisional pending explicit final founder confirmation and complete migration/network implications. |
-| D7 | M and F remain parameterized; benchmark before numeric selection. | Measure 70,000 and 200,000 account cases, resource limits, account lifecycle/economic effects and fee-only miner economics. |
-| Fee destination | All ordinary transaction fees go to the block miner. | Specify exact accounting and coinbase validation. |
-| A-22 | Permit fee-only blocks after mining subsidy exhaustion; each such block must contain at least one valid ordinary transaction. | Specify exhaustion transition, transaction validation order, coinbase accounting and tests. |
-| A-23 | Exact protocol fee **F > 0**, encoded in and covered by the V3 transaction signature. | Freeze integer width/range, canonical encoding, signing preimage, tx identity, affordability and exact-equality validation. F remains parameterized. |
-| A-24 | Mandatory V3 signing domain and transaction-identity domain, bound to the V3 network and genesis identity/commitment. | Freeze exact domain strings, canonical preimages, genesis binding, cross-network/genesis rejection and vectors. |
+| D1 | Never delete account records; preserve account and nonce history; no closure/recreation. | Leaf representation, absent-vs-present semantics, zero balance handling, migration, archive/pruning prohibition, replay and reorg behavior. |
+| D2 | Every account in accepted V3 state retains at least M; no closure. | Creation, recipient existence, transfer, self-transfer, nonce, coinbase, overflow and atomic rejection ordering. |
+| D3 | Plain 256-level Sparse Merkle Tree. | Key derivation, leaf/node bytes, version, domains, empty hashes, bit order, proofs, canonical encoding and vectors. |
+| D4 | Per-block forward deltas plus undo; verified checkpoint replay, genesis fallback. | Delta/undo schema, branch linkage, checkpoint selection/verification, retention, replay bounds and fail-closed recovery. |
+| D5 | One atomic logical journal record per block. | Canonical record, length/checksum, parent/result linkage, fsync/durability, durable-tip publication and crash matrix. Checkpoints separately chunked. |
+| D6.1 | V3 header commits to authenticated state root covering account state and GenesisSupply, MiningIssued, Supply. | Header field and canonical bytes, root envelope, hash commitment, transition validation and activation boundary. |
+| D6.2 | New V3 genesis configuration. | **PROVISIONAL** pending explicit final founder confirmation; no genesis artifact, allocation, network identity or migration is approved. |
+| D7 | M and F remain parameterized; benchmark before numeric selection. | 70k/200k account and Android/Termux benchmarks, deterministic resource limits, miner economics and security analysis. |
+| Fees | Ordinary transaction fees go to block miner. | Exact fee debit/credit, ordering, overflow, coinbase and supply rules. |
+| A-22 | After subsidy exhaustion, fee-only blocks allowed only with at least one valid ordinary transaction. | Exhaustion boundary, valid transaction definition, coinbase and replay tests. |
+| A-23 | Exact protocol fee F>0 is encoded and signed in V3. | Integer width/range, canonical field order, signing preimage, identity preimage, affordability and exact-equality validation. |
+| A-24 | Mandatory distinct V3 signing and transaction-identity domains, bound to V3 network and genesis identity/commitment. | Exact domain strings/preimages, binding representation, parser rules and replay vectors. |
 
-### D2 transition constraint
+## 2. V3 fee and account rules
 
-The minimum-balance invariant applies to every account after every accepted state transition. No accepted operation may close, delete, or leave an account below M. A transfer must account for the amount and F while preserving M. The precise rule for self-transfers, absent recipients, account creation, coinbase and overflow must be made explicit in the V3 specification before implementation. No numerical M or F is selected here.
+For block subsidy R and valid ordinary transaction fees T, miner coinbase credit is P = R + T. Apply ordinary transactions first and coinbase last. The miner cannot spend subsidy or collected fees earlier in the same block. Fees are transfers of existing coins: only R increases MiningIssued; fees do not increase MiningIssued or Supply.
 
-### Fee accounting
+The exact V3 fee is F>0. Each ordinary transaction must encode F and authenticate it in both the signing payload and transaction identity. The validator requires exactly the active F. F is not numerically selected.
 
-For a block with subsidy R and valid ordinary transaction fees totalling T, the miner's coinbase credit is **P = R + T**. `MiningIssued` increases only by R; fees transfer already-existing coins and do not increase `MiningIssued` or `Supply`. Apply the coinbase credit after ordinary transactions so that the reward and collected fees cannot be spent in the same block. Once subsidy is exhausted, R=0 and a block is valid only if it contains at least one valid ordinary transaction and the miner receives the fees.
+D2 means every account after every accepted transition has balance >= M. No closure or deletion is permitted. The intended ordinary transfer affordability constraint is balance(sender) >= amount + F + M, including self-transfer; no self-transfer exemption is permitted. This does not by itself finish the transition specification: define whether self-transfer changes nonce and how amount/fee are debited and credited without violating M. An absent recipient may only be created if its resulting balance is >= M. Genesis allocations must meet M. An existing miner account must remain >= M after coinbase. A new miner account may be created only when P >= M; otherwise the block must not create a below-M account. Specify deterministic rejection/eligibility behavior and ensure no zero-balance or nonce-only account can arise.
 
-A new miner account may only be created if its resulting coinbase balance satisfies M. If it does not, the block must not create a below-M account; the exact rejection/eligibility rule must be specified. An existing miner account must also remain at or above M after credit.
+After subsidy exhaustion R=0. Every such block must contain >=1 valid ordinary transaction. A block with no ordinary transaction is invalid. Since F>0, valid fee-only blocks produce fee revenue; however this is not a guaranteed economic cost to a miner.
 
-### Fee-only blocks do not establish spam resistance or security
+### Fee recycling / security limitation
 
-A miner can satisfy A-22's one-transaction minimum with a transaction it originates itself, pay F from its own account, receive the same fee back as the block miner, and thereby recover the fee through its coinbase. Subject to the final account/nonce/transaction rules, the fee may be economically neutral to that miner apart from timing, resource, and opportunity costs. Therefore **fees alone provide no guaranteed spam deterrence, miner-cost floor, or security budget**. Do not describe F as an anti-spam or security guarantee.
+A miner can originate a valid transaction from its own account, satisfy A-22's one-transaction minimum, pay F, and receive that fee back in its own coinbase. Depending on the exact transition, the fee may be economically neutral apart from temporary liquidity, opportunity, propagation and execution costs. Therefore fees alone provide **no guaranteed spam deterrence, miner-cost floor, or security budget**. Do not describe F as an anti-spam or security guarantee. Security after subsidy exhaustion depends on actual external miner incentives and attack economics, which require separate analysis.
 
-The protocol must rely on deterministic bounded resource controls (block bytes, transaction count and size, state mutations, validation memory/CPU and propagation limits) and separately evaluate miner economics, external attack costs, self-payment/recycling, fee capture, hash-rate incentives and post-exhaustion security. Numeric F must not be selected until this analysis and benchmarks are complete.
+Deterministic resource controls are mandatory independently of fees: maximum block bytes, transaction count, transaction bytes, state mutations, validation CPU/memory, and propagation/work bounds. Their values must be measured and specified before selection of M/F.
 
-## 3. Compatibility and implementation boundary
+## 3. Current code evidence — historical behavior, not V3 conformance
 
-- Preserve V1/V2 behavior and existing V1/V2 vectors byte-for-byte.
-- The decisions do not activate V3 state SMT, alter production persistence, change current fees, or change current consensus behavior.
-- No source, test, fixture, or vector files are changed by this documentation PR.
-- No Build 2B work is authorized by this record.
-- Current source behavior is evidence about the existing implementation only; it is not proof that the future V3 contract is implemented.
+The following files/functions were fetched from the PR branch and exist:
 
-## 4. Ambiguity status register
+- `pkg/protocol/constants.go`: TargetBlockTimeSeconds=30, DifficultyInterval=10, MaxAdjustmentFactor=4, MinDifficulty=1, MaxDifficulty=32, DefaultBlockRewardUnits=5,000,000,000 base units (50 SYJ).
+- `internal/consensus/reward.go` — `ExpectedMiningReward`: fixed 50 SYJ reward against a dedicated mining allocation; returns false when exhausted or when less than one full reward remains.
+- `internal/chain/v2.go` — `validateNextV2`: calls ExpectedMiningReward and rejects `no issuance remains` before difficulty/PoW/transaction validation. Thus current V2 cannot continue with fee-only blocks after exhaustion.
+- `internal/chain/v2.go` — `validateV2TransactionsAndState` and `replayV2State`: current V2 requires exactly one coinbase and credits it in the transaction loop; this is historical V2 behavior, not the selected V3 post-transaction R+T rule.
+- `internal/transaction/transaction.go` — `SigningPayload`, `HashPayload`, `IdentityHash`: V1 signing payload has no fee/network/genesis binding.
+- `internal/transaction/v2.go` — `V2SigningPayload`, `V2SigningBytes`, `ComputeV2TxID`, `ValidateV2`: V2 has domain strings `SYJ-TX-SIGN-V2\0` and `SYJ-TX-ID-V2\0`, and network_id, but no fee or genesis commitment in the payload.
+- `internal/block/header.go` — `Header`: current header has no state-root field.
+- `internal/chain/chain.go` — `validateChain`: protocol versions >=2 route through V2 validation; a completed V3-specific fee/state-root validator is not established by that dispatch.
+- `internal/chain/chain.go` — `stateForParent`: current state snapshots/checkpoint reconstruction are not proof that selected V3 delta/undo journaling is implemented.
+- `internal/chain/chain.go` — `validateTimestampForProtocol`, `medianTimePast`, `validateV3IngressTimestamp`, `Accept`: timestamp rules described below.
+- `internal/chain/chain.go` — `requiredNextDifficulty`; `internal/consensus/difficulty.go` — `NextDifficulty`: retarget behavior described below.
+- `internal/chain/chain.go` — `HasConfirmedTransaction`, `Height`, `Tip`, `ChainCopy`: active-chain queries; no depth-based finality API is established by these functions.
 
-Status labels describe work remaining, not whether a founder direction has been selected.
+## 4. Difficulty, timestamp, idle periods and confirmations
 
-| ID | Subject | Status | Reason / next evidence |
+### Difficulty
+
+Current constants are 30-second target, 10-block interval, adjustment factor 4, difficulty bounds 1..32. `requiredNextDifficulty` retargets only at the interval boundary and passes the latest 10 blocks to `NextDifficulty`. Ten blocks contain nine timestamp intervals. `NextDifficulty` computes expected time as (window length - 1) × 30 seconds, clamps actual span to expected/4..expected×4, and bounds the result to configured minimum/maximum.
+
+An idle gap does not create blocks or confirmations. Its elapsed timestamp span affects difficulty only when a complete retarget window is later evaluated; there is no wall-clock timer that automatically retargets difficulty. Required tests: exact interval boundary, 9-vs-10 interval semantics, fast/slow clamps, min/max bounds, long idle gap, timestamp monotonicity and deterministic replay.
+
+### Timestamps
+
+`validateTimestampForProtocol` requires integer-second timestamps, strictly greater than parent and median-time-past. `medianTimePast` sorts the configured recent history window and selects its middle element. For protocol versions <3, the parent-relative future bound remains active. V3 ingress calls `validateV3IngressTimestamp` from `Chain.Accept`, which applies the configured local-clock future bound (currently V3FutureTimeBound = 300 seconds); historical chain validation/replay uses the deterministic history validator and does not consult current wall clock. This distinction must be documented and tested under skewed local clocks, boundary values, restart and replay.
+
+### Confirmations and idle periods
+
+`HasConfirmedTransaction` is a boolean active-chain inclusion query backed by the active confirmed transaction index; it is not a confirmation-depth or finality measure. Reorg reconstruction removes transactions no longer on the active branch. `Height` and `Tip` expose active-chain position, but no depth-based confirmation policy or BFT finality guarantee is established here. Idle wall-clock time does not increase block depth. Required tests: inclusion, reorg removal/restoration, restart index rebuild, depth calculation if later specified, and proof that elapsed idle time alone does not advance confirmations.
+
+## 5. A-01 to A-24 status, evidence and required tests
+
+Status means remaining specification/verification, not founder-decision status. No item is Closed.
+
+| ID | Status | Evidence / unresolved point | Required tests/evidence |
 |---|---|---|---|
-| A-01 | V3 header state-root commitment | NEEDS SPECIFICATION | D6.1 selected; exact header encoding and commitment boundary remain undefined. |
-| A-02 | State-root monetary coverage | NEEDS SPECIFICATION | D6.1 names all three monetary fields; exact authenticated envelope/encoding remains undefined. |
-| A-03 | Account deletion / nonce lifecycle | NEEDS SPECIFICATION | D1 locked; leaf schema, retention and migration rules remain to be specified. |
-| A-04 | Account existence / minimum | NEEDS SPECIFICATION | D2 locked; operation-specific invariants and ordering remain undefined. |
-| A-05 | Fee semantics / destination | NEEDS SPECIFICATION | Miner destination locked; exact debit, credit, supply and failure semantics remain undefined. |
-| A-06 | Production SMT shape | NEEDS SPECIFICATION | D3 locked; full canonical tree contract remains incomplete. |
-| A-07 | Leaf version and serialization | NEEDS SPECIFICATION | Exact consensus encoding must be frozen. |
-| A-08 | Proof direction/key binding | NEEDS SPECIFICATION | Exact verifier contract and adversarial cases required. |
-| A-09 | Canonical proof encoding | NEEDS SPECIFICATION | Binary format, bounds and rejection rules required. |
-| A-10 | Non-inclusion address validity | NEEDS VERIFICATION | Existing vector coverage is not sufficient evidence of protocol-address validation. |
-| A-11 | Extreme-key vector coverage | NEEDS VERIFICATION | Independent boundary-vector evidence required. |
-| A-12 | Exact uint64 parsing | NEEDS VERIFICATION | Parser behavior and cross-language evidence required. |
-| A-13 | Delta schema | NEEDS SPECIFICATION | D4 locked; ordered mutation, linkage, undo and conflict semantics required. |
-| A-14 | Checkpoint format | NEEDS SPECIFICATION | Chunk, manifest, commit and replay format required. |
-| A-15 | Journal atomicity | NEEDS SPECIFICATION | D5 locked; byte-level record and durability/recovery contract required. |
-| A-16 | Recovery matrix | NEEDS SPECIFICATION | Corruption/torn-write outcomes must be deterministic and fail closed. |
-| A-17 | Reorg strategy | NEEDS SPECIFICATION | D4 locked; exact undo/checkpoint/genesis fallback and branch selection required. |
-| A-18 | V3 activation / genesis | PROVISIONAL / NEEDS FOUNDER CONFIRMATION | D6.2 remains provisional; no activation may be inferred. |
-| A-19 | Resource bounds | NEEDS SPECIFICATION | Deterministic bounds and measured platform requirements required. |
-| A-20 | State-transition economics | NEEDS SPECIFICATION | D2, F, fee accounting and coinbase ordering need complete rules. |
-| A-21 | V3 state-root boundary | NEEDS SPECIFICATION | D6.1 selected; relationship to header, global state and activation remains incomplete. |
-| A-22 | Fee-only blocks | NEEDS SPECIFICATION | Founder direction locked; exhaustion and valid-tx/coinbase rules need complete spec. |
-| A-23 | Exact signed fee F | NEEDS SPECIFICATION | Founder direction locked; encoding/signature/identity/validation contract required. |
-| A-24 | V3 signing and identity domains | NEEDS SPECIFICATION | Founder direction locked; exact domains and network/genesis preimages required. |
+| A-01 | NEEDS SPECIFICATION | D6.1 locked; `internal/block/header.go:Header` has no state root. | V3 header encode/hash vectors; tamper root; parent/commitment mismatch rejection; V1/V2 header byte compatibility. |
+| A-02 | NEEDS SPECIFICATION | Existing snapshot fields include GenesisSupply, MiningIssued, Supply; exact authenticated envelope absent. | Change each monetary field independently and prove root changes; supply invariants; cross-client root vectors. |
+| A-03 | NEEDS SPECIFICATION | D1 locked; V2 state retains zero-balance entries but V3 leaf/lifecycle schema absent. | Never-delete across debit-to-zero, reorg, restart, replay, migration; nonce cannot reset/recreate. |
+| A-04 | NEEDS SPECIFICATION | D2 locked; exact creation/receipt/self-transfer/coinbase ordering absent. | Boundary M-1/M/M+1; absent recipient; self-transfer; nonce; overflow; every post-state account >=M. |
+| A-05 | NEEDS SPECIFICATION | Miner destination locked; V2 tx has no fee field. | Fee debit/credit conservation; miner payout; no fee issuance; atomic invalid-block rollback. |
+| A-06 | NEEDS SPECIFICATION | D3 selects plain 256-level SMT; production contract not complete. | Independent implementations, root/update/proof vectors, deterministic traversal and persistence. |
+| A-07 | NEEDS SPECIFICATION | Candidate vectors describe version_u8; consensus leaf version/domain contract not fully frozen. | Exact byte fixtures, unknown-version rejection, cross-language leaf hashes. |
+| A-08 | NEEDS SPECIFICATION | Candidate proof directions must be derived from queried key bits. | Wrong-key/direction mismatch, all bit positions, inclusion/non-inclusion proof rejection. |
+| A-09 | NEEDS SPECIFICATION | No canonical binary proof encoding/length contract. | Truncated, oversized, reordered, excess-sibling and noncanonical encodings. |
+| A-10 | NEEDS VERIFICATION | V10 uses a non-protocol-valid address; address validation contract for proof API unclear. | Valid/invalid address inclusion and non-inclusion boundary tests. |
+| A-11 | NEEDS VERIFICATION | Existing V4 covers first-byte 00/FF, not all-zero/all-one 256-bit keys. | Literal 256-bit extremes and first/last differing-bit vectors. |
+| A-12 | NEEDS VERIFICATION | Prior verifier used JSON numeric parsing through float64; exact uint64 proof remains required. | 0, 2^53±1, 2^63, 2^64-1; reject overflow/fraction; independent parser comparison. |
+| A-13 | NEEDS SPECIFICATION | D4 selected; delta fields/order/linkage/undo semantics absent. | Deterministic ordered delta, duplicate mutation, conflict, parent/result root, inverse round-trip. |
+| A-14 | NEEDS SPECIFICATION | Chunked checkpoints selected; manifest/chunk encoding and commit rules absent. | Missing/duplicate/reordered chunk, checksum, manifest, incomplete checkpoint, restart. |
+| A-15 | NEEDS SPECIFICATION | D5 selected; one logical atomic record bytes/durability boundary absent. | Crash at every write/fsync boundary; torn header/payload; durable tip never ahead of durable state. |
+| A-16 | NEEDS SPECIFICATION | Recovery outcomes and corruption matrix absent. | Every record byte-offset corruption; ACCEPT/IGNORE/ROLLBACK/REBUILD/HALT oracle. |
+| A-17 | NEEDS SPECIFICATION | D4 selected; branch undo/checkpoint/genesis fallback exact algorithm absent. | Shallow/deep reorg; missing undo; verified checkpoint fallback; genesis replay; compare clean replay roots. |
+| A-18 | PROVISIONAL / NEEDS FOUNDER CONFIRMATION | D6.2 new V3 genesis remains provisional. | No activation test can be normative until final decision; then genesis/network/migration/replay vectors. |
+| A-19 | NEEDS SPECIFICATION | D7; deterministic resource caps not selected. | Block/tx bytes, count, mutations, memory, CPU and propagation adversarial boundary tests. |
+| A-20 | NEEDS SPECIFICATION | D2 + fee/miner payout; complete state-transition economics/order absent. | Amount+F+M, self-transfer, coinbase, fee recycling, conservation, overflow and atomicity. |
+| A-21 | NEEDS SPECIFICATION | D6.1 selected; precise root boundary/header hash interaction absent. | Root coverage, header mutation, activation boundary, fork/reorg and V1/V2 compatibility. |
+| A-22 | NEEDS SPECIFICATION | Current V2 rejects `no issuance remains`; future fee-only rule is selected. | Exhaustion boundary, empty block rejection, one valid tx acceptance, invalid tx rejection, miner self-tx recycling. |
+| A-23 | NEEDS SPECIFICATION | V1/V2 have no fee field; exact signed V3 F selected. | F-1/F/F+1, signature tamper, tx-ID tamper, affordability and cross-version rejection. |
+| A-24 | NEEDS SPECIFICATION | V2 has distinct signing/ID domains and network ID; V3 must also bind genesis. | Cross-domain, cross-network, cross-genesis replay; wrong-genesis signature/identity rejection. |
 
-No item is marked **CLOSED**. No design-freeze claim is made.
+## 6. Required V3 implementation work (not authorized here)
 
-## 5. Code and test work required later (not part of this PR)
+- Implement V3-only transaction schema, exact F, signing/identity domains and network/genesis binding.
+- Implement V3 header state-root commitment and authenticated monetary-state envelope.
+- Implement D1/D2 account lifecycle and minimum-M transition rules.
+- Implement D3 production SMT/proofs and canonical binary encoding.
+- Implement D4 deltas/undo, checkpoint verification and genesis fallback.
+- Implement D5 atomic journal record, durable publication and exhaustive recovery.
+- Implement A-22 fee-only blocks, miner fee payout and subsidy-only issuance.
+- Implement deterministic resource caps and test fee recycling/self-mining economics.
+- Add difficulty/timestamp/confirmation regression tests and preserve V1/V2.
+- Benchmark 70,000 and 200,000 accounts on desktop and Android/Termux; quantify miner incentives and post-subsidy attack economics before selecting M/F.
 
-1. Implement the V3 authenticated state root and header commitment, including all account and monetary state.
-2. Implement the plain 256-level SMT, canonical proofs and strict parsing.
-3. Implement never-delete/minimum-M account transitions, including creation, receipt, self-transfer and coinbase invariants.
-4. Add V3 transaction fee F to canonical encoding, signing payload and transaction identity; enforce exact F and V3 domain/network/genesis binding.
-5. Implement miner fee payout, subsidy-only issuance accounting, post-transaction coinbase application and fee-only blocks after exhaustion.
-6. Implement per-block deltas and undo records, checkpoint plus genesis replay, one atomic journal record and fail-closed recovery.
-7. Add deterministic resource limits and adversarial tests, including self-funded/self-mined fee recycling.
-8. Benchmark 70,000 and 200,000 accounts on supported desktop and Android/Termux targets; measure validation CPU/memory, SMT updates, persistence, restart, replay and deep-reorg costs.
-9. Preserve V1/V2 compatibility and verify cross-network/genesis replay rejection with independent vectors.
-10. Resolve D6.2 only through a later explicit founder confirmation.
+## 7. Evidence boundary
 
-## 6. Evidence limitations
+This is a documentation reconciliation, not an implementation audit. The named source files and functions above were fetched on the PR branch and verified to exist. Their descriptions are limited to the code inspected. No tests, fuzzing, crash injection, independent implementation, economic simulation, performance benchmark, Android run or external security audit was performed for this change.
 
-This record is a decision/specification reconciliation, not an implementation audit or independent security review. Existing code and tests may establish current behavior, but they do not establish conformance to these future V3 decisions. No new tests, vectors, benchmarks, fuzzing, crash-injection runs, Android runs, independent client implementation, economic simulation, or external security audit are performed by this documentation-only change.
-
-**Final status: FOUNDER DIRECTIONS LOCKED; SPECIFICATION AND VERIFICATION OPEN; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.**
+**Final gate: DECISIONS LOCKED; SPECIFICATION/VERIFICATION OPEN; D6.2 PROVISIONAL; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.**
