@@ -1,9 +1,9 @@
 # V3 genesis reviewer expected outputs — dummy profile
 
-Separate from the [input brief](V3_GENESIS_REVIEW_BRIEF.md). These are the existing proposed vector values, not independently verified results.
+Separate from the [input brief](V3_GENESIS_REVIEW_BRIEF.md). These are calculated proposal outputs, not independently verified results. They supersede the earlier descriptor-and-nonce vector for this genesis profile only; do not alter PR #57's existing transaction vectors.
 
-G: `57370e5dea80c4fbcba8e4f5b55206ca0a0a94fb3a7660234a1f469b1430f8c0`
+G: `4d80e929836309d92ec132b9b6be815bfe8685d4215f6b19d6f841ab7371641c`
 
-N: `f7b8f7d3f13786b190020478795113c5bc3829b089a183c3a4ab2eee28ea9ba5`
+N: `80e885033ea565d16501e87e1bd8dc93ea3607dce408495349ee2777d1bda90e`
 
-Expected GenesisSupply: 300; MiningIssued: 0. Changing only the name changes N but not G. A changed valid payload changes G and N. These values apply only to the current proposal including descriptors and name. Any approved encoding change requires new vectors and independent review.
+Expected GenesisSupply: 300; MiningIssued: 0. Changing only the name changes N but not G. A changed valid payload changes G and N. Initial nonce is implicit zero; custody descriptors are excluded. Outside reviewer reproduction remains pending.
