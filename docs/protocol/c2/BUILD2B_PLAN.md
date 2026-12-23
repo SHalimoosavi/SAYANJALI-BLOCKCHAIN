@@ -20,7 +20,7 @@ No interface is modified in Build 2A.
 ## B2-2. Ordered implementation/test plan
 
 1. Preserve and freeze Build 2A SMT vectors.
-2. Complete and independently verify specifications for the already-locked D1-D7 directions; obtain final founder confirmation for provisional D6.2.
+2. Complete and independently verify specifications for the already-locked D1-D7 directions; complete the locked D6.2 genesis specification.
 3. Define V3 state model and account lifecycle semantics.
 4. Implement the selected authenticated SMT in an isolated verification layer.
 5. Cross-check production SMT against the frozen Python/Go vectors.
@@ -123,10 +123,10 @@ Until a run is executed, each metric is **NOT MEASURED**.
 
 ## Build 2B exit gate
 
-Build 2B cannot be considered complete until specifications for locked D1-D7 are complete and independently verified; D6.2 has final founder confirmation, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
+Build 2B cannot be considered complete until specifications for locked D1-D7 are complete and independently verified; D6.2 genesis specification and verification are complete, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
 
 ## Founder decision update
 
-The founder decisions are locked in `FOUNDER_DECISION_RECONCILIATION.md`. Replace the earlier plan step “record owner decisions for D1-D7” with “complete and independently verify the specifications for the locked D1-D7 directions; obtain explicit final confirmation for provisional D6.2.” D1 prohibits deletion/closure; D2 requires every account to remain at least M. D3 is a plain 256-level SMT; D4 is per-block deltas+undo with checkpoint/genesis replay; D5 is one atomic logical journal record per block; D6.1 commits authenticated account and supply state in the V3 header. D7 requires M/F and resource-limit benchmarking before numeric selection.
+The founder decisions are locked in `FOUNDER_DECISION_RECONCILIATION.md`. Replace the earlier plan step “record owner decisions for D1-D7” with “complete and independently verify the specifications for the locked D1-D7 directions; complete the locked D6.2 genesis specification.” D1 prohibits deletion/closure; D2 requires every account to remain at least M. D3 is a plain 256-level SMT; D4 is per-block deltas+undo with checkpoint/genesis replay; D5 is one atomic logical journal record per block; D6.1 commits authenticated account and supply state in the V3 header. D7 requires M/F and resource-limit benchmarking before numeric selection.
 
 Implement fee-to-miner accounting and A-22/A-23/A-24 only after their exact V3 transaction, coinbase, supply, signing and identity specifications are complete. Include a miner-originated transaction that recovers its fee in coinbase in the economic threat model; do not treat fees as a guaranteed spam/security barrier. This documentation update does not authorize Build 2B or change the sequence into implementation approval.
