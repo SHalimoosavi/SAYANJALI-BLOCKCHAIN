@@ -20,7 +20,7 @@ Transactions remain fee-free, with admission controlled by fixed local limits an
 Each transaction pays a fixed base-unit amount.
 
 - Advantages: simpler than a dynamic market; predictable accounting.
-- Trade-offs: fixed fees do not respond to demand; fee changes require carefully governed parameter activation; fee destination remains a decision.
+- Trade-offs: fixed fees do not respond to demand; fee changes require carefully governed parameter activation; fee destination is selected as the block miner; this bullet is historical option analysis only.
 
 ### Option C — base fee plus priority fee
 
@@ -37,9 +37,9 @@ A deterministic base fee and optional priority component are charged.
 
 Each choice changes supply accounting and requires an explicit protocol decision.
 
-## Recommendation
+## Historical recommendation (superseded)
 
-Do not add fees until the owner selects the fee model, fee recipient policy, minimum/maximum constraints, overflow rules, failed-transaction behavior and activation/migration plan. Preserve the current V2 format pending approval.
+The founder has selected fixed exact V3 fee F>0 and miner destination. Preserve V1/V2 format; V3 implementation waits for completion of the specification and verification gates.
 
 ## Founder decision update
 
