@@ -1,6 +1,6 @@
 # Contributing
 
-SAYANJALI BLOCKCHAIN is experimental research software. Start with the [quickstart](docs/QUICKSTART.md), then use the [documentation index](docs/README.md) to locate the relevant implementation or design record.
+SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development. It is not yet production-ready or mainnet-ready. Start with the [quickstart](docs/QUICKSTART.md), then use the [documentation index](docs/README.md) to locate the relevant implementation or design record.
 
 ## Workflow
 
