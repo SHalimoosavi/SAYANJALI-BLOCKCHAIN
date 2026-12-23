@@ -190,12 +190,12 @@ Other H/M/L findings remain OPEN exactly as the deferred-findings register state
 
 ## 16. D1-D7 status
 
-D1: NOT DECIDED — BLOCKING  
-D2: PARTIAL — BLOCKING  
-D3: NOT DECIDED — BLOCKING  
-D4: NOT DECIDED — BLOCKING  
-D5: NOT DECIDED — BLOCKING  
-D6: PARTIAL — BLOCKING  
+D1: LOCKED direction — specification OPEN  
+D2: LOCKED direction — specification OPEN  
+D3: LOCKED direction — specification OPEN  
+D4: LOCKED direction — specification OPEN  
+D5: LOCKED direction — specification OPEN  
+D6.1: LOCKED; D6.2: PROVISIONAL  
 D7: NOT DECIDED — BLOCKING
 
 ## 17. Protocol ambiguity status
