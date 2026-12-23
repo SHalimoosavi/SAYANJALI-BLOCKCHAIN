@@ -52,3 +52,8 @@ It is not consistent enough to authorize Build 2B because missing decisions affe
 ## Founder decision update
 
 This historical consistency report's “owner decision required” findings are superseded as to selected direction by `FOUNDER_DECISION_RECONCILIATION.md`. D1-D7, fee destination and A-22-A-24 are now locked directions, but technical specification and verification remain open. Do not reinterpret this update as resolving the previously identified source/design mismatches: for example, the current header still requires a future V3 state-root commitment, current transaction formats still require a future V3 fee/signing/identity contract, and current persistence still requires the selected delta/undo and atomic journal architecture. No implementation is authorized.
+
+
+## Founder decision reconciliation
+
+Earlier owner-decision-required findings are superseded as to selection: D1-D7, fee destination and A-22-A-24 directions are LOCKED. Their technical specifications and verification remain OPEN. D6.2 remains PROVISIONAL. The design is not frozen and Build 2B is not authorized. Fee recycling means a miner can originate the required transaction and recover F in coinbase; fees alone do not guarantee spam deterrence or security income. Historical code findings remain labelled as current V1/V2 behavior, not V3 conformance.
