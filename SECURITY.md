@@ -1,6 +1,6 @@
 # Security reporting
 
-This experimental project is not production- or mainnet-ready. Do not use it with real funds or expose development services to untrusted networks.
+SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development. It is not yet production-ready or mainnet-ready. Do not use it with real funds or expose development services to untrusted networks.
 
 ## Report privately
 
