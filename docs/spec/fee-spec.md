@@ -88,7 +88,7 @@ Fee minimum; insufficient fee; fee overflow; gas/resource limit; failed transact
 
 ## 14. Open questions
 
-Fee fields, gas model, minimum gas price, fee-market algorithm, priority semantics, burn percentage, reward destination, treasury share, and parameter-change cadence are TBD.
+For V3, exact F > 0 and payment to the block miner are locked; fee burn is not selected. The numeric value of F, resource limits and parameter-change cadence remain open. Historical alternatives above are not V3 decisions.
 
 ## 15. Review checklist
 
