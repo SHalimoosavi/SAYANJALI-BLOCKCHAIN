@@ -55,7 +55,7 @@ The candidate SMT cryptographic/reference vectors are reproducible, but the prot
 
 ## Founder decision update — decision selections are locked, specification remains open
 
-The founder's locked decisions and the detailed status register are in `FOUNDER_DECISION_RECONCILIATION.md`. This register's original possible-interpretation and owner-decision columns are retained as historical audit evidence only. They do not present live alternatives to D1-D7 or A-22-A-24; statuses remain blocking until the required specifications and verification evidence exist.
+The founder's locked decisions and the detailed status register are in `FOUNDER_DECISION_RECONCILIATION.md`. The possible-interpretation column below is retained as historical audit context only; it is not a live choice set. D1-D7 and A-22-A-24 are selected directions. Statuses remain blocking until required specifications and verification evidence exist.
 
 D1 never-delete; D2 minimum M/no closure; D3 plain 256-level SMT; D4 deltas+undo with checkpoint/genesis replay; D5 one atomic journal record; D6.1 header commitment to authenticated account and supply state; D7 M/F parameterized pending benchmarks; miner receives fees; A-22 fee-only blocks require at least one valid transaction; A-23 exact signed F>0; A-24 mandatory V3 signing and identity domains with network/genesis binding. D6.2 new V3 genesis remains provisional.
 
