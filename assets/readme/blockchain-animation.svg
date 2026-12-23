@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative block chain animation</title>
+  <desc id="desc">Three connected blocks with a softly pulsing path and moving highlight. Conceptual illustration only; it is not live network data, a measured confirmation time or a representation of actual peers.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f3f7f3}.block{fill:#e0f1e5;stroke:#187746;stroke-width:2}.label{fill:#153a24;font:700 18px system-ui,sans-serif}.minor{fill:#496650;font:14px system-ui,sans-serif}.link{stroke:#20824c;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 12;animation:flow 3s linear infinite}.pulse{fill:#d7aa4b;animation:pulse 2.2s ease-in-out infinite}.warn{fill:#72500f;font:700 14px system-ui,sans-serif}
+      @keyframes flow{to{stroke-dashoffset:-88}}@keyframes pulse{0%,100%{opacity:.45;r:7}50%{opacity:1;r:12}}
+      @media(prefers-reduced-motion:reduce){.link,.pulse{animation:none}.pulse{opacity:1}}
+      @media(prefers-color-scheme:dark){.bg{fill:#111a15}.block{fill:#1b3a28}.label{fill:#e8f5eb}.minor{fill:#b8cbbb}.link{stroke:#85c99a}.warn{fill:#f0cf85}}
+    </style>
+  </defs>
+  <rect class="bg" width="1000" height="300" rx="20"/>
+  <text class="label" x="500" y="42" text-anchor="middle" font-size="22">Illustrative block sequence</text>
+  <path class="link" d="M270 146H365M635 146H730"/>
+  <g transform="translate(105 88)"><rect class="block" width="165" height="116" rx="14"/><text class="label" x="82" y="45" text-anchor="middle">Block A</text><text class="minor" x="82" y="72" text-anchor="middle">previous hash</text><text class="minor" x="82" y="94" text-anchor="middle">+ payload</text></g>
+  <g transform="translate(418 88)"><rect class="block" width="165" height="116" rx="14"/><text class="label" x="82" y="45" text-anchor="middle">Block B</text><text class="minor" x="82" y="72" text-anchor="middle">previous hash</text><text class="minor" x="82" y="94" text-anchor="middle">+ payload</text></g>
+  <g transform="translate(730 88)"><rect class="block" width="165" height="116" rx="14"/><text class="label" x="82" y="45" text-anchor="middle">Block C</text><text class="minor" x="82" y="72" text-anchor="middle">previous hash</text><text class="minor" x="82" y="94" text-anchor="middle">+ payload</text></g>
+  <circle class="pulse" cx="318" cy="146" r="8"/><circle class="pulse" cx="682" cy="146" r="8"/>
+  <text class="warn" x="500" y="248" text-anchor="middle">ILLUSTRATIVE ONLY · NOT LIVE NETWORK DATA</text>
+</svg>

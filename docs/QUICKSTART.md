@@ -1,42 +1,47 @@
 # Developer quickstart
 
-Experimental local development only. Install Git and the Go toolchain pinned in [go.mod](../go.mod) (Go 1.27.5). A fresh checkout needs internet access for toolchain and module downloads.
+This guide runs the existing Go node locally. The project is experimental: **NOT PRODUCTION-READY** and **NOT MAINNET-READY**. Test coins have no value. Do not use real funds or expose a node/API to the public internet.
 
-## Get the source
+## Prerequisites
+
+- Git.
+- Go with support for the module's `go 1.27` directive. The repository pins `toolchain go1.27.5` in [go.mod](../go.mod).
+- A shell and internet access for a fresh clone, Go toolchain download (if needed) and Go modules.
+
+No native compiler, C toolchain or platform-specific package manager is assumed by this Go quickstart. Go dependencies may still require platform support; the supported environment is determined by the actual source and CI.
+
+## Clone and inspect
+
+Run from the directory where you keep source checkouts:
 
 ```sh
 git clone https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN.git
 cd SAYANJALI-BLOCKCHAIN
-git status --short
 go version
 ```
 
-A clean checkout normally has no status output. Confirm the Go version meets the module requirements.
+The Go toolchain should report Go 1.27.5. Go's automatic toolchain selection may download it when the local installation is older. If the download is unavailable, install the pinned toolchain before continuing.
 
-## Inspect and test
+## Run the node CLI help and tests
+
+From the repository root:
 
 ```sh
 go run ./cmd/syjd help
 go test ./...
 ```
 
-The help command lists node subcommands. Tests may take time and download dependencies. See [test matrix](TEST_MATRIX.md) for historical CI evidence, not a guarantee for your checkout.
+The help output lists the available `syjd` commands. The test command runs the Go module's test suite. It may download modules on first use.
 
-## Optional Python reference checks
+## Python reference implementation
 
-Use Python 3.12 and an isolated environment. On POSIX shells:
+The Python code is a reference/oracle track. This Go quickstart does not install or start the Python API. Use the Python dependency lock file and the repository's Python test suite only when intentionally working on that reference implementation.
 
-```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.lock.txt
-python -m pytest -q
-```
+## After the quickstart
 
-On Windows, activate using the shell-appropriate script in `.venv\Scripts\`. Python is the reference/oracle, not the production node API.
+- Read the [documentation index](README.md).
+- Review the [protocol version matrix](PROTOCOL_VERSION_MATRIX.md) before relying on version-specific behavior.
+- Read [CONTRIBUTING.md](../CONTRIBUTING.md) before opening a pull request.
+- Review [known issues](KNOWN_ISSUES.md) and [security policy](SECURITY.md).
 
-## Next steps
-
-Read the [documentation index](README.md), [version matrix](PROTOCOL_VERSION_MATRIX.md) and [contribution guide](../CONTRIBUTING.md). For node operations see [Phase 6 operations](phase6/OPERATIONS.md); check applicable version and limitations first. Do not use real funds or publish credentials.
-
-See [quickstart verification](QUICKSTART-VERIFICATION.md) for the checks attempted during onboarding documentation work.
+This guide is for local development only. It is not a deployment, validator, public-node or wallet-custody guide.

@@ -1,20 +1,40 @@
-# Quickstart verification
+# Quickstart verification record
 
-Baseline: `1a39892e5610e07f4c837c258479eea515dcd9ee`. Linux container without GitHub DNS access. This is a limited environment check, not a successful test of main.
+This record covers the commands in [QUICKSTART.md](QUICKSTART.md), in the environment available for this documentation change. It is not a claim that the project tests passed locally.
 
-| Quickstart command | Result |
+## Environment
+
+- GitHub repository visibility: public.
+- Go module requirement: `go 1.27`; pinned toolchain: `go1.27.5`.
+- Local container Go: `go version go1.23.2 linux/amd64`.
+- GitHub DNS was unavailable from the execution container, so a fresh clone and local checkout of the exact branch could not be obtained.
+- The repository's PR #61 head had successful GitHub Actions runs using Go 1.27.5; those are recorded separately below and are not local quickstart execution.
+
+## Command results
+
+| Command | Result |
 |---|---|
-| `git clone https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN.git` | Failed: could not resolve host: github.com |
-| `cd SAYANJALI-BLOCKCHAIN` | Not run: clone failed |
-| `git status --short` | Not run: no checkout |
-| `go version` | Ran: `go version go1.23.2 linux/amd64` (below required version) |
-| `go run ./cmd/syjd help` | Not run against main: no checkout or required toolchain |
-| `go test ./...` | Not run against main: no checkout or required toolchain |
-| `python3.12 -m venv .venv` | Not run: no checkout; Python 3.12 availability not verified |
-| `. .venv/bin/activate` | Not run: no environment |
-| `python -m pip install -r requirements.lock.txt` | Not run: no checkout |
-| `python -m pytest -q` | Not run: no checkout |
+| `git clone https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN.git` | **FAILED** — exact stderr: `fatal: unable to access 'https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN.git/': Could not resolve host: github.com` |
+| `cd SAYANJALI-BLOCKCHAIN` | **NOT RUN** — clone failed; checkout directory was not created. |
+| `go version` | **RAN** — exact output: `go version go1.23.2 linux/amd64`. This is below the repository's Go 1.27 requirement and Go 1.27.5 toolchain pin. |
+| `go run ./cmd/syjd help` | **NOT RUN** — no repository checkout with the pinned toolchain. |
+| `go test ./...` | **NOT RUN** — no repository checkout with the pinned toolchain. |
 
-Default Python reports `Python 3.13.5`; Git reports `git version 2.47.3`. A separate `go test ./...` attempt outside the repository returned `pattern ./...: directory prefix . does not contain main module or its selected dependencies`; this is not a project test result.
+A Go test command attempted outside a module directory is not a project test and is not counted as verification.
 
-Run the quickstart on a connected checkout with the pinned toolchain before treating it as verified. [TEST_MATRIX.md](TEST_MATRIX.md) records historical CI evidence, not a substitute for this check.
+## Platform coverage
+
+- Android/Termux: **NOT RUN**.
+- Windows: **NOT RUN**.
+- macOS: **NOT RUN**.
+- Linux with Go 1.27.5: **NOT RUN locally**.
+
+## Existing CI evidence on the reused PR #61 head
+
+These runs tested commit `af1c0bc3455681ef93292e5f883f87008e443547`, not the new visual-readme head:
+
+- Build 1 C-1 Verification — run [51448933115](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/runs/51448933115): success.
+- Production Validation — run [51448933198](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/runs/51448933198): success.
+- Audit Go Race and Coverage — run [51448933069](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/runs/51448933069): success.
+
+These are historical baseline runs and do not verify this branch's documentation or SVG files. New PR checks must run against the new head.

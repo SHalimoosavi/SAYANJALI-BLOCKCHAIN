@@ -1,23 +1,25 @@
 # Contributing
 
-Start with the [quickstart](docs/QUICKSTART.md) and [documentation index](docs/README.md).
+SAYANJALI BLOCKCHAIN is experimental research software. Start with the [quickstart](docs/QUICKSTART.md), then use the [documentation index](docs/README.md) to locate the relevant implementation or design record.
 
 ## Workflow
 
-1. Check existing issues and PRs; discuss significant changes with maintainers first.
-2. Create a short-lived branch from `main`. Keep changes focused.
-3. Follow existing conventions and add tests for behavior changes.
-4. Run relevant quickstart checks and report commands, results and checks not run.
-5. Open a PR against `main` with a clear summary, verification and linked issue. Use draft status for incomplete work.
+1. Check open issues and pull requests before starting. Discuss broad changes with maintainers first.
+2. Create a focused branch from the intended base. Do not stack unrelated changes.
+3. Follow the conventions in the affected language and package. Add tests for behavior changes.
+4. Run relevant checks using the versions pinned by the repository. Record exact commands, outputs and checks not run.
+5. Open a pull request with scope, rationale, compatibility implications and verification evidence. Use draft status while work is incomplete.
 
-## Protocol boundaries
+## Protocol and safety boundaries
 
-Do not silently change consensus, transaction validity, monetary rules, genesis, network identity or protocol encodings. These require explicit owner approval and a documented decision. Distinguish historical behavior, implemented behavior and proposals.
+Do not silently change consensus, transaction validity, monetary rules, genesis, network identity or protocol encodings. Such changes require explicit owner approval and a documented decision. Do not treat a design proposal, helper package or test fixture as proof of protocol activation.
 
-## Reporting
+Never commit private keys, wallet recovery material, credentials, local databases or personal data. Report suspected vulnerabilities through [SECURITY.md](SECURITY.md), not public issues.
 
-Use issue templates for ordinary bugs and documentation improvements. For vulnerabilities follow [SECURITY.md](SECURITY.md), not public issues. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+## Documentation and diagrams
+
+Documentation must distinguish what is implemented on `main`, what is historical, and what remains proposed/design-only. Diagrams must match current source dependencies and clearly label unimplemented components. Do not use screenshots or badges to imply production readiness, security certification or performance guarantees.
 
 ## Review
 
-Keep PRs small, explain compatibility implications and provide reproducible evidence. Maintainers decide whether and when to merge. Never include credentials, private keys, local databases or generated secrets.
+Keep changes small and auditable. Preserve unrelated files and avoid generated churn. Maintainers determine acceptance and merge timing; opening a pull request does not imply approval.

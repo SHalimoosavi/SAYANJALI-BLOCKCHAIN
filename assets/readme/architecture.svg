@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc">
+  <title id="title">SAYANJALI BLOCKCHAIN Go package architecture</title>
+  <desc id="desc">Package dependency map derived from imports on main. The syjd command uses internal node. Node depends on chain, consensus, block, mempool, networking, storage, identity, genesis and transaction packages. Supporting packages provide protocol types, cryptography, state, wallet, codec and tokenomics. Cosmos SDK and CometBFT are shown in a dashed design-only box.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f4f7f4}.box{fill:#fff;stroke:#2d7650;stroke-width:2}.core{fill:#e2f3e7;stroke:#16834b;stroke-width:2.5}.support{fill:#edf2f8;stroke:#59718b;stroke-width:1.8}.text{fill:#173323;font:600 17px system-ui,sans-serif}.small{fill:#405b49;font:14px system-ui,sans-serif}.edge{fill:none;stroke:#658b70;stroke-width:2;marker-end:url(#arrow)}.design{fill:#fff9e9;stroke:#a87519;stroke-width:2.5;stroke-dasharray:10 8}.designtext{fill:#68460d;font:600 17px system-ui,sans-serif}
+      @media(prefers-color-scheme:dark){.bg{fill:#111a15}.box{fill:#1c2a21}.core{fill:#193b27}.support{fill:#202b37}.text{fill:#e7f3e9}.small{fill:#b8cbbb}.edge{stroke:#8bb69a}.design{fill:#302716}.designtext{fill:#f0cf85}}
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#658b70" stroke-width="1.2"/></marker>
+  </defs>
+  <rect class="bg" width="1120" height="820" rx="20"/>
+  <text class="text" x="560" y="38" text-anchor="middle" font-size="23">Go implementation on main · imports simplified</text>
+  <path class="edge" d="M560 112V146"/>
+  <rect class="core" x="405" y="58" width="310" height="54" rx="12"/>
+  <text class="text" x="560" y="91" text-anchor="middle">cmd/syjd</text>
+  <rect class="core" x="405" y="146" width="310" height="62" rx="12"/>
+  <text class="text" x="560" y="173" text-anchor="middle">internal/node</text><text class="small" x="560" y="194" text-anchor="middle">API · lifecycle · orchestration</text>
+  <path class="edge" d="M560 208V238H160V274M560 238V274M560 238H960V274"/>
+  <rect class="box" x="45" y="274" width="230" height="74" rx="12"/><text class="text" x="160" y="303" text-anchor="middle">internal/chain</text><text class="small" x="160" y="326" text-anchor="middle">validation · coordination</text>
+  <rect class="box" x="445" y="274" width="230" height="74" rx="12"/><text class="text" x="560" y="303" text-anchor="middle">internal/p2pnode</text><text class="small" x="560" y="326" text-anchor="middle">peer networking</text>
+  <rect class="box" x="845" y="274" width="230" height="74" rx="12"/><text class="text" x="960" y="303" text-anchor="middle">internal/storage</text><text class="small" x="960" y="326" text-anchor="middle">local block journal</text>
+  <path class="edge" d="M160 348V382H90V408M160 382H300V408M160 382H510V408M560 348V408M960 348V408"/>
+  <rect class="support" x="20" y="408" width="140" height="62" rx="10"/><text class="text" x="90" y="434" text-anchor="middle">block</text><text class="small" x="90" y="455" text-anchor="middle">internal/block</text>
+  <rect class="support" x="230" y="408" width="140" height="62" rx="10"/><text class="text" x="300" y="434" text-anchor="middle">consensus</text><text class="small" x="300" y="455" text-anchor="middle">PoW / difficulty</text>
+  <rect class="support" x="440" y="408" width="140" height="62" rx="10"/><text class="text" x="510" y="434" text-anchor="middle">transaction</text><text class="small" x="510" y="455" text-anchor="middle">internal/transaction</text>
+  <rect class="support" x="650" y="408" width="140" height="62" rx="10"/><text class="text" x="720" y="434" text-anchor="middle">mempool</text><text class="small" x="720" y="455" text-anchor="middle">internal/mempool</text>
+  <rect class="support" x="860" y="408" width="140" height="62" rx="10"/><text class="text" x="930" y="434" text-anchor="middle">p2p</text><text class="small" x="930" y="455" text-anchor="middle">internal/p2p</text>
+  <path class="edge" d="M90 470V510H260V538M300 470V538M510 470V510H560V538M720 470V510H860V538M930 470V538"/>
+  <rect class="box" x="60" y="538" width="400" height="84" rx="12"/><text class="text" x="260" y="566" text-anchor="middle">Supporting Go packages</text><text class="small" x="260" y="590" text-anchor="middle">crypto · wallet · state · statecommitment</text><text class="small" x="260" y="610" text-anchor="middle">tokenomics · networkid · clock · canonicaljson</text>
+  <rect class="box" x="500" y="538" width="400" height="84" rx="12"/><text class="text" x="700" y="566" text-anchor="middle">Networking and persistence support</text><text class="small" x="700" y="590" text-anchor="middle">codec · security · identity · storage</text><text class="small" x="700" y="610" text-anchor="middle">pkg/protocol · genesis configuration</text>
+  <rect class="design" x="180" y="672" width="760" height="100" rx="14"/>
+  <text class="designtext" x="560" y="710" text-anchor="middle">Cosmos SDK + CometBFT</text>
+  <text class="small" x="560" y="739" text-anchor="middle">DESIGN ONLY · proposed target · not a shipped dependency or current node runtime</text>
+  <text class="small" x="560" y="797" text-anchor="middle">Arrows summarize imports; this is not a complete call graph or activation map.</text>
+</svg>

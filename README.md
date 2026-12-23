@@ -1,31 +1,84 @@
 # SAYANJALI BLOCKCHAIN
 
-**Experimental research and development — not production- or mainnet-ready.**
+SAYANJALI BLOCKCHAIN is an experimental Layer-1 blockchain research and engineering project maintained by SAYANJALI NEXUS PRIVATE LIMITED. It is for developers studying and contributing to the Go node and Python reference implementation. It is **NOT PRODUCTION-READY** and **NOT MAINNET-READY**.
 
-An independent Layer-1 blockchain project by SAYANJALI NEXUS PRIVATE LIMITED, built around the native SYJ asset. The Go node is the production-track implementation; Python is the reference/oracle for compatibility and regression work, not a production network API.
+**Test coins have no value. Do not use real funds.**
+
+![SAYANJALI BLOCKCHAIN — experimental protocol engineering](assets/readme/banner.svg)
+
+[![Production Validation](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml)
+[![Build 1 C-1 Verification](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml)
+[![Go race and coverage](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> **Experimental software. NOT PRODUCTION-READY. NOT MAINNET-READY. Test coins have no value.** This repository is not a wallet for real assets, a production network, or an investment product.
 
 ## Start here
 
-- [Developer quickstart](docs/QUICKSTART.md)
-- [Documentation index](docs/README.md)
-- [Contributing](CONTRIBUTING.md)
-- [Security reporting](SECURITY.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
+- **[Quickstart](docs/QUICKSTART.md)** — build and test locally.
+- [Documentation index](docs/README.md) — architecture, protocol notes, operations and verification records.
+- [Contributing](CONTRIBUTING.md) — workflow and review expectations.
+- [Security reporting](SECURITY.md) — report vulnerabilities privately.
 
-## Repository map
+## What is implemented on main
 
-- `cmd/syjd`, `internal/`: Go node and implementation.
-- `cmd/syj-genesis`: genesis tooling.
-- `blockchain/`, `api/`, `cli/`: Python reference implementation.
-- `docs/`: specifications, decisions, operations and verification records.
-- `.github/workflows/`: automated validation.
+The following describes code present on the `main` branch; it is not a claim of production readiness or complete protocol activation.
 
-## Current scope
+- A Go node command at `cmd/syjd` with initialization, start, stop, status, peer listing and mining commands.
+- Go implementation packages for blocks, transactions, chain validation, proof-of-work, mempool, peer-to-peer networking, node API, wallet primitives, genesis handling and local storage.
+- A Go genesis operator utility at `cmd/syj-genesis`.
+- A Python reference implementation with blockchain, transaction, wallet, mining, networking, API and CLI modules.
+- Protocol-version-specific code and tests. The V1/V2/V3 labels do not mean every design feature is activated; consult the [protocol version matrix](docs/PROTOCOL_VERSION_MATRIX.md) and the source at the exact commit you are evaluating.
 
-The current PoW track is experimental and transitional. V1 is historical compatibility behavior; V2 provides a protocol foundation; V3 activates only a subset of the proposed design. Consult the [version matrix](docs/PROTOCOL_VERSION_MATRIX.md) before assuming a feature is active. Proposed designs are not shipped features.
+## Proposed or design-only work
 
-See [known issues](docs/KNOWN_ISSUES.md), [productionization state](docs/PRODUCTIONIZATION_STATE.md) and the [test matrix](docs/TEST_MATRIX.md) for baseline-specific evidence. Do not use this software with real funds or production infrastructure. Consensus, genesis, monetary and protocol changes require explicit owner approval.
+- **Cosmos SDK + CometBFT is proposed, not shipped.** It is not the current node architecture.
+- C-2 architecture and V3 design decisions remain subject to their documented review and approval gates. Design documents, helper packages or test material must not be interpreted as a final protocol decision or proof that the complete design is active.
+- Further consensus, state architecture and production-readiness work is not promised by this README.
+
+## Architecture at a glance
+
+The diagram follows package imports in the Go implementation. The dashed Cosmos SDK + CometBFT box is proposed design only, not a dependency or shipped component.
+
+![Go package architecture on main; dashed box is design only](assets/readme/architecture.svg)
+
+## Illustrative chain flow
+
+This is a conceptual illustration, not live network data, a protocol timing diagram or a claim about current peers.
+
+![Illustrative block chain animation; not live network data](assets/readme/blockchain-animation.svg)
+
+## Development quickstart
+
+From a shell with Git and Go available:
+
+```sh
+git clone https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN.git
+cd SAYANJALI-BLOCKCHAIN
+go version
+go run ./cmd/syjd help
+go test ./...
+```
+
+The module requires Go 1.27 and pins toolchain Go 1.27.5 in `go.mod`. With Go's normal toolchain selection, it may download the pinned toolchain and dependencies. The exact local verification attempted for this documentation change is recorded in [QUICKSTART-VERIFICATION.md](docs/QUICKSTART-VERIFICATION.md). Android/Termux was not tested as part of this change.
+
+## Roadmap
+
+No dates or release commitments are implied.
+
+- Improve developer documentation and reproducible local verification.
+- Continue hardening the existing Go implementation and its operational boundaries.
+- Improve compatibility evidence and clearly label historical, implemented and proposed behavior.
+- Review future architecture proposals through explicit design and owner-approval gates.
+
+## Contributing
+
+Start with the [quickstart](docs/QUICKSTART.md), read [CONTRIBUTING.md](CONTRIBUTING.md), and open a focused pull request. Do not introduce consensus, monetary, genesis or protocol-encoding changes without explicit owner approval and a documented decision.
+
+## Security
+
+Do not publish vulnerabilities, credentials, private keys or wallet recovery material in public issues. Follow [SECURITY.md](SECURITY.md) for private reporting.
 
 ## License
 
-See the existing [LICENSE](LICENSE) for terms and scope, including its trademark notice.
+The repository includes an MIT license with a separate trademark notice. See [LICENSE](LICENSE) for the actual terms and scope.
