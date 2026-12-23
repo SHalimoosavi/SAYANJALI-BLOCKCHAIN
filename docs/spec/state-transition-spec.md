@@ -90,7 +90,7 @@ A migration MUST NOT depend on external mutable data.
 
 ## 12. Light-client proofs
 
-A light client SHOULD be able to verify account/state claims using a finalized block commitment plus an authenticated proof path. Proof encoding, tree algorithm, and witness limits are **TBD — requires security/runtime review**.
+A light client SHOULD be able to verify account/state claims using a finalized block commitment plus an authenticated proof path. D3 locks the V3 state tree shape as a plain 256-level SMT; exact key/leaf/node encoding, proof format, witness limits and verification rules remain **NEEDS SPECIFICATION**.
 
 ## 13. Supply invariant
 
