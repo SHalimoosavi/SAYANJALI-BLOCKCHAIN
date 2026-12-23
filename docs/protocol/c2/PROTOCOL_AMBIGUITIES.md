@@ -1,6 +1,6 @@
 # SAYANJALI BLOCKCHAIN — C-2 Protocol Ambiguity Register
 
-**Audit target:** Build 2A / PR #16 / `build2a-c2-design`  
+**Audit target:** Build 2A / PR #16 / `build2a-c2-design`\n\n> **Founder-decision reconciliation:** The “Owner decision required” column and any A-01–A-24 descriptions of unselected founder directions are historical. D1-D7, fee destination and A-22-A-24 directions are now locked, while the associated specification/verification statuses remain BLOCKING/OPEN. D6.2 remains PROVISIONAL. “Owner decision required” now applies only where explicit final confirmation is still required (notably D6.2), not to reselecting locked directions.  
 **Audited HEAD:** `233ef88550ba3b50cd336bf48244c5c0c365985d`  
 **C-1 baseline:** `v0.9.6-build1.1-c1` / `9502979638e48a43519360a3215eca2cb84e6ce9`  
 **Status:** DESIGN NOT FROZEN — BUILD 2B BLOCKED
