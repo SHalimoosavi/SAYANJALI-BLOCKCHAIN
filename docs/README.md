@@ -1,6 +1,6 @@
 # Documentation index
 
-Experimental project documentation covers different phases. A proposal or historical record does not establish feature activation on main.
+SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development. It is not yet production-ready or mainnet-ready. A proposal or historical record does not establish feature activation on main.
 
 ## Start here
 - [Quickstart](QUICKSTART.md)
