@@ -2,7 +2,7 @@
 
 **Audit target:** Build 2A / PR #16 / `build2a-c2-design`
 
-> **Founder-decision reconciliation:** The “Owner decision required” column and any A-01–A-24 descriptions of unselected founder directions are historical. D1-D7, fee destination and A-22-A-24 directions are now locked, while the associated specification/verification statuses remain BLOCKING/OPEN. D6.2 is LOCKED. “Owner decision required” now applies only where explicit final confirmation is still required (notably D6.2), not to reselecting locked directions.  
+> **Founder-decision reconciliation:** The “Owner decision required” column and any A-01–A-24 descriptions of unselected founder directions are historical. D1-D7, fee destination and A-22-A-24 directions are now locked, while the associated specification/verification statuses remain BLOCKING/OPEN. D6.2 is LOCKED. Remaining owner approvals concern open parameters and specifications, not reselecting locked directions.  
 **Audited HEAD:** `233ef88550ba3b50cd336bf48244c5c0c365985d`  
 **C-1 baseline:** `v0.9.6-build1.1-c1` / `9502979638e48a43519360a3215eca2cb84e6ce9`  
 **Status:** DESIGN NOT FROZEN — BUILD 2B BLOCKED
@@ -57,7 +57,7 @@ The candidate SMT cryptographic/reference vectors are reproducible, but the prot
 
 The founder's locked decisions and the detailed status register are in `FOUNDER_DECISION_RECONCILIATION.md`. The possible-interpretation column below is retained as historical audit context only; it is not a live choice set. D1-D7 and A-22-A-24 are selected directions. Statuses remain blocking until required specifications and verification evidence exist.
 
-D1 never-delete; D2 minimum M/no closure; D3 plain 256-level SMT; D4 deltas+undo with checkpoint/genesis replay; D5 one atomic journal record; D6.1 header commitment to authenticated account and supply state; D7 M/F parameterized pending benchmarks; miner receives fees; A-22 fee-only blocks require at least one valid transaction; A-23 exact signed F>0; A-24 mandatory V3 signing and identity domains with network/genesis binding. D6.2 new V3 genesis remains provisional.
+D1 never-delete; D2 minimum M/no closure; D3 plain 256-level SMT; D4 deltas+undo with checkpoint/genesis replay; D5 one atomic journal record; D6.1 header commitment to authenticated account and supply state; D7 M/F parameterized pending benchmarks; miner receives fees; A-22 fee-only blocks require at least one valid transaction; A-23 exact signed F>0; A-24 mandatory V3 signing and identity domains with network/genesis binding. D6.2 is locked: new V3 genesis, no migration; allocations and custody remain open.
 
 A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-13, A-14, A-15, A-16, A-17, A-19, A-20, A-21, A-22, A-23 and A-24 remain **NEEDS SPECIFICATION**. A-10, A-11 and A-12 remain **NEEDS VERIFICATION**. A-18 remains **NEEDS SPECIFICATION**; D6.2 direction is locked. None is Closed.
 
