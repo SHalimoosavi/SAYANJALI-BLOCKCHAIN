@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1100" role="img" aria-labelledby="title desc">
+  <title id="title">SAYANJALI BLOCKCHAIN Go package architecture</title>
+  <desc id="desc">A vertical, phone-friendly package map based on imports on main. cmd/syjd imports internal/node. The node imports chain, p2pnode, storage and additional listed packages. Chain, peer networking and storage boxes list their actual Go import dependencies. Cosmos SDK and CometBFT appear in a dashed design-only box.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f4f7f4}.core{fill:#e2f3e7;stroke:#16834b;stroke-width:2.5}.box{fill:#fff;stroke:#2d7650;stroke-width:2}.support{fill:#edf2f8;stroke:#59718b;stroke-width:1.8}.text{fill:#173323;font:700 22px system-ui,sans-serif}.body{fill:#405b49;font:16px system-ui,sans-serif}.edge{fill:none;stroke:#658b70;stroke-width:2.5;marker-end:url(#arrow)}.trunk{fill:none;stroke:#658b70;stroke-width:2.5}.design{fill:#fff9e9;stroke:#a87519;stroke-width:2.5;stroke-dasharray:10 8}.designtext{fill:#68460d;font:700 21px system-ui,sans-serif}
+      @media(prefers-color-scheme:dark){.bg{fill:#111a15}.core{fill:#193b27}.box{fill:#1c2a21}.support{fill:#202b37}.text{fill:#e7f3e9}.body{fill:#c1d2c5}.trunk,.edge{stroke:#8bb69a}.design{fill:#302716}.designtext{fill:#f0cf85}}
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#658b70" stroke-width="1.2"/></marker>
+  </defs>
+  <rect class="bg" width="600" height="1100" rx="20"/>
+  <text class="text" x="300" y="34" text-anchor="middle">Go package map · main branch</text>
+  <rect class="core" x="70" y="55" width="460" height="70" rx="13"/>
+  <text class="text" x="300" y="98" text-anchor="middle">cmd/syjd</text>
+  <path class="edge" d="M300 125V155"/>
+  <rect class="core" x="45" y="155" width="510" height="155" rx="13"/>
+  <text class="text" x="300" y="188" text-anchor="middle">internal/node</text>
+  <text class="body" x="300" y="218" text-anchor="middle">API · lifecycle · orchestration</text>
+  <text class="body" x="300" y="248" text-anchor="middle">imports: chain · block · consensus · clock</text>
+  <text class="body" x="300" y="273" text-anchor="middle">genesis · identity · mempool · networkid · p2pnode</text>
+  <text class="body" x="300" y="298" text-anchor="middle">storage · tokenomics · transaction · pkg/protocol</text>
+  <text class="body" x="300" y="340" text-anchor="middle">Selected direct dependencies (grouped below)</text>
+  <path class="trunk" d="M25 360V780"/>
+  <path class="edge" d="M25 425H45M25 585H45M25 730H45"/>
+  <rect class="box" x="45" y="365" width="510" height="125" rx="13"/>
+  <text class="text" x="300" y="401" text-anchor="middle">internal/chain</text>
+  <text class="body" x="300" y="435" text-anchor="middle">block · consensus · networkid · state · statecommitment</text>
+  <text class="body" x="300" y="462" text-anchor="middle">storage · tokenomics · transaction · wallet · pkg/protocol</text>
+  <rect class="box" x="45" y="525" width="510" height="125" rx="13"/>
+  <text class="text" x="300" y="561" text-anchor="middle">internal/p2pnode</text>
+  <text class="body" x="300" y="595" text-anchor="middle">block · chain · codec · crypto · identity · mempool</text>
+  <text class="body" x="300" y="622" text-anchor="middle">p2p · security · storage · transaction</text>
+  <rect class="box" x="45" y="685" width="510" height="95" rx="13"/>
+  <text class="text" x="300" y="721" text-anchor="middle">internal/storage</text>
+  <text class="body" x="300" y="752" text-anchor="middle">block · codec</text>
+  <rect class="support" x="45" y="815" width="510" height="110" rx="13"/>
+  <text class="text" x="300" y="851" text-anchor="middle">Other supporting packages on main</text>
+  <text class="body" x="300" y="882" text-anchor="middle">canonicaljson · crypto · wallet · state · tokenomics</text>
+  <text class="body" x="300" y="908" text-anchor="middle">networkid · clock · identity · pkg/protocol</text>
+  <rect class="design" x="45" y="960" width="510" height="105" rx="13"/>
+  <text class="designtext" x="300" y="999" text-anchor="middle">Cosmos SDK + CometBFT</text>
+  <text class="body" x="300" y="1030" text-anchor="middle">DESIGN ONLY · proposed, not shipped or imported</text>
+  <text class="body" x="300" y="1085" text-anchor="middle">Simplified import map; not a call graph or activation map.</text>
+</svg>
