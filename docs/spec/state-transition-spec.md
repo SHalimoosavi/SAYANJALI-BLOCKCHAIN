@@ -125,9 +125,9 @@ Current V2 chain-state reconstruction is a reference mechanism. Migration to aut
 
 Genesis-to-state-root; single transfer; multiple transactions; nonce conflict; fee failure; issuance; validator transition; delegation; unbonding; governance execution; migration; snapshot restore; proof verification; and supply ceiling.
 
-## 18. Open questions
+## 18. Remaining V3 specification questions
 
-Tree algorithm, key encoding, versioned leaf format, proof limits, pruning schedule, failed-fee semantics, archive retention, module namespace rules, and migration activation rules remain TBD.
+The tree direction is locked as a plain 256-level SMT (D3), and account deletion/closure is prohibited (D1/D2). Exact key/leaf/proof encoding, resource limits, failed-fee semantics, archive retention, module namespace and activation/migration rules remain NEEDS SPECIFICATION. D6.2 remains PROVISIONAL.
 
 ## 19. Review checklist
 
