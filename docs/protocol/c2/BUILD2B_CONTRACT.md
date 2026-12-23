@@ -7,7 +7,7 @@ This is a conditional implementation contract. It is not an implementation and d
 
 ## 1. Authorization prerequisites
 
-Build 2B may begin only when D1-D7 are explicitly decided, H-2 fee semantics are frozen, and every consensus-critical ambiguity in `PROTOCOL_AMBIGUITIES.md` is closed.
+Build 2B may begin only after complete normative specifications and independent verification for locked D1-D7/A-22-A-24, final founder confirmation of provisional D6.2, benchmarked parameters/resource limits, and closure of every consensus-critical ambiguity with evidence.
 
 The frozen vector checksum must remain:
 
