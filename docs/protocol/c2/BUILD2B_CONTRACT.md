@@ -75,7 +75,7 @@ Existing 62,600/200,000 checkpoint figures are analytical only.
 
 ## 11. Forbidden shortcuts
 
-Build 2B must not use JSON as consensus serialization, rely on map iteration order, use floating point for consensus integers, silently select D1-D7, retain the old full-state checkpoint as the C-2 journal model, retain a fixed 4 MiB single-record ceiling for valid state, skip corruption offsets, claim restart/reorg correctness without clean-replay comparison, change V1/V2 behavior for convenience, or change frozen vectors merely to fit implementation.
+Build 2B must not use JSON as consensus serialization, rely on map iteration order, use floating point for consensus integers, deviate from the locked D1-D7 directions or silently invent their missing specifications, retain the old full-state checkpoint as the C-2 journal model, retain a fixed 4 MiB single-record ceiling for valid state, skip corruption offsets, claim restart/reorg correctness without clean-replay comparison, change V1/V2 behavior for convenience, or change frozen vectors merely to fit implementation.
 
 ## 12. Governance rule
 
