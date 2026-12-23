@@ -35,19 +35,19 @@ The mempool MUST NOT be consensus state. Block proposers MAY choose among valid 
 
 Nodes SHOULD evict stale, expired, underpriced, conflicting, or resource-exhausting transactions according to bounded local policy. Consensus MUST NOT depend on the exact contents of any node's mempool.
 
-## 5. Fee market
+## 5. Historical fee-market alternatives (superseded for V3)
 
-A production fee market MAY use a base-fee plus priority mechanism. Any formula, adjustment speed, target utilization, and minimum fee are **TBD — requires governance/economic review**.
+The founder selected a fixed exact V3 protocol fee F>0, encoded and signed in each V3 transaction. Dynamic base-fee/priority alternatives are historical exploration and are not the selected V3 direction. F remains parameterized pending benchmark and economic analysis.
 
-## 6. Fee burn
+## 6. Fee burn (not selected)
 
 Fee burn is not selected as final. If burn is adopted, the burned amount MUST be removed from spendable supply deterministically and MUST be represented in issuance/supply accounting.
 
 **Fee burn percentage: TBD — requires governance and economic review.**
 
-## 7. Anti-spam and state bloat
+## 7. Resource limits and state bloat
 
-Controls SHOULD include transaction size limits, gas/resource limits, bounded event output, per-account nonce ordering, mempool limits, peer rate limits, and minimum fee policy. Exact limits are TBD.
+Deterministic consensus limits are required for block bytes, transaction count/size, state mutations, validation CPU/memory and propagation. A miner can originate its own valid transaction to satisfy A-22 and recover F in coinbase; therefore fees alone do not guarantee spam deterrence or security income. Numeric limits and miner economics must be benchmarked.
 
 ## 8. Example only
 
