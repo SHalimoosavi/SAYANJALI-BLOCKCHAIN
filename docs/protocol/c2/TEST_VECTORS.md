@@ -102,9 +102,9 @@ The vector file contains all **257** hashes from level 256 through level 0.
 - A sequential operation on the same address is an update.
 - Static account sets must not contain duplicate addresses.
 
-### Delete
+### Generic SMT delete primitive — not an allowed V3 account transition
 
-Deletion removes the keyed leaf. Its path is reconstructed with the corresponding empty-subtree hashes.
+The candidate vector format exercises a generic tree delete primitive by removing a keyed leaf and reconstructing its path with empty-subtree hashes. This is a cryptographic/reference-tree operation only. It does **not** authorize deleting an account from V3 consensus state. D1 is locked: production V3 state transitions must never delete account records or reset nonce history. A production state adapter must prohibit account deletion even if the generic reference SMT primitive remains in the frozen candidate vectors.
 
 ### Root
 
@@ -140,7 +140,7 @@ JSON is transport only and is never used as cryptographic input. The file is UTF
 | V4 | two accounts at opposite keyspace extremes (`0x00` and `0xFF` first key byte) |
 | V5 | insert sequence |
 | V6 | update sequence |
-| V7 | delete sequence |
+| V7 | generic SMT delete primitive (reference-tree mechanics only; prohibited as a V3 account-state transition under D1) |
 | V8 | exactly 1,000 deterministic accounts |
 | V9 | inclusion proofs, including long-prefix and extreme-key cases |
 | V10 | non-inclusion proof using empty-leaf semantics |
