@@ -75,3 +75,8 @@ The selected semantics are recorded in `FOUNDER_DECISION_RECONCILIATION.md`. Row
 D3 selects a plain 256-level SMT; proof/encoding/root details still need specification. D4/D5 select delta+undo and one atomic journal record; recovery, checkpoint and corruption test oracles remain to be specified. D6.1 selects header commitment covering authenticated account and monetary state; exact serialization remains open. D6.2 remains provisional.
 
 Add future A-22 cases: subsidy exhausted + one valid ordinary transaction accepted; empty/coinbase-only block rejected; invalid transaction does not satisfy the minimum; miner-originated valid transaction is accepted only under the same rules; fee is paid to miner without increasing `MiningIssued` or `Supply`. Include self-fee-recycling in economic analysis; do not assert fee alone prevents spam. No tests or vectors are changed in this documentation-only PR.
+
+
+## Founder decision reconciliation
+
+D1-D7, miner fee destination and A-22-A-24 directions are LOCKED; the acceptance matrix remains open until each corresponding normative specification and test oracle is complete. A locked direction is not a passing test. D6.2 remains PROVISIONAL. No acceptance item is Closed solely by the founder decision record. Include fee-recycling/self-mining, subsidy exhaustion, M invariants, network/genesis replay and V1/V2 compatibility cases. See `FOUNDER_DECISION_RECONCILIATION.md`.
