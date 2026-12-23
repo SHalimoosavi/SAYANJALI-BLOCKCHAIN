@@ -1,6 +1,6 @@
 # V3 genesis commitment and network identity — proposed contract
 
-**Status: founder decisions incorporated; remaining schema gates open. NOT a production genesis or Build 2B authorization.** D6.2 is locked: new V3 genesis, no migration. V1/V2 identity and serialization remain unchanged. This proposes a new V3-only identity profile, subject to founder approval and independent review. No real allocations, custody, M or F are selected.
+**Status: founder decisions incorporated; remaining schema gates open. NOT a production genesis or Build 2B authorization.** D6.2 is locked: new V3 genesis, no migration. V1/V2 identity and serialization remain unchanged. This proposes a new V3-only identity profile, subject to founder approval and independent review. No real allocations, custody arrangements, or numeric M or F are selected. Founder decisions: exclude custody descriptors and initial nonce from G; retain network name in N; M and F are immutable for V3.
 
 ## 1. Dependency order
 
@@ -36,31 +36,30 @@ N is the 32-byte network ID; display as lowercase hex. Reject all-zero N, malfor
 
 ## 5. Dummy vector — NOT production
 
-Two synthetic addresses, no real custody or allocations. M=10, F=2, config ASCII "dummy-config", network name ASCII "dummy-v3". Account 1 address is SYJ + 40 ASCII zeros, balance 100; account 2 address is SYJ + 40 ASCII ones, balance 200. Both nonces initialize to 0. Supply 300; MiningIssued 0. Dummy config is not an approved production schema. No custody descriptors or nonce bytes are encoded.
+M=10, F=2, config ASCII `dummy-config`, name ASCII `dummy-v3`. Account 1: SYJ followed by 40 ASCII zeros, balance 100. Account 2: SYJ followed by 40 ASCII ones, balance 200. Both initialize next nonce to zero by rule. No custody descriptors are encoded. Supply 300; MiningIssued 0.
 
-Payload hex (concatenate the following lines, no whitespace):
+Payload hex (concatenate lines without whitespace):
 
 ```text
-00000003000000000000000a00000000000000020000000c64756d6d792d636f6e666967000000020000002b53594a3030303030303030303030303030303030303030303030303030303030303030303030303030303000000000000000640000002b53594a3131313131313131313131313131313131313131313131313131313131313131313131313131313100000000000000c8
+00000003000000000000000a00000000000000020000000c64756d6d792d636f6e66696700000002
+0000002b53594a303030303030303030303030303030303030303030303030303030303030303030303030300000000000000064
+0000002b53594a3131313131313131313131313131313131313131313131313131313131313131313131313100000000000000c8
 ```
 
 G: `4d80e929836309d92ec132b9b6be815bfe8685d4215f6b19d6f841ab7371641c`
 
 N: `80e885033ea565d16501e87e1bd8dc93ea3607dce408495349ee2777d1bda90e`
 
-Expected negative cases: swapped records, duplicate address, balance below M, F=0, truncated LP, trailing bytes, wrong declared G or N, and altered name without recomputing N must reject. Changing a valid payload input changes G and N; changing only name changes N, not G. Negative cases are specified, not executed consensus tests.
+Reject swapped or duplicate records, balance below M, nonpositive M/F, truncated LP, trailing bytes, mismatched declared G/N, or altered name without recomputing N. Initial nonce is implicit zero; it cannot be supplied as a payload field. Changing a valid payload input changes G and N; changing only name changes N, not G. These are proposed vector outputs, not independent verification.
 
-## 6. PR #57 impact
+## 6. Founder decisions and M/F
 
-No transaction field, width, signing domain or identity domain is changed by this proposal. The existing dummy transaction vectors must retain their original context and expected bytes; do not silently replace their genesis/network values. Add separate integration vectors using the G and N above and regenerate the signing payload, signature and transaction ID for that context, with independent verification. #57 explicitly leaves identity derivation unselected and treats both 32-byte values as external context. This proposal fills that gap, not its wire layout: bytes 1–32 are N and bytes 33–64 are G, raw. Update #57's Network and genesis binding section to reference this proposal and mark derivation proposed, not approved; replace the 'NOT SELECTED' derivation wording only after review. Add new context-bound signing and ID vectors (and signatures) rather than rewriting the existing dummy vectors. No existing vector or field is changed here. No cross-client verification was performed.
+M and F are immutable for V3. All V3 blocks use the genesis values; no height-based activation, local override or governance schedule is authorized. Any future change requires a separately approved protocol change, not a V3 parameter update. Network name remains case-sensitive in N, not G. Custody descriptors and initial nonce are excluded from G; zero nonce remains an initialization rule.
 
-## 7. Remaining gates
+## 7. PR #57 impact
 
-Founder approval of this profile; freeze config schema, allocation and custody decisions, numeric M/F and resource bounds; specify header/root envelope, genesis artifact transport and validation, independently verify vectors and cross-client behavior. Design remains not frozen. Build 2B is not authorized.
+No transaction field, width, signing domain or identity domain is changed here. Preserve #57's original vectors and add separate context-bound vectors using the revised G and N after review. Its identity derivation reference must reflect this profile. No cross-client verification is claimed.
 
+## 8. Remaining gates
 
-## 8. Founder decision record
-
-Custody descriptors and initial nonce are excluded from G. Genesis initializes each account's next nonce to zero by consensus rule. Network name remains a case-sensitive input to N only. M and F are immutable for V3; there is no in-version activation rule or operator override. A future protocol change requires a separately approved versioned upgrade, not a V3 parameter change. Numeric M and F remain unapproved.
-
-The dummy vector above supersedes the earlier descriptor/nonce-inclusive proposal. No production configuration or independent verification is claimed. Custody metadata may be kept separately but is not authenticated by G or N.
+Freeze the canonical config schema, allocation and custody arrangements, numeric M/F and resource bounds; specify header/root envelope, genesis artifact transport and validation. Outside reviewer reproduction remains pending. Documentation only; Build 2B is not authorized.
