@@ -196,7 +196,7 @@ D3: LOCKED direction — specification OPEN
 D4: LOCKED direction — specification OPEN  
 D5: LOCKED direction — specification OPEN  
 D6.1: LOCKED; D6.2: PROVISIONAL  
-D7: NOT DECIDED — BLOCKING
+D7: LOCKED direction — specification/measurement OPEN
 
 ## 17. Protocol ambiguity status
 
@@ -225,18 +225,14 @@ An independent container rerun of the packaged generator under Python 3.13.5 rep
 
 ## 20. Remaining blockers
 
-At minimum: A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-18 and A-20; plus D1-D7 as recorded in OWNER_DECISIONS.md.
+At minimum: A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-18 and A-20; plus incomplete specifications and verification for the locked D1-D7 directions.
 
 ## 21. Required owner decisions
 
-1. Select D1.
-2. Complete D2 including exact existence/minimum semantics and H-2 fee semantics.
-3. Select D3.
-4. Select D4.
-5. Select D5.
-6. Complete D6 including state-root commitment and activation mechanism.
-7. Select D7 numeric/resource parameters.
-8. Close all consensus-critical ambiguity IDs explicitly.
+1. Complete and independently verify specifications for locked D1-D7 and A-22-A-24.
+2. Obtain final founder confirmation for provisional D6.2.
+3. Benchmark before selecting numeric M/F and resource limits.
+4. Close consensus-critical ambiguity IDs only with normative specifications and test evidence.
 
 ## 22. Final authorization status
 
