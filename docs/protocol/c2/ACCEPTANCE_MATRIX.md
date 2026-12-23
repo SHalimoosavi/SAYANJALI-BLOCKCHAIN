@@ -12,8 +12,8 @@
 | F | 200,000 accounts | exact deterministic fixture | persists/reopens with same root | bounded resource behavior | persistence/recovery/OOM | Build 2B large-state suite |
 | G | Insert | absent valid account | selected post-state | deterministic leaf creation | wrong root/state | C-2 transition suite |
 | H | Update | existing account | selected updated leaf/root | exact balance+nonce semantics | wrong root/state | C-2 transition suite |
-| I | Debit to zero | existing account balance reaches the lowest permitted state | account record and nonce history remain; no deletion or closure | D1/D2 | account disappears or drops below M | C-2 lifecycle suite |
-| J | Replay after zero balance | previously used account receives a later valid transaction | same account identity and nonce history persist; no recreation/reset | D1 | nonce reset or duplicate acceptance | C-2 lifecycle suite |
+| I | Attempt below-M debit | valid-looking transfer would leave sender below M | reject atomically; sender remains >=M and account/nonce record remains | D1/D2 | below-M state or partial mutation accepted | C-2 lifecycle suite |
+| J | Account persistence | previously used account across restart and reorg reconstruction | same account identity and nonce history persist; no deletion/recreation/reset | D1 | account record or nonce history disappears | C-2 lifecycle/recovery suite |
 | K | Nonce | valid sequential nonce | accepted and incremented once | nonce invariant | rejection/root mismatch | C-2 transition suite |
 | L | Balance | debit/credit boundary values | exact balances | no overflow/underflow | invalid acceptance/state | C-2 transition suite |
 | M | Minimum balance | below/at/above M | exact owner-selected behavior | D2 invariant | divergent acceptance | C-2 economics suite |
@@ -70,7 +70,7 @@ V8 has 1,000 deterministic accounts. V4 tests first-byte `0x00` and `0xFF` key p
 
 ## Founder decision update
 
-The selected semantics are recorded in `FOUNDER_DECISION_RECONCILIATION.md`. Rows describing account deletion/recreation are replaced by the D1/D2 tests above: D1 prohibits account deletion and D2 prohibits closure; every accepted account state must retain at least M. Replace deletion/tombstone/recreation cases with tests proving account records and nonce history persist, no operation closes an account, and every transition preserves the M invariant. The exact test oracle for creation, receiving, self-transfer, fee debit and coinbase remains **NEEDS SPECIFICATION**.
+The selected semantics are recorded in `FOUNDER_DECISION_RECONCILIATION.md`. D1/D2 tests above prohibit account deletion/closure and any below-M post-state. Tests must prove account records and nonce history persist across restart/reorg and every accepted transition preserves M. The exact test oracle for creation, receiving, self-transfer, fee debit and coinbase remains **NEEDS SPECIFICATION**.
 
 D3 selects a plain 256-level SMT; proof/encoding/root details still need specification. D4/D5 select delta+undo and one atomic journal record; recovery, checkpoint and corruption test oracles remain to be specified. D6.1 selects header commitment covering authenticated account and monetary state; exact serialization remains open. D6.2 remains provisional.
 
