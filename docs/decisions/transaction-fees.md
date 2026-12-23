@@ -1,12 +1,12 @@
 # Decision note: transaction fees
 
-**Status:** OWNER DECISION REQUIRED. No implementation is authorized by this note.
+**Status:** FOUNDER DIRECTION LOCKED; SPECIFICATION OPEN. No implementation is authorized by this note.
 
 ## Current baseline
 
 The current V2 transaction format has no production fee field. The fee specification in `docs/spec/fee-spec.md` is draft material. The mempool does not implement a fee market.
 
-## Options
+## Historical options (superseded by founder decision)
 
 ### Option A — no fees
 
@@ -29,7 +29,7 @@ A deterministic base fee and optional priority component are charged.
 - Advantages: congestion pricing and a proposer incentive signal.
 - Trade-offs: more complex transaction format, signing, mempool policy, block validation, accounting and cross-version migration.
 
-## Fee destination choices
+## Historical fee destination choices (superseded)
 
 - Pay all fees to the block producer.
 - Burn all fees.
