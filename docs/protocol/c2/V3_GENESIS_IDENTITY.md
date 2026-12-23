@@ -59,3 +59,29 @@ No transaction field, width, signing domain or identity domain is changed by thi
 ## 7. Remaining gates
 
 Founder approval of this profile; freeze config and custody descriptor schemas, allocation and custody decisions, numeric M/F and resource bounds; specify header/root envelope, genesis artifact transport and validation, independently verify vectors and cross-client behavior. Design remains not frozen. Build 2B is not authorized.
+
+
+## 8. Field necessity and decision gate (proposal, not approval)
+
+| Field | Rule served / enforcement | Recommendation and trade-off |
+|---|---|---|
+| Version (u32) | Select V3 decoding and reject unsupported versions. | Keep; domain alone is less explicit for artifact parsing. |
+| M (u64) | Genesis minimum balance and sender affordability (amount + F + M). | Keep; bind once at genesis under the immutable recommendation below. |
+| F (u64) | Exact transaction fee, affordability and miner fee credit. | Keep; bind once at genesis under the immutable recommendation below. |
+| Config length and bytes | Length frames the field; bytes must define cap, subsidy, timing and other consensus parameters and initial module state. | Keep only a canonical, versioned consensus schema; no arbitrary metadata. Schema and rule-to-field mapping remain blocking. |
+| Account count | Frames the account list and bounds decoding. | Keep; enforce a resource bound before allocation. |
+| Address length and bytes | Frames the address; identifies the initialized account, with uniqueness and ordering checks. | Keep; fixed-width encoding could remove the length but would change G and require new vectors. |
+| Balance (u64) | Initializes spendable balances and GenesisSupply; enforce minimum and supply cap. | Keep. |
+| Next nonce (u64) | Initializes replay protection; all genesis values must be zero. | May remove as redundant if V3 explicitly initializes every account to zero; saves bytes but changes G and requires a new vector. |
+| Descriptor length and bytes | Frames and commits opaque custody metadata; no spending or other consensus rule enforces custody. | Remove from consensus commitment; keep separately in a governed, authenticated allocation record if needed. This loses on-chain commitment to custody claims, not spending protection; keeping it commits claims but cannot prove custody and creates schema/privacy burdens. |
+| Network name length and bytes (N only, not G) | Frames and distinguishes identity labels; no state-transition rule needs the label. | Prefer deriving N from a versioned domain and G alone; this removes label sensitivity and prevents different names separating otherwise identical genesis states. If distinct networks may share G, retain a canonical name or an explicit public network discriminator. Display names should be non-consensus metadata. |
+
+These are proposed changes, not edits to the vector profile above. The current proposal commits descriptors in G and name in N; do not silently remove them or regenerate vectors before founder approval. No private custody data belongs in a public artifact.
+
+### M and F after genesis
+
+Option A: immutable for the lifetime of this network identity. Every block uses genesis M/F; changing either requires a new genesis/network or a separately approved protocol change. Simple deterministic replay and wallet expectations; less flexibility as economics change.
+
+Option B: versioned activation. Genesis commits initial M/F and an activation mechanism. A separately authorized, authenticated schedule specifies activation height and replacement values; define authority, ordering, bounds, reorg behavior, and whether pending transactions are revalidated. At height H, all nodes use the new values for transactions and block accounting; before H use old values. Commit the schedule or its authenticated state and define activation before transaction execution. Specify transaction fee binding and reject stale fees; do not infer authority from operator configuration. More flexibility, but adds governance, replay, implementation and upgrade complexity.
+
+**Recommendation: A, immutable M/F for V3.** It minimizes consensus and governance surface. A later change would require a separately approved protocol upgrade, not an implicit local setting. Founder decision pending; no activation rule or numeric value is approved here.
