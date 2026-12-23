@@ -1,6 +1,6 @@
 # Developer quickstart
 
-This guide runs the existing Go node locally. The project is experimental: **NOT PRODUCTION-READY** and **NOT MAINNET-READY**. Test coins have no value. Do not use real funds or expose a node/API to the public internet.
+SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development. It is not yet production-ready or mainnet-ready. **NOT PRODUCTION-READY. NOT MAINNET-READY. Test coins have no value.** Do not use real funds or expose a node/API to the public internet.
 
 ## Prerequisites
 
