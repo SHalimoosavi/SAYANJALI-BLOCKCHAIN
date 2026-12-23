@@ -12,7 +12,7 @@ Never delete account records. Preserve account identity and nonce history; no cl
 
 ## D2 — Minimum balance (LOCKED)
 
-Every account in accepted V3 state must retain at least M; no account closure. M is parameterized pending benchmarks. Creation, receiving, transfer, self-transfer, nonce, coinbase and overflow ordering remain NEEDS SPECIFICATION. No operation may leave an account below M or delete it. The intended transfer affordability rule includes amount + exact fee F + retained M, including self-transfer; the exact debit/credit algorithm must be specified before implementation.
+Every account in accepted V3 state must retain at least M; no account closure. M is parameterized pending benchmarks. The locked nonce rule is next nonce 0 for new accounts, first spend 0, then +1 with overflow rejected. Self-transfer is allowed and nets -F. Detailed creation, receiving, transfer, coinbase and overflow ordering remains NEEDS SPECIFICATION. No operation may leave an account below M or delete it. The intended transfer affordability rule includes amount + exact fee F + retained M, including self-transfer; the exact debit/credit algorithm must be specified before implementation.
 
 ## D3 — Tree shape (LOCKED)
 
@@ -46,7 +46,7 @@ All ordinary transaction fees go to the block miner. For subsidy R and ordinary 
 
 A-22 permits fee-only blocks after subsidy exhaustion, but each must contain at least one valid ordinary transaction. A-23 requires exact protocol fee F>0 encoded in and covered by the V3 signature and transaction identity. F remains parameterized. A-24 requires distinct mandatory V3 signing and transaction-identity domains, each bound to V3 network and genesis identity/commitment. Exact domains and preimages remain NEEDS SPECIFICATION.
 
-Every ordinary transfer, including self-transfer, must preserve sender minimum M after amount and F. An absent recipient may be created only if resulting balance >=M. Coinbase is applied after ordinary transactions. An absent miner account may be created only if payout R+T >=M; an existing miner account must remain >=M. Exact invalid-block handling and nonce behavior remain NEEDS SPECIFICATION.
+Every ordinary transfer, including self-transfer, must preserve sender minimum M after amount and F. An absent recipient may be created only if resulting balance >=M. Coinbase is applied after ordinary transactions. An absent miner account may be created only if payout R+T >=M; an existing miner account must remain >=M. Exact invalid-block handling and transition ordering remain NEEDS SPECIFICATION; the nonce rule itself is locked.
 
 ### Fee recycling limitation
 
