@@ -36,7 +36,7 @@ The generator was executed twice. Both generated files produced the same SHA-256
 
 ## Cryptographic encoding
 
-This is an independent Build 2A candidate/reference encoding. It is not production activation.
+This is an independent Build 2A candidate/reference encoding. It is not production activation or a complete economic/state-transition fixture. These generic cryptographic fixtures do not establish that their account balances satisfy D2 minimum M; production V3 acceptance fixtures must validate the M invariant separately.
 
 ### Address and key
 
