@@ -54,7 +54,7 @@ Expected negative cases: swapped records, duplicate address, nonzero genesis non
 
 ## 6. PR #57 impact
 
-No transaction field, width, signing domain or identity domain is changed by this proposal. The existing dummy transaction vectors must retain their original context and expected bytes; do not silently replace their genesis/network values. Add separate integration vectors using the G and N above and regenerate the signing payload, signature and transaction ID for that context, with independent verification. If #57 fixes a different derivation or requires a different context, reconcile that draft before freeze; no existing vector is amended here. This is a proposed compatibility assessment, not a cross-client verification.
+No transaction field, width, signing domain or identity domain is changed by this proposal. The existing dummy transaction vectors must retain their original context and expected bytes; do not silently replace their genesis/network values. Add separate integration vectors using the G and N above and regenerate the signing payload, signature and transaction ID for that context, with independent verification. #57 explicitly leaves identity derivation unselected and treats both 32-byte values as external context. This proposal fills that gap, not its wire layout: bytes 1–32 are N and bytes 33–64 are G, raw. Update #57's Network and genesis binding section to reference this proposal and mark derivation proposed, not approved; replace the 'NOT SELECTED' derivation wording only after review. Add new context-bound signing and ID vectors (and signatures) rather than rewriting the existing dummy vectors. No existing vector or field is changed here. No cross-client verification was performed.
 
 ## 7. Remaining gates
 
