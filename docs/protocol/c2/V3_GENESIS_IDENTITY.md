@@ -36,7 +36,7 @@ N is the 32-byte network ID; display as lowercase hex. Reject all-zero N, malfor
 
 ## 5. Dummy vector — NOT production
 
-Two synthetic addresses, no real custody or allocations. M=10, F=2, config ASCII "dummy-config", network name ASCII "dummy-v3". Account 1 address is SYJ + 40 ASCII zeros, balance 100, nonce 0, Account 2 address is SYJ + 40 ASCII ones, balance 200, nonce 0,  Supply 300; MiningIssued 0. Dummy config is not an approved production schema. No custody descriptors or nonce bytes are encoded.
+Two synthetic addresses, no real custody or allocations. M=10, F=2, config ASCII "dummy-config", network name ASCII "dummy-v3". Account 1 address is SYJ + 40 ASCII zeros, balance 100; account 2 address is SYJ + 40 ASCII ones, balance 200. Both nonces initialize to 0. Supply 300; MiningIssued 0. Dummy config is not an approved production schema. No custody descriptors or nonce bytes are encoded.
 
 Payload hex (concatenate the following lines, no whitespace):
 
