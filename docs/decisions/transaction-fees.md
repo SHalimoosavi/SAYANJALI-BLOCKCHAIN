@@ -40,3 +40,9 @@ Each choice changes supply accounting and requires an explicit protocol decision
 ## Recommendation
 
 Do not add fees until the owner selects the fee model, fee recipient policy, minimum/maximum constraints, overflow rules, failed-transaction behavior and activation/migration plan. Preserve the current V2 format pending approval.
+
+## Founder decision update
+
+The founder has selected an exact fixed protocol fee F>0 for V3, encoded and signed in the V3 transaction; F remains parameterized and is not numerically approved. All fees go to the block miner. V1/V2 transaction formats remain unchanged. The fee specification must define exact encoding, affordability, ordering, overflow, coinbase payout and supply accounting before implementation.
+
+After mining subsidy exhaustion, A-22 permits fee-only blocks only when at least one valid ordinary transaction is included. A miner can originate that transaction and recover the fee through its coinbase. Accordingly, fees alone provide no guaranteed spam deterrence or security budget. Deterministic resource limits and separate miner-economic/security analysis are required. This update supersedes the earlier undecided fee-model and fee-destination choices; it does not close the technical specification.

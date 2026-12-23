@@ -108,3 +108,7 @@ Exact root algorithms, proof formats, block-size limit, hash domain, evidence en
 - [ ] State root is specified but not claimed implemented.
 - [ ] Commit certificate is proposed, not shipped.
 - [ ] No numerical production block limit is silently chosen.
+
+## Founder-selected V3 header commitment (specification remains open)
+
+D6.1 selects a V3 header commitment to the authenticated state root, including account state and `GenesisSupply`, `MiningIssued`, and `Supply`. This is a future V3 requirement, not a statement that the current header or V3 constructor implements it. Exact field placement, canonical header serialization, hash preimage, root envelope, validation order and activation boundary remain **NEEDS SPECIFICATION**. V1/V2 header serialization and hashes remain unchanged. D6.2 new V3 genesis remains provisional.

@@ -180,3 +180,19 @@ No final numeric chunk size or interval is selected in Build 2A.
 **Owner decision required before Build 2B implementation.**
 
 Build 2A intentionally leaves D1-D7 unresolved at the production-architecture level.
+
+## Founder decision reconciliation (authoritative update)
+
+The founder decisions are now recorded in `FOUNDER_DECISION_RECONCILIATION.md`. That record supersedes every earlier “OWNER DECISION REQUIRED” statement in this file for the *selection* of D1-D7, fee destination and A-22-A-24. Such earlier option lists are historical design exploration, not live alternatives.
+
+Locked: D1 never-delete; D2 every account remains at least M and no closure; D3 plain 256-level SMT; D4 per-block deltas plus undo with checkpoint/genesis replay; D5 one atomic logical journal record per block; D6.1 V3 header commitment to authenticated state and `GenesisSupply`, `MiningIssued`, `Supply`; D7 M/F parameterized pending benchmarks; fees to block miner; A-22 fee-only blocks with at least one valid transaction; A-23 exact signed F>0; A-24 mandatory V3 signing and identity domains bound to network/genesis. D6.2 new V3 genesis remains PROVISIONAL.
+
+These selections do not complete their specifications. D1-D7 are not to be described as unselected, but their associated consensus ambiguities remain open until exact schemas, encodings, transition rules, recovery rules, tests and evidence exist. In particular, D2 forbids account deletion/closure and requires every accepted account state to retain at least M. The D2 invariant and all operation-specific rules must be reconciled in the V3 transition specification.
+
+**D3 production shape is selected as a plain 256-level SMT.** The existing candidate vectors remain reference material; they do not by themselves prove the full production tree/proof contract.
+
+**D4/D5** select the architecture, not the journal bytes, delta/undo schema, checkpoint manifest or recovery matrix. Checkpoints are chunked and replay must use a verified checkpoint or genesis fallback.
+
+**Fee/security correction:** fees are paid to the block miner. A miner can submit its own valid transaction to meet A-22 and recover the fee in its coinbase. Fees therefore provide no guaranteed spam deterrence or security budget by themselves. Deterministic resource bounds and separate miner-economic/security analysis are mandatory.
+
+Build 2A remains a design/reference package. No production state SMT, V3 activation, persistence change or Build 2B implementation is authorized by this decision record.

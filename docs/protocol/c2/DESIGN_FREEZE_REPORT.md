@@ -243,3 +243,13 @@ At minimum: A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-
 **DESIGN NOT FROZEN — BUILD 2B BLOCKED**
 
 No C-2 production implementation is authorized by this report.
+
+## Founder decision update (supersedes earlier decision-status wording)
+
+The founder has now locked D1-D7, fee destination and A-22-A-24. The detailed record is `FOUNDER_DECISION_RECONCILIATION.md`. The earlier D1-D7 “NOT DECIDED / PARTIAL” register in this report is historical and superseded as to selected direction. It remains accurate that the design is not frozen: exact consensus encodings, schemas, ordered transitions, proofs, journal/checkpoint/recovery contracts, activation and verification are still outstanding.
+
+D6.1 selects a V3 header commitment covering the authenticated state root and `GenesisSupply`, `MiningIssued`, `Supply`; it does not define the encoding. D6.2 new V3 genesis remains provisional. D7 numeric M/F and resource limits require benchmarks first.
+
+Fee destination is the miner. A-22 allows fee-only blocks after subsidy exhaustion only with at least one valid ordinary transaction. A miner may satisfy this with its own transaction and recover the fee in coinbase; fee payment therefore cannot be claimed as a standalone spam deterrent or security guarantee. Resource limits and miner economics require separate work.
+
+**Updated status: FOUNDER DIRECTIONS LOCKED; SPECIFICATION/VERIFICATION OPEN; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.**

@@ -168,3 +168,7 @@ No random source is used.
 The Python generator does not import the repository, call Go, shell out to Go, or use third-party Python packages. The Go verifier independently implements the frozen byte encoding and SHA-256 rules and reads the committed vector file as expected-value input.
 
 The vectors are now frozen for Build 2A. Any later modification requires an explicit owner-approved amendment and a new recorded checksum.
+
+## Founder decision update
+
+The founder selected D1-D7, fee-to-miner, A-22, A-23 and A-24; see `FOUNDER_DECISION_RECONCILIATION.md`. The existing candidate vectors are not automatically complete or approved production V3 vectors. Additional vectors/specification are required for never-delete and minimum-M invariants, exact signed fee F, miner coinbase fee accounting, post-exhaustion fee-only blocks, self-originated fee recycling, V3 signing and transaction-identity domain separation, network/genesis replay rejection, header state-root commitment including supply fields, and delta/undo/journal/checkpoint recovery. Existing V1/V2 vectors must remain unchanged. No vector file is modified in this documentation-only change.

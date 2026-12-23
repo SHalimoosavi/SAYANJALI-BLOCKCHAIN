@@ -124,3 +124,9 @@ Until a run is executed, each metric is **NOT MEASURED**.
 ## Build 2B exit gate
 
 Build 2B cannot be considered complete until owner decisions D1-D7 are recorded, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
+
+## Founder decision update
+
+The founder decisions are locked in `FOUNDER_DECISION_RECONCILIATION.md`. Replace the earlier plan step “record owner decisions for D1-D7” with “complete and independently verify the specifications for the locked D1-D7 directions; obtain explicit final confirmation for provisional D6.2.” D1 prohibits deletion/closure; D2 requires every account to remain at least M. D3 is a plain 256-level SMT; D4 is per-block deltas+undo with checkpoint/genesis replay; D5 is one atomic logical journal record per block; D6.1 commits authenticated account and supply state in the V3 header. D7 requires M/F and resource-limit benchmarking before numeric selection.
+
+Implement fee-to-miner accounting and A-22/A-23/A-24 only after their exact V3 transaction, coinbase, supply, signing and identity specifications are complete. Include a miner-originated transaction that recovers its fee in coinbase in the economic threat model; do not treat fees as a guaranteed spam/security barrier. This documentation update does not authorize Build 2B or change the sequence into implementation approval.

@@ -146,3 +146,11 @@ Maximum encoded transaction size; exact expiry representation; fee/gas accountin
 - [ ] Network identity is mandatory.
 - [ ] Nonce and replay checks are deterministic.
 - [ ] No final economic parameter is selected.
+
+## Founder-selected V3 transaction requirements (specification remains open)
+
+V3 transactions must encode the exact active protocol fee F>0. The fee field is part of the canonical V3 signing payload and transaction identity; signatures must use a V3-specific signing domain and transaction identity must use a distinct V3-specific domain. Both domains must bind the V3 network and genesis identity/commitment. Exact domain strings, field widths/order, canonical preimages and test vectors remain to be specified. V1/V2 payloads, IDs, signatures and vectors must remain unchanged; V1/V2 must not be silently upgraded to this format.
+
+The V3 validator requires fee exactly equal to F. All fees go to the block miner. Fee accounting must be atomic with the accepted transaction; total fee transfers do not increase `MiningIssued` or `Supply`. The miner coinbase credit is subsidy plus fees and is applied after ordinary transactions. After subsidy exhaustion, a block must include at least one valid ordinary transaction. The self-originated transaction/fee-recovery case must be tested and included in economic analysis; fees alone are not a spam/security guarantee.
+
+D1/D2 also require that account records are never deleted and every account remains at least M, with no closure. The precise balance precondition must account for amount, exact F and M, including self-transfer, absent-recipient creation and coinbase behavior. Exact transition ordering and rejection rules remain **NEEDS SPECIFICATION**. D6.2 new V3 genesis remains provisional.

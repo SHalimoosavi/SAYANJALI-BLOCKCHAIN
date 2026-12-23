@@ -136,3 +136,11 @@ Tree algorithm, key encoding, versioned leaf format, proof limits, pruning sched
 - [ ] Genesis is specified but no mainnet genesis exists.
 - [ ] All state domains are authenticated.
 - [ ] Migration is explicit and versioned.
+
+## Founder-selected V3 state transition constraints (specification remains open)
+
+D1/D2 are locked: account records are never deleted, no account is closed, and every account in accepted V3 state must retain at least M. The V3 authenticated state commitment must cover account state and the global monetary fields `GenesisSupply`, `MiningIssued`, and `Supply`; D6.1 requires this commitment in the V3 block header. The production tree is a plain 256-level SMT (D3).
+
+Fees are exact signed F>0 and paid to the block miner. For subsidy R and ordinary fees T, miner coinbase credit is R+T and is applied after ordinary transactions. Fees do not increase `MiningIssued` or `Supply`. After subsidy exhaustion, at least one valid ordinary transaction is required per block. Since a miner can originate a transaction and recover its fee in coinbase, fees alone do not guarantee spam resistance or miner security income.
+
+These are founder-selected constraints, not a complete transition algorithm. Account creation, receiver absent/present rules, self-transfer, amount+F+M affordability, nonce mutation, coinbase account eligibility, overflow, failure atomicity and exact state-root update order remain **NEEDS SPECIFICATION**. Numeric M/F and deterministic resource bounds require benchmarks before selection. V1/V2 behavior remains unchanged.

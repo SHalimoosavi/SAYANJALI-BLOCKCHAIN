@@ -47,3 +47,15 @@
 ## Audit conclusion
 
 The candidate SMT cryptographic/reference vectors are reproducible, but the protocol boundary around them is incomplete. A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-18 and A-20 are independently sufficient to block Build 2B.
+
+## Founder decision update — decision selections are locked, specification remains open
+
+The founder's locked decisions and the detailed status register are in `FOUNDER_DECISION_RECONCILIATION.md`. Earlier entries below that say “owner decision required” are superseded as to the choice of direction, not as to the missing technical specification or verification evidence.
+
+D1 never-delete; D2 minimum M/no closure; D3 plain 256-level SMT; D4 deltas+undo with checkpoint/genesis replay; D5 one atomic journal record; D6.1 header commitment to authenticated account and supply state; D7 M/F parameterized pending benchmarks; miner receives fees; A-22 fee-only blocks require at least one valid transaction; A-23 exact signed F>0; A-24 mandatory V3 signing and identity domains with network/genesis binding. D6.2 new V3 genesis remains provisional.
+
+A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-13, A-14, A-15, A-16, A-17, A-19, A-20, A-21, A-22, A-23 and A-24 remain **NEEDS SPECIFICATION**. A-10, A-11 and A-12 remain **NEEDS VERIFICATION**. A-18 remains **PROVISIONAL / NEEDS FOUNDER CONFIRMATION**. None is Closed.
+
+A miner may submit its own valid transaction to satisfy the post-exhaustion one-transaction rule and receive the paid fee back in miner coinbase. Consequently fees alone do not guarantee spam deterrence or miner security income. Resource bounds and separate economic/security analysis remain required. The full rationale and code worklist are in the reconciliation record.
+
+**Overall: DESIGN NOT FROZEN — BUILD 2B NOT AUTHORIZED.**

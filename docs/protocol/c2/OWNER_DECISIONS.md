@@ -152,3 +152,26 @@ D6 = PARTIAL — BLOCKING
 D7 = NOT DECIDED — BLOCKING
 
 **Owner decision gate: NOT SATISFIED.**
+
+## Founder decision reconciliation — superseding register
+
+The founder has now explicitly locked D1-D7, subject to the distinction that **decision locked does not mean specification closed**. The authoritative detailed record is `FOUNDER_DECISION_RECONCILIATION.md`.
+
+| ID | Locked founder decision | Status of specification |
+|---|---|---|
+| D1 | Never delete account records; preserve account/nonce history; no closure. | NEEDS SPECIFICATION |
+| D2 | Every account remains at least M; no closure. | NEEDS SPECIFICATION |
+| D3 | Plain 256-level SMT. | NEEDS SPECIFICATION |
+| D4 | Per-block deltas plus undo; checkpoint replay with genesis fallback. | NEEDS SPECIFICATION |
+| D5 | One atomic logical journal record per block. | NEEDS SPECIFICATION |
+| D6.1 | V3 header commits to authenticated state and `GenesisSupply`, `MiningIssued`, `Supply`. | NEEDS SPECIFICATION |
+| D6.2 | New V3 genesis configuration. | PROVISIONAL — founder confirmation still required |
+| D7 | M and F remain parameterized; benchmark before numeric selection. | NEEDS SPECIFICATION / MEASUREMENT |
+| Fee destination | Fees go to block miner. | NEEDS SPECIFICATION |
+| A-22 | Fee-only blocks after subsidy exhaustion, with at least one valid ordinary transaction. | NEEDS SPECIFICATION |
+| A-23 | Exact fee F>0, encoded and signed in V3. | NEEDS SPECIFICATION |
+| A-24 | Mandatory V3 signing and identity domains bound to network/genesis. | NEEDS SPECIFICATION |
+
+The preceding D1-D7 sections in this file are retained as historical evidence of the questions and baseline analysis, but their “NOT DECIDED” / “PARTIAL ONLY” selections are superseded. They must not be read as current founder choices. Their implementation and specification consequences remain open.
+
+**Owner decision gate:** selections D1-D7 and A-22-A-24 are recorded. The specification gate is NOT SATISFIED. No ambiguity is Closed; design is not frozen; Build 2B is not authorized.

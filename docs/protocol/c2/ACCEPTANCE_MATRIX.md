@@ -67,3 +67,11 @@ For E/F record elapsed time, peak memory, journal size, checkpoint size, materia
 ## Coverage qualification
 
 V8 has 1,000 deterministic accounts. V4 tests first-byte `0x00` and `0xFF` key prefixes, not literal 256-bit all-zero/all-one keys. V10 uses an arbitrary string address, not a protocol-valid 43-byte address. Separate protocol-valid boundary coverage is therefore required unless the owner explicitly defines the proof API as accepting arbitrary byte strings.
+
+## Founder decision update
+
+The selected semantics are recorded in `FOUNDER_DECISION_RECONCILIATION.md`. Rows describing account deletion/recreation as an accepted lifecycle choice are superseded: D1 prohibits account deletion and D2 prohibits closure; every accepted account state must retain at least M. Replace deletion/tombstone/recreation cases with tests proving account records and nonce history persist, no operation closes an account, and every transition preserves the M invariant. The exact test oracle for creation, receiving, self-transfer, fee debit and coinbase remains **NEEDS SPECIFICATION**.
+
+D3 selects a plain 256-level SMT; proof/encoding/root details still need specification. D4/D5 select delta+undo and one atomic journal record; recovery, checkpoint and corruption test oracles remain to be specified. D6.1 selects header commitment covering authenticated account and monetary state; exact serialization remains open. D6.2 remains provisional.
+
+Add future A-22 cases: subsidy exhausted + one valid ordinary transaction accepted; empty/coinbase-only block rejected; invalid transaction does not satisfy the minimum; miner-originated valid transaction is accepted only under the same rules; fee is paid to miner without increasing `MiningIssued` or `Supply`. Include self-fee-recycling in economic analysis; do not assert fee alone prevents spam. No tests or vectors are changed in this documentation-only PR.
