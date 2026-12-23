@@ -44,9 +44,9 @@ The validator obtains both 32-byte values from its locally configured, verified 
 
 ## Parameterized economics and transition
 
-F > 0 and M are active consensus parameters, not local policy. Numeric values, activation and bounds are NOT VERIFIED / NOT SELECTED. Fee must equal F exactly; no fee bidding. Amount > 0 and within the active supply bound. Every sender must have balance >= amount + F + M, with checked arithmetic; overflow rejects. This applies even to self-transfer. An absent sender is invalid. An absent receiver may be created only if amount >= M. No account deletion or nonce reset. All resulting accounts must retain >= M. Nonce must equal the sender's next expected nonce; increment once with checked arithmetic. **Nonce initialization and exact next-nonce convention are NOT VERIFIED / require owner specification.** Timestamp validity bounds and transaction ordering beyond block order are NOT VERIFIED / require specification.
+F > 0 and M are active consensus parameters, not local policy. Numeric values, activation and bounds are NOT VERIFIED / NOT SELECTED. Fee must equal F exactly; no fee bidding. Amount > 0 and within the active supply bound. Every sender must have balance >= amount + F + M, with checked arithmetic; overflow rejects. This applies even to self-transfer. An absent sender is invalid. An absent receiver may be created only if amount >= M. No account deletion or nonce reset. All resulting accounts must retain >= M. Nonce must equal the sender's next expected nonce; increment once with checked arithmetic. **Proposed nonce convention:** a newly created account has next_nonce=1; each accepted outgoing transaction (including self-transfer) requires equality and increments it by one. Receiving does not change it. Genesis accounts start at 1. Reject next_nonce=2^64-1 on attempted spend (increment would overflow). This is a proposal, NOT founder-approved. Proposed timestamp is informational uint64 Unix seconds with no transaction wall-clock or ordering check; block timestamp rules remain separate. Both choices require owner approval before freeze.
 
-For self-transfer, proposed net balance change is -F and nonce increments once; affordability still requires amount + F + M. For distinct accounts debit amount+F and credit amount; check receiver overflow and M. Apply transactions in block order to a private working state; no partial publication on failure. Reject duplicate IDs and invalid ordinary transactions; reject the whole block. Coinbase is separate from this ordinary encoding and is applied last, crediting R + sum(fees) to the miner. Only R increases MiningIssued and Supply. No miner may spend the current block's coinbase early. New miner account requires payout >= M; existing miner balance must remain >= M. Checked arithmetic throughout. After subsidy exhaustion R=0 and at least one valid ordinary transaction is required. A miner may recycle its own fee: F is not a guaranteed spam cost or security budget. Coinbase wire format, ID, reward boundary and resource limits are NOT VERIFIED / outside this draft; do not implement them by inference.
+For self-transfer, proposed net balance change is -F and nonce increments once; affordability still requires amount + F + M. For distinct accounts debit amount+F and credit amount; check receiver overflow and M. Apply transactions in block order to a private working state; no partial publication on failure. Reject duplicate IDs and invalid ordinary transactions; reject the whole block. Proposed duplicate scope: candidate block plus ordinary IDs in its ancestor chain (not other forks); reorg changes the ancestor set. The ancestor index is derived, not an account deletion mechanism. Coinbase is separate from this ordinary encoding and is applied last, crediting R + sum(fees) to the miner. Only R increases MiningIssued and Supply. No miner may spend the current block's coinbase early. New miner account requires payout >= M; existing miner balance must remain >= M. Checked arithmetic throughout. After subsidy exhaustion R=0 and at least one valid ordinary transaction is required. A miner may recycle its own fee: F is not a guaranteed spam cost or security budget. Coinbase wire format, ID, reward boundary and resource limits are NOT VERIFIED / outside this draft; do not implement them by inference.
 
 ## Proposed deterministic validation order
 
@@ -95,10 +95,89 @@ Candidate signature uses test-only ECDSA nonce k=1, normalized low-S. Digest and
 | Empty post-exhaustion block / one valid ordinary transaction | REJECT / eligible subject to all other rules |
 | Failed later transaction after earlier valid transaction | REJECT entire block; no published mutations |
 
-Additional literal signed negative vectors, nonce initialization, full independent Go/Python verification, cross-version envelope rejection and boundary fixtures remain required. No claim of executed consensus tests.
+See hostile-review addendum below for independent recomputation and proposed error precedence. Further independent cross-client verification, literal negative signatures and boundary fixtures remain required. No claim of executed consensus tests.
 
 ## Termux and verification gate
 
 Encoding and SHA-256 can be reproduced with Python 3 standard library (struct, hashlib); no native compilation is required by the format. Signature verification needs a reviewed compatible secp256k1 implementation; a pure-Python implementation may be used for reference tests only, not assumed production-safe or constant-time. Availability of a vetted pure-Python Termux dependency and production signing/verification path is NOT VERIFIED. No native build is mandated by this draft; benchmark and independently verify on Termux before freezing.
 
 All proposed bytes, domains, widths, nonce convention, address canonicalization and vector results require founder review and independent verification. F/M remain parameterized; D6.2 remains provisional. A-23/A-24 are not closed. No implementation, merge or Build 2B authorization.
+
+## Hostile-review addendum — proposed corrections, still OPEN
+
+PR 56 is merged into build2a-c2-design (merge 76a3ea99b39ed68f3caceb650ef9d80fc1dc457f). The draft follows its locked fee destination, exact signed F, minimum balance, self-transfer affordability, post-transaction coinbase and distinct bound domains; the draft does not establish a genesis scheme or prove consensus readiness. D6.2 remains provisional. All choices in this addendum are proposals, not founder decisions.
+
+### Independent reference calculation
+
+A separate Python struct/hashlib construction and secp256k1 ECDSA calculation using test private scalar 1 and nonce k=1 reproduced the candidate; OpenSSL-backed cryptography independently verified the low-S signature. This is a synthetic fixture, NOT RFC6979 output and NOT safe production signing. P is 247 bytes, wire is 311. The following are complete hex, with no separators:
+
+P:
+```
+031111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222253594a6166353333653032376439643663636330393538633437306332366561396439366139623736666453594a3030303030303030303030303030303030303030303030303030303030303030303030303030303079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000100000000000000640000000000000007000000006553f100
+```
+Signing preimage (domain || P):
+```
+53594a2d54582d5349474e2d563300031111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222253594a6166353333653032376439643663636330393538633437306332366561396439366139623736666453594a3030303030303030303030303030303030303030303030303030303030303030303030303030303079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000100000000000000640000000000000007000000006553f100
+```
+SHA256 signing digest:
+```
+3da5850186c7e4a28a8ab53f0556ba883db8abf8aaa967996a6d16d6ff81d37b
+```
+Identity preimage:
+```
+53594a2d54582d49442d563300031111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222253594a6166353333653032376439643663636330393538633437306332366561396439366139623736666453594a3030303030303030303030303030303030303030303030303030303030303030303030303030303079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000100000000000000640000000000000007000000006553f100
+```
+SHA256 ID:
+```
+84d0046d69ea3c8d8d2a374ba020d17282a286e4d3c9ba025558c6e3b47b854e
+```
+Signature R||S:
+```
+79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798489c147f7f5b5fb11fd4e82b2c223a6f7a5a3412d6d10fc8fb72c65ab9bc562e
+```
+Wire P||signature:
+```
+031111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222253594a6166353333653032376439643663636330393538633437306332366561396439366139623736666453594a3030303030303030303030303030303030303030303030303030303030303030303030303030303079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8000000000000000100000000000000640000000000000007000000006553f10079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798489c147f7f5b5fb11fd4e82b2c223a6f7a5a3412d6d10fc8fb72c65ab9bc562e
+```
+
+R = Gx; raw s = (digest_integer + Gx) mod n; S = min(raw s, n-raw s). Verification hashes the message once. The sender hashes ASCII lowercase public-key hex, not the 64 raw bytes. Canonical wire addresses are exactly 43 ASCII bytes; uppercase hex is rejected, not normalized. Signature malleability: reject high-S; different valid low-S signatures can still exist, but have the same ID. No signature bytes enter the ID. The fixture uses k=1 solely for transparent testing; never use it for real funds.
+
+### Proposed deterministic error oracle
+
+Errors below are labels, not existing runtime errors. First failing check wins, in this order, for a V3 ordinary transaction; block-level checks follow all ordinary transactions. Each mutation below starts from the fixture, with a matching context and otherwise valid state; mutations to signed fields without re-signing may also invalidate the signature. Earlier errors take precedence. A malformed signature scalar is checked before cryptographic verification. Reject the entire block on any error; no state publication.
+
+| Order | Error | Reject vector |
+|---:|---|---|
+| 1 | TX_LENGTH | truncate one byte or append 00 |
+| 2 | TX_VERSION | replace 03 with 02 or 01 in the 311-byte wire |
+| 3 | TX_NETWORK | replace network with 32 bytes 33; or validate against other network |
+| 4 | TX_GENESIS | replace genesis with 32 bytes 33; or validate against other genesis |
+| 5 | TX_ADDRESS | replace first sender hex character with ASCII A; likewise receiver |
+| 6 | TX_KEY | replace public key with 64 zero bytes |
+| 7 | TX_SENDER | replace sender with SYJ plus 40 ASCII zeroes |
+| 8 | TX_AMOUNT | zero amount or amount above active supply bound |
+| 9 | TX_FEE | fee 6 or 8 with active F=7 |
+| 10 | TX_SIG_ENCODING | R=0, S=0, R>=n, or S>n/2 (including n-S of fixture) |
+| 11 | TX_ID | supplied envelope ID differs from computed ID (envelope not specified) |
+| 12 | TX_DUPLICATE | repeat same ID in block or ancestor history |
+| 13 | TX_SIGNATURE | replace signature with R=1,S=1; change timestamp without re-signing |
+| 14 | TX_SENDER_ABSENT | remove sender from test state |
+| 15 | TX_NONCE | expected nonce 2, wire nonce 1 |
+| 16 | TX_NONCE_OVERFLOW | expected and wire nonce both 2^64-1 |
+| 17 | TX_ARITHMETIC | amount+F+M exceeds uint64 max |
+| 18 | TX_BALANCE | sender balance one below amount+F+M |
+| 19 | TX_RECEIVER_MIN | absent receiver and amount=M-1 (M>1) |
+| 20 | TX_RECEIVER_OVERFLOW | distinct existing receiver balance plus amount exceeds uint64 max |
+
+For checks 8 onward, re-sign and recompute ID after mutation unless testing signature/ID failure; choose a compatible synthetic context and state to reach the named check. For ID comparison only, an envelope must first be specified; raw 311-byte wire has no ID field. For cross-version replay, a genuine V1 or V2 envelope is rejected by the V3 dispatcher before this parser (proposed error TX_VERSION); the exact envelope and dispatch bytes are NOT SPECIFIED, so literal V1/V2 replay vectors remain outstanding. Conversely V1/V2 must not accept V3 as their own version; do not alter historical validators by inference.
+
+Block-level proposed errors after ordinary validation: BLOCK_EMPTY_AFTER_EXHAUSTION (R=0 and no ordinary transactions); BLOCK_PAYOUT_OVERFLOW (R+sum fees or miner credit overflows); BLOCK_MINER_MIN (absent miner and payout<M); BLOCK_COMMITMENT (resulting root mismatch). Fee sum must use checked addition on each transaction; reject overflow as BLOCK_PAYOUT_OVERFLOW before payout. A valid miner self-transaction is not exempt from affordability; its fee can be recovered in the final coinbase. Supply accounting and root checks remain dependent on the separate C-2 contract.
+
+### Remaining blockers / ambiguity register
+
+- D6.2: no approved genesis artifact, commitment preimage, network-ID derivation or activation. Treat both as independently supplied opaque 32-byte context inputs ONLY for synthetic tests. A future derivation must be acyclic (genesis commitment must not depend on a network ID that itself depends on that commitment); prove this with a dependency graph and vectors before freeze. No claim that a deployed V3 identity is defined.
+- F and M: positive F and active M are parameters; numeric values, parameter activation, M bounds and whether M may be zero require owner approval. Reject invalid configuration before transaction validation; never use local defaults. Test F=7 is not a network value.
+- Proposed nonce initialization, timestamp policy, duplicate-history scope, binary envelope/dispatch and error precedence are not approved. Define coinbase encoding/identity, reward exhaustion edge, resource limits and header commitment in their own contracts. V3 transaction format alone cannot resolve them.
+- Arithmetic uses mathematical integers with explicit uint64 bounds; never wrap or use floating point. For self-transfer check full amount+F+M first, then subtract only F from the single account and increment nonce once; do not credit the amount twice. For distinct accounts check debit and credit before committing either. Receiving does not increment nonce. Check amount+F+M in that left-to-right order; any overflow rejects. M invariant applies to all accounts, including newly created accounts. Whether active supply bounds constrain intermediate totals beyond uint64 remains to be specified.
+- Literal signed negative vectors, independent full client execution, Termux execution and complete cross-version envelope fixtures remain NOT VERIFIED. The error table is a proposed oracle, not a claim that those vectors were executed. No native compilation is required by this format; production crypto implementation availability on Termux remains unverified.
+- No closure of A-23/A-24, no D6.2 approval, no merge, no Build 2B authorization.
