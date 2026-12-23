@@ -288,3 +288,7 @@ testable; - **Partial:** behavior exists but is not
 production-complete; - **Undefined:** no protocol rule exists and
 implementation must not invent one; - **Protocol change required:**
 changing it would require an ADR and compatibility decision.
+
+## Founder-selected future V3 direction — current-gap distinction
+
+The statements above that current V2 has no production fee field and that the current block header has no consensus state-root field remain factual descriptions of the existing implementation baseline. They do not mean the founder has left future V3 direction undecided. The founder has selected D6.1 (V3 header commitment to authenticated account and monetary state) and A-23 (exact signed F>0), with miner fee destination and A-22/A-24 requirements. These are not implemented by this record. See `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`. Current V1/V2 behavior remains unchanged; specification and verification remain open.
