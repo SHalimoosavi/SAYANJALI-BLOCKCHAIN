@@ -20,7 +20,7 @@ No interface is modified in Build 2A.
 ## B2-2. Ordered implementation/test plan
 
 1. Preserve and freeze Build 2A SMT vectors.
-2. Record owner decisions for D1-D7.
+2. Complete and independently verify specifications for the already-locked D1-D7 directions; obtain final founder confirmation for provisional D6.2.
 3. Define V3 state model and account lifecycle semantics.
 4. Implement the selected authenticated SMT in an isolated verification layer.
 5. Cross-check production SMT against the frozen Python/Go vectors.
@@ -123,7 +123,7 @@ Until a run is executed, each metric is **NOT MEASURED**.
 
 ## Build 2B exit gate
 
-Build 2B cannot be considered complete until owner decisions D1-D7 are recorded, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
+Build 2B cannot be considered complete until specifications for locked D1-D7 are complete and independently verified; D6.2 has final founder confirmation, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
 
 ## Founder decision update
 
