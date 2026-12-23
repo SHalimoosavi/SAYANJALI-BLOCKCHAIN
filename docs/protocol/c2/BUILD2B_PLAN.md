@@ -32,7 +32,7 @@ No interface is modified in Build 2A.
 11. Activate the V3 authenticated state root only after the above suites pass.
 12. Preserve V1/V2 legacy state-root bytes exactly.
 13. Add the owner-selected minimum-account-balance rule.
-14. Integrate the owner-approved H-2 fee mechanism separately; do not conflate it with account creation.
+14. Implement the locked A-23 exact signed fee F>0 and miner destination, including A-22 exhaustion/fee-only rules and D2 minimum-M account constraints; do not conflate fees with account creation.
 15. Run large-state persistence/restart tests.
 16. Run corruption, deep-reorg, compatibility, and performance evidence suites.
 17. Run Ubuntu CI with Go 1.27.1 as the authoritative implementation gate.
