@@ -98,9 +98,9 @@ Current PoW blocks remain historical/reference data. The production block model 
 
 Block header serialization, transaction root, state root, receipt root, parent linkage, validator-set transition, commit certificate, invalid evidence, timestamp boundaries, and block-size boundaries.
 
-## 16. Open questions
+## 16. Remaining production-block specification questions
 
-Exact root algorithms, proof formats, block-size limit, hash domain, evidence encoding, metadata fields, and state snapshot format are **TBD — requires protocol/security/runtime review**.
+The V3 state-root header commitment is selected by D6.1, but exact root envelope, field encoding, hash domain, proof format, block-size limit, evidence encoding, metadata fields and snapshot format remain NEEDS SPECIFICATION. V1/V2 header bytes remain unchanged. D6.2 remains PROVISIONAL.
 
 ## 17. Review checklist
 
@@ -108,3 +108,7 @@ Exact root algorithms, proof formats, block-size limit, hash domain, evidence en
 - [ ] State root is specified but not claimed implemented.
 - [ ] Commit certificate is proposed, not shipped.
 - [ ] No numerical production block limit is silently chosen.
+
+## Founder-selected V3 header commitment (specification remains open)
+
+D6.1 selects a V3 header commitment to the authenticated state root, including account state and `GenesisSupply`, `MiningIssued`, and `Supply`. This is a future V3 requirement, not a statement that the current header or V3 constructor implements it. Exact field placement, canonical header serialization, hash preimage, root envelope, validation order and activation boundary remain **NEEDS SPECIFICATION**. V1/V2 header serialization and hashes remain unchanged. D6.2 new V3 genesis remains provisional.

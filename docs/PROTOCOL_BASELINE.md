@@ -312,3 +312,7 @@ be invented during Go migration:
 -   network-version negotiation semantics
 -   snapshot format
 -   mainnet validator/consensus upgrade rules
+
+## Baseline-versus-future-V3 clarification
+
+This file records current historical implementation behavior, not the newly selected V3/C-2 protocol. Its current-rule statements (including exactly one coinbase per non-genesis block, current subsidy-only coinbase, current lack of a state-root header field, and current fee-free transaction behavior) remain baseline facts and must not be presented as the future V3 contract. The founder has selected A-22 fee-only blocks after subsidy exhaustion with at least one valid ordinary transaction, A-23 exact signed F>0, miner fee destination, and D6.1 V3 state/supply commitment. Those V3 changes are not implemented. V1/V2 remain unchanged. D6.2 new V3 genesis remains provisional. See `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`.

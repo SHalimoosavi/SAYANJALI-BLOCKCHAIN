@@ -20,7 +20,7 @@ No interface is modified in Build 2A.
 ## B2-2. Ordered implementation/test plan
 
 1. Preserve and freeze Build 2A SMT vectors.
-2. Record owner decisions for D1-D7.
+2. Complete and independently verify specifications for the already-locked D1-D7 directions; obtain final founder confirmation for provisional D6.2.
 3. Define V3 state model and account lifecycle semantics.
 4. Implement the selected authenticated SMT in an isolated verification layer.
 5. Cross-check production SMT against the frozen Python/Go vectors.
@@ -32,7 +32,7 @@ No interface is modified in Build 2A.
 11. Activate the V3 authenticated state root only after the above suites pass.
 12. Preserve V1/V2 legacy state-root bytes exactly.
 13. Add the owner-selected minimum-account-balance rule.
-14. Integrate the owner-approved H-2 fee mechanism separately; do not conflate it with account creation.
+14. Implement the locked A-23 exact signed fee F>0 and miner destination, including A-22 exhaustion/fee-only rules and D2 minimum-M account constraints; do not conflate fees with account creation.
 15. Run large-state persistence/restart tests.
 16. Run corruption, deep-reorg, compatibility, and performance evidence suites.
 17. Run Ubuntu CI with Go 1.27.1 as the authoritative implementation gate.
@@ -123,4 +123,10 @@ Until a run is executed, each metric is **NOT MEASURED**.
 
 ## Build 2B exit gate
 
-Build 2B cannot be considered complete until owner decisions D1-D7 are recorded, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
+Build 2B cannot be considered complete until specifications for locked D1-D7 are complete and independently verified; D6.2 has final founder confirmation, the frozen vector suite remains unchanged, large-state restart tests pass, corruption coverage is exhaustive by byte offset, deep reorg equals clean replay, V1/V2 compatibility is byte-for-byte verified, and Ubuntu Go 1.27.1 CI supplies authoritative evidence.
+
+## Founder decision update
+
+The founder decisions are locked in `FOUNDER_DECISION_RECONCILIATION.md`. Replace the earlier plan step “record owner decisions for D1-D7” with “complete and independently verify the specifications for the locked D1-D7 directions; obtain explicit final confirmation for provisional D6.2.” D1 prohibits deletion/closure; D2 requires every account to remain at least M. D3 is a plain 256-level SMT; D4 is per-block deltas+undo with checkpoint/genesis replay; D5 is one atomic logical journal record per block; D6.1 commits authenticated account and supply state in the V3 header. D7 requires M/F and resource-limit benchmarking before numeric selection.
+
+Implement fee-to-miner accounting and A-22/A-23/A-24 only after their exact V3 transaction, coinbase, supply, signing and identity specifications are complete. Include a miner-originated transaction that recovers its fee in coinbase in the economic threat model; do not treat fees as a guaranteed spam/security barrier. This documentation update does not authorize Build 2B or change the sequence into implementation approval.

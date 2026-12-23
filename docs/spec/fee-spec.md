@@ -35,19 +35,19 @@ The mempool MUST NOT be consensus state. Block proposers MAY choose among valid 
 
 Nodes SHOULD evict stale, expired, underpriced, conflicting, or resource-exhausting transactions according to bounded local policy. Consensus MUST NOT depend on the exact contents of any node's mempool.
 
-## 5. Fee market
+## 5. Historical fee-market alternatives (superseded for V3)
 
-A production fee market MAY use a base-fee plus priority mechanism. Any formula, adjustment speed, target utilization, and minimum fee are **TBD — requires governance/economic review**.
+The founder selected a fixed exact V3 protocol fee F>0, encoded and signed in each V3 transaction. Dynamic base-fee/priority alternatives are historical exploration and are not the selected V3 direction. F remains parameterized pending benchmark and economic analysis.
 
-## 6. Fee burn
+## 6. Fee burn (not selected)
 
 Fee burn is not selected as final. If burn is adopted, the burned amount MUST be removed from spendable supply deterministically and MUST be represented in issuance/supply accounting.
 
 **Fee burn percentage: TBD — requires governance and economic review.**
 
-## 7. Anti-spam and state bloat
+## 7. Resource limits and state bloat
 
-Controls SHOULD include transaction size limits, gas/resource limits, bounded event output, per-account nonce ordering, mempool limits, peer rate limits, and minimum fee policy. Exact limits are TBD.
+Deterministic consensus limits are required for block bytes, transaction count/size, state mutations, validation CPU/memory and propagation. A miner can originate its own valid transaction to satisfy A-22 and recover F in coinbase; therefore fees alone do not guarantee spam deterrence or security income. Numeric limits and miner economics must be benchmarked.
 
 ## 8. Example only
 
@@ -96,3 +96,11 @@ Fee fields, gas model, minimum gas price, fee-market algorithm, priority semanti
 - [ ] No final burn percentage.
 - [ ] Current V2 absence of fees is documented.
 - [ ] Mempool policy is separated from consensus validity.
+
+## Founder-selected V3 fee direction (specification remains open)
+
+For V3, the fee is an exact protocol parameter F, strictly greater than zero, included in the canonical transaction encoding and covered by the V3 signature and transaction identity. The validator must require the exact active F, not a user-selected fee range. F remains parameterized; no numeric value is approved. All collected fees are credited to the block miner. Fees transfer existing coins and do not increase `MiningIssued` or `Supply`. The V3 coinbase credit is subsidy R plus valid transaction fees T, applied after ordinary transactions.
+
+After subsidy exhaustion, fee-only blocks are allowed only if at least one valid ordinary transaction is included. A miner may originate its own valid transaction to meet this condition and recover the fee through coinbase. This means fees alone are not a guaranteed anti-spam mechanism or security budget. Do not make that claim. Deterministic limits on block bytes, transaction count/size, state mutations, validation memory/CPU and propagation are required; miner economics and fee-recycling attack costs must be evaluated before F is selected.
+
+This section records selected direction only. Exact integer representation, signing/identity preimages, fee affordability, transaction failure atomicity, coinbase validation, account minimum-M interaction, exhaustion transition and resource caps remain **NEEDS SPECIFICATION**. Current V2 remains fee-free and unchanged.

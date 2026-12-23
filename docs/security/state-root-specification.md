@@ -64,3 +64,7 @@ Historical V1/V2 block hashes and historical Merkle roots remain unchanged. The 
 ## Cross-language contract
 
 `blockchain/state_root.py` implements the same root serialization for the Python reference. Deterministic vectors and differential verification are required before the state root can be treated as a consensus commitment.
+
+## V3 decision boundary
+
+This document remains the Phase 9.5 legacy state-root specification. Its statement that the state root is not inserted into the historical block header remains true for the existing V1/V2 baseline. The founder has separately selected D6.1 for future V3: the V3 header must commit to an authenticated state root covering account state and `GenesisSupply`, `MiningIssued`, and `Supply`. The production tree is a plain 256-level SMT (D3). This future contract is not implemented here; exact V3 serialization, root envelope, proofs and activation remain open. D6.2 new V3 genesis remains provisional. See `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`.

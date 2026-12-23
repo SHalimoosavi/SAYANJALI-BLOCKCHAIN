@@ -36,7 +36,7 @@ The generator was executed twice. Both generated files produced the same SHA-256
 
 ## Cryptographic encoding
 
-This is an independent Build 2A candidate/reference encoding. It is not production activation.
+This is an independent Build 2A candidate/reference encoding. It is not production activation or a complete economic/state-transition fixture. These generic cryptographic fixtures do not establish that their account balances satisfy D2 minimum M; production V3 acceptance fixtures must validate the M invariant separately.
 
 ### Address and key
 
@@ -102,9 +102,9 @@ The vector file contains all **257** hashes from level 256 through level 0.
 - A sequential operation on the same address is an update.
 - Static account sets must not contain duplicate addresses.
 
-### Delete
+### Generic SMT delete primitive — not an allowed V3 account transition
 
-Deletion removes the keyed leaf. Its path is reconstructed with the corresponding empty-subtree hashes.
+The candidate vector format exercises a generic tree delete primitive by removing a keyed leaf and reconstructing its path with empty-subtree hashes. This is a cryptographic/reference-tree operation only. It does **not** authorize deleting an account from V3 consensus state. D1 is locked: production V3 state transitions must never delete account records or reset nonce history. A production state adapter must prohibit account deletion even if the generic reference SMT primitive remains in the frozen candidate vectors.
 
 ### Root
 
@@ -140,7 +140,7 @@ JSON is transport only and is never used as cryptographic input. The file is UTF
 | V4 | two accounts at opposite keyspace extremes (`0x00` and `0xFF` first key byte) |
 | V5 | insert sequence |
 | V6 | update sequence |
-| V7 | delete sequence |
+| V7 | generic SMT delete primitive (reference-tree mechanics only; prohibited as a V3 account-state transition under D1) |
 | V8 | exactly 1,000 deterministic accounts |
 | V9 | inclusion proofs, including long-prefix and extreme-key cases |
 | V10 | non-inclusion proof using empty-leaf semantics |
@@ -168,3 +168,7 @@ No random source is used.
 The Python generator does not import the repository, call Go, shell out to Go, or use third-party Python packages. The Go verifier independently implements the frozen byte encoding and SHA-256 rules and reads the committed vector file as expected-value input.
 
 The vectors are now frozen for Build 2A. Any later modification requires an explicit owner-approved amendment and a new recorded checksum.
+
+## Founder decision update
+
+The founder selected D1-D7, fee-to-miner, A-22, A-23 and A-24; see `FOUNDER_DECISION_RECONCILIATION.md`. The existing candidate vectors are not automatically complete or approved production V3 vectors. Additional vectors/specification are required for never-delete and minimum-M invariants, exact signed fee F, miner coinbase fee accounting, post-exhaustion fee-only blocks, self-originated fee recycling, V3 signing and transaction-identity domain separation, network/genesis replay rejection, header state-root commitment including supply fields, and delta/undo/journal/checkpoint recovery. Existing V1/V2 vectors must remain unchanged. No vector file is modified in this documentation-only change.

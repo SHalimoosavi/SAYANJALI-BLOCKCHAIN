@@ -1,13 +1,13 @@
 # SAYANJALI BLOCKCHAIN — Build 2B Implementation Contract
 
 **Contract status:** NOT AUTHORIZED  
-**Reason:** consensus-critical Build 2A decisions remain unresolved.
+**Reason:** founder directions are locked, but their consensus-critical specifications, verification and benchmarks remain incomplete; D6.2 is provisional.
 
 This is a conditional implementation contract. It is not an implementation and deliberately contains no unselected consensus constants.
 
 ## 1. Authorization prerequisites
 
-Build 2B may begin only when D1-D7 are explicitly decided, H-2 fee semantics are frozen, and every consensus-critical ambiguity in `PROTOCOL_AMBIGUITIES.md` is closed.
+Build 2B may begin only after complete normative specifications and independent verification for locked D1-D7/A-22-A-24, final founder confirmation of provisional D6.2, benchmarked parameters/resource limits, and closure of every consensus-critical ambiguity with evidence.
 
 The frozen vector checksum must remain:
 
@@ -21,7 +21,7 @@ The implementation must realize exactly one deterministic transition:
 
 `State[n-1] + Block[n] -> State[n]`
 
-Before coding, the final protocol must define transaction order, account creation, receiving into absent accounts, balance changes, nonce initialization/increment, minimum-balance checks, fee deduction/order, zero-value behavior, invalid transaction behavior, duplicate transaction behavior, duplicate account mutations, deletion/recreation, overflow/underflow and whole-block failure atomicity.
+Before coding, the final protocol must define transaction order, account creation, receiving into absent accounts, balance changes, nonce initialization/increment, minimum-balance checks, fee deduction/order, zero-value behavior, invalid transaction behavior, duplicate transaction behavior, duplicate account mutations, the prohibition on account deletion/closure and nonce-reset recreation, overflow/underflow and whole-block failure atomicity.
 
 A failed block must not partially publish state. Storage representation must not alter transition semantics.
 
@@ -75,10 +75,16 @@ Existing 62,600/200,000 checkpoint figures are analytical only.
 
 ## 11. Forbidden shortcuts
 
-Build 2B must not use JSON as consensus serialization, rely on map iteration order, use floating point for consensus integers, silently select D1-D7, retain the old full-state checkpoint as the C-2 journal model, retain a fixed 4 MiB single-record ceiling for valid state, skip corruption offsets, claim restart/reorg correctness without clean-replay comparison, change V1/V2 behavior for convenience, or change frozen vectors merely to fit implementation.
+Build 2B must not use JSON as consensus serialization, rely on map iteration order, use floating point for consensus integers, deviate from the locked D1-D7 directions or silently invent their missing specifications, retain the old full-state checkpoint as the C-2 journal model, retain a fixed 4 MiB single-record ceiling for valid state, skip corruption offsets, claim restart/reorg correctness without clean-replay comparison, change V1/V2 behavior for convenience, or change frozen vectors merely to fit implementation.
 
 ## 12. Governance rule
 
 If Build 2B discovers a protocol question not answered by the frozen package, implementation must stop and return the question to the owner decision register.
 
 **Build 2B is NOT AUTHORIZED by this audit.**
+
+## Founder decision reconciliation
+
+D1-D7 and A-22-A-24 are now locked as directions in `FOUNDER_DECISION_RECONCILIATION.md`; D6.2 remains provisional. References above to “owner decisions” mean the remaining specification/verification gates, not that the founder has not selected the direction. The contract remains conditional and Build 2B remains unauthorized until every required consensus-critical specification, acceptance oracle, recovery rule, compatibility condition and benchmark gate is evidenced.
+
+The selected fee destination is the block miner. Post-exhaustion fee-only blocks require at least one valid ordinary transaction. A miner-originated transaction can satisfy that rule and its fee can return in coinbase, so fees alone do not guarantee anti-spam cost or security income. Resource caps and miner-economic/security analysis are required before F is numerically selected.
