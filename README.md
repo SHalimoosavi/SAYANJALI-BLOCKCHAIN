@@ -1,17 +1,17 @@
 # SAYANJALI BLOCKCHAIN
 
-SAYANJALI BLOCKCHAIN is an experimental Layer-1 blockchain research and engineering project maintained by SAYANJALI NEXUS PRIVATE LIMITED. It is for developers studying and contributing to the Go node and Python reference implementation. It is **NOT PRODUCTION-READY** and **NOT MAINNET-READY**.
+SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development. It is not yet production-ready or mainnet-ready. The project is maintained by SAYANJALI NEXUS PRIVATE LIMITED and includes a Go node and a Python reference implementation.
 
-**Test coins have no value. Do not use real funds.**
+**NOT PRODUCTION-READY. NOT MAINNET-READY. Test coins have no value. Do not use real funds.**
 
-![SAYANJALI BLOCKCHAIN — experimental protocol engineering](assets/readme/banner.svg)
+![SAYANJALI BLOCKCHAIN — Layer-1 blockchain project](assets/readme/banner.svg)
 
 [![Production Validation](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml)
 [![Build 1 C-1 Verification](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml)
 [![Go race and coverage](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Experimental software. NOT PRODUCTION-READY. NOT MAINNET-READY. Test coins have no value.** This repository is not a wallet for real assets, a production network, or an investment product.
+> **NOT PRODUCTION-READY. NOT MAINNET-READY. Test coins have no value.** This repository is not a wallet for real assets, a production network, or an investment product.
 
 ## Start here
 
@@ -19,6 +19,21 @@ SAYANJALI BLOCKCHAIN is an experimental Layer-1 blockchain research and engineer
 - [Documentation index](docs/README.md) — architecture, protocol notes, operations and verification records.
 - [Contributing](CONTRIBUTING.md) — workflow and review expectations.
 - [Security reporting](SECURITY.md) — report vulnerabilities privately.
+
+## Vision and Principles
+
+### Vision
+
+The repository describes the long-term objective as a production-grade independent Layer-1 network supporting native transfers, staking, smart contract execution and interoperability with external chains. These are stated objectives, not claims that those capabilities are currently implemented or ready for production.
+
+### Principles
+
+- **Security:** signature verification, hash-chained blocks and authenticated difficulty are identified as core security mechanisms.
+- **Transparency:** deterministic, auditable state transitions and an open codebase.
+- **Modularity:** consensus, storage, validation and networking are separated behind interfaces.
+- **Open architecture:** use of standard cryptographic primitives and avoidance of proprietary formats.
+
+These principles summarize the repository's existing project overview and core-principles statements; they do not certify that every listed property is complete or production-ready.
 
 ## What is implemented on main
 
