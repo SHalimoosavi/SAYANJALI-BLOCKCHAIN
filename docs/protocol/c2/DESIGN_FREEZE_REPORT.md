@@ -227,7 +227,7 @@ An independent container rerun of the packaged generator under Python 3.13.5 rep
 
 At minimum: A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-18 and A-20; plus incomplete specifications and verification for the locked D1-D7 directions.
 
-## 21. Required owner decisions
+## 21. Remaining confirmation and engineering gates
 
 1. Complete and independently verify specifications for locked D1-D7 and A-22-A-24.
 2. Obtain final founder confirmation for provisional D6.2.
