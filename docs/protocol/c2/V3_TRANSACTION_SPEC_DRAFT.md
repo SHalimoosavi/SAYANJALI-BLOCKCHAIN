@@ -181,3 +181,141 @@ Block-level proposed errors after ordinary validation: BLOCK_EMPTY_AFTER_EXHAUST
 - Arithmetic uses mathematical integers with explicit uint64 bounds; never wrap or use floating point. For self-transfer check full amount+F+M first, then subtract only F from the single account and increment nonce once; do not credit the amount twice. For distinct accounts check debit and credit before committing either. Receiving does not increment nonce. Check amount+F+M in that left-to-right order; any overflow rejects. M invariant applies to all accounts, including newly created accounts. Whether active supply bounds constrain intermediate totals beyond uint64 remains to be specified.
 - Literal signed negative vectors, independent full client execution, Termux execution and complete cross-version envelope fixtures remain NOT VERIFIED. The error table is a proposed oracle, not a claim that those vectors were executed. No native compilation is required by this format; production crypto implementation availability on Termux remains unverified.
 - No closure of A-23/A-24, no D6.2 approval, no merge, no Build 2B authorization.
+
+## Founder review — choices, not selections
+
+All rules in this section are proposals only. Where earlier text states a nonce, transaction timestamp or duplicate-history rule as mandatory, read it as the candidate rule pending founder approval. No change to locked D1–D7 directions.
+
+* **Nonce:** A nonce is the sender's next spend number. Recommend start at 1, require exact equality, increment once on every accepted spend (including self-transfer), never on receipt; reject overflow. This makes gaps and replay invalid and simplifies deterministic execution. Starting at 0 is equally workable but changes genesis and fixtures. Allowing gaps would require a separate policy for skipped numbers and pending transactions; accepting old numbers permits replay unless another mechanism prevents it. D1 forbids resetting an account by deleting it. Pending-pool policy is separate.
+* **Transaction time:** Recommend signed uint64 Unix seconds as informational only, with no transaction wall-clock test; this keeps replay independent of the machine clock. It does not expire old unspent transactions. A block-relative expiry window could expire them deterministically but requires explicit past/future bounds and can reject delayed transactions. A local-clock consensus test can make nodes disagree and historical replay fail; do not use it. Existing block timestamp rules and ingress future-time checks are separate, not replaced by this proposal.
+* **Duplicate history:** Recommend reject repeated V3 IDs within the candidate block or its ancestor chain, using that branch only. On reorg remove detached IDs and add attached IDs; rebuild from verified history on restart. A transaction may appear on competing forks but not twice on one branch. Block-only checking is cheaper but relies on nonce rules for historical replay; global all-forks checking makes validity depend on arrival order. Full ancestor indexing costs storage and requires a verified recovery strategy. Decide separately whether historical V1/V2 IDs share any namespace; recommendation: V3 IDs only, with version-separated dispatch and no implicit migration. No selection recorded.
+
+## Genesis derivation — candidate dependency contract, D6.2 provisional
+
+Proposed: define A as the exact bytes of an immutable, separately versioned V3 genesis manifest, not a block header, transaction, network ID, or its own hash. The manifest must include network name, environment, consensus version, all genesis allocations and initial nonces, monetary counters, genesis timestamp, initial difficulty and all consensus parameters (including F/M and activation rules). No network ID, genesis commitment, genesis block hash, signature over derived IDs, or derived state root may be included in A. Allocation ordering, canonical manifest schema/encoding and parameter values are still OPEN; therefore no production A or genesis hash is claimed. A is an explicit byte input, not JSON reserialization of an arbitrary object.
+
+Candidate hashes: G = SHA256(ASCII("SYJ-GENESIS-V3") || 00 || U64BE(len(A)) || A); N = SHA256(ASCII("SYJ-NETWORK-V3") || 00 || G). G and N are raw 32-byte digests, not hex text; U64BE is exactly eight unsigned big-endian bytes; reject length overflow. No other inputs. Hex display is lowercase only. Derive G first, then N; transaction fields are N and G. Construct the genesis state/root and header only after these; neither may feed back into A through a derived field. If a future state leaf, header or manifest includes N or G, audit that dependency explicitly; no header hash may feed G. A state root can be independently checked against allocations, not used as an input here. Remaining blocker: the canonical manifest schema and whether any existing state-root or header code embeds network identity must be reconciled before freeze. This is not the V2 effective-network-ID algorithm.
+
+## Current-chain impact — evidence boundary
+
+A new genesis would establish a separate chain identity, initial balances, nonces and supply counters; it would not automatically transfer current holders, balances, transaction history, confirmations or mining issuance. Any migration, snapshot, claim or bridge would require a separate founder decision and specification. Existing V2 wallets/keys do not prove ownership of any particular allocation. The repository's configs/genesis/phase7-private-testnet.json contains category allocations (presale, treasury, ecosystem, liquidity, team); it is a configuration, not evidence of current live balances or beneficial ownership. configs/genesis/production.template.json has blank recipient addresses and is not a production allocation. The repository alone cannot establish deployed nodes, actual holders, current balances, whether funds have real economic use, exchange custody, or whether the current chain is only a test. Obtain an authenticated live-chain snapshot, network identity, block height/hash and founder confirmation of real use before deciding migration. No current balance or holder count is asserted.
+
+## Reproducible negative fixtures — proposed oracle
+
+Use the complete 311-byte Wire fixture above as B. All offsets are zero-based; replacement bytes below are literal hex, and bytes not explicitly replaced are copied from B. This is a lossless fixture representation, not a request to re-sign. For fee cases replace B[231:239] (half-open) and B[247:311] with the literal values below. Context: network 11 repeated 32, genesis 22 repeated 32, F=7, M=1, supply bound >=100; sender exists with balance 108 and next_nonce=1; receiver exists with balance 1 and next_nonce=1; no history. No envelope ID supplied. These cases must fail at TX_FEE, not signature, although the signatures are valid for their respective altered payloads. Test-only scalar=1, k=1; never use in production.
+
+Fee 6: fee bytes 0000000000000006
+signature:
+```
+79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179866ef79e704ef312d9e482685a6c245c2d2bbade32e70c41251105e52bcf53982
+```
+digest 1f521f9a013413260c1776e48ab6af34e55732285309b35014cf7edefc48f027
+ID e43463fc4b96c5ee249b3ce3bc920c576383fedca6a1b387858d518d3a0c6873
+
+Fee 8: fee bytes 0000000000000008
+signature:
+```
+79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817985f609c3cf76433f5df6defb0a56bfacb82d3a8f75e3a372e30e336a8db0950d0
+```
+digest e5a235bdfd87784989cd8d1ad6e4efc33ae68902dfb4ae9096c313da94477a79
+ID 91c3092f2c2f82bd672adb48fd21ca5163492a99269dc1ae7b6aafc58aa2b2fc
+
+Other literal negative mutations of B (same context):
+- B[0:1]=02: TX_VERSION.
+- B[1:33]=33 repeated 32: TX_NETWORK.
+- B[33:65]=33 repeated 32: TX_GENESIS.
+- B[65:66]=58: TX_ADDRESS (ASCII X).
+- B[151:215]=00 repeated 64: TX_KEY.
+- B[223:231]=0000000000000000: TX_AMOUNT.
+- B[247:311]=00 repeated 64: TX_SIG_ENCODING.
+- B[247:311]=00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001: TX_SIGNATURE.
+- B[239:247]=000000006553f101: TX_SIGNATURE (timestamp changed, no re-sign).
+- B truncated to 310 bytes: TX_LENGTH; B followed by 00: TX_LENGTH.
+- B unchanged, sender next_nonce=2: TX_NONCE; sender balance=107: TX_BALANCE; ID in ancestor set equal to B's ID: TX_DUPLICATE. Each case starts from fresh state.
+- B unchanged with balance 108: ACCEPT; debit 107, sender balance 1, receiver balance 101, sender next_nonce 2; fee 7 held for final coinbase, no immediate miner credit. M=1 is a fixture only.
+
+Reproduction: decode B hex above; apply exactly the specified byte slices. Hash ASCII domain including terminal 00 followed by B[0:247] with SHA-256; use secp256k1 ECDSA raw R||S, big endian, low-S, public key B[151:215]. Check the proposed error order above. For signed fee cases, verify the signature separately before applying the fee rule. The digest and ID are expected outputs, not input fields. For k=1 and private scalar 1, R=Gx and S=min((digest_integer+Gx) mod n, n-((digest_integer+Gx) mod n)); n=FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141. This transparent test construction is unsafe for real signing.
+
+## Historical replay fixtures
+
+These are literal repository fixtures, not V3 wire encodings. Feed each transaction object to its historical parser; the V3 dispatcher must reject the historical version before ordinary V3 parsing. V1 omits version (historical default 0); V2 has version 2. Do not reinterpret JSON as a 311-byte V3 transaction. These fixtures test rejection at a version-aware ingress, not a specified binary envelope: transport framing and exact dispatcher error mapping remain open. Historical validity is separate from V3 acceptance.
+
+V1 source: protocol/test-vectors/transaction.json (complete source fixture):
+```json
+{
+  "amount_base_units": 123456789,
+  "canonical_signing_message": "{\"amount_base_units\":123456789,\"receiver\":\"SYJ1111111111111111111111111111111111111111\",\"sender\":\"SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd\",\"timestamp\":1735689601.25}",
+  "canonical_signing_message_utf8_hex": "7b22616d6f756e745f626173655f756e697473223a3132333435363738392c227265636569766572223a2253594a31313131313131313131313131313131313131313131313131313131313131313131313131313131222c2273656e646572223a2253594a61663533336530323764396436636363303935386334373063323665613964393661396237366664222c2274696d657374616d70223a313733353638393630312e32357d",
+  "canonical_transaction_hash_json": "{\"amount_base_units\":123456789,\"receiver\":\"SYJ1111111111111111111111111111111111111111\",\"sender\":\"SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd\",\"sender_public_key\":\"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8\",\"signature\":\"e66e9a40bea0e745c354af08235f2d61e119f7bdfc9db8532a8c7f67138190d8197cb130b5a654f0e883fd4c6572d64d80e42e8562bd2a06c78018e3e02994c4\",\"timestamp\":1735689601.25}",
+  "canonical_transaction_hash_utf8_hex": "7b22616d6f756e745f626173655f756e697473223a3132333435363738392c227265636569766572223a2253594a31313131313131313131313131313131313131313131313131313131313131313131313131313131222c2273656e646572223a2253594a61663533336530323764396436636363303935386334373063323665613964393661396237366664222c2273656e6465725f7075626c69635f6b6579223a223739626536363765663964636262616335356130363239356365383730623037303239626663646232646365323864393539663238313562313666383137393834383361646137373236613363343635356461346662666330653131303861386664313762343438613638353534313939633437643038666662313064346238222c227369676e6174757265223a226536366539613430626561306537343563333534616630383233356632643631653131396637626466633964623835333261386337663637313338313930643831393763623133306235613635346630653838336664346336353732643634643830653432653835363262643261303663373830313865336530323939346334222c2274696d657374616d70223a313733353638393630312e32357d",
+  "curve": "SECP256k1",
+  "fixed_signature": "e66e9a40bea0e745c354af08235f2d61e119f7bdfc9db8532a8c7f67138190d8197cb130b5a654f0e883fd4c6572d64d80e42e8562bd2a06c78018e3e02994c4",
+  "private_key_hex": "0000000000000000000000000000000000000000000000000000000000000001",
+  "public_key_hex": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+  "receiver": "SYJ1111111111111111111111111111111111111111",
+  "sender": "SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd",
+  "sender_public_key": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+  "signature_generation": "not deterministic; fixed signature fixture is normative for this vector",
+  "signature_verifies": true,
+  "signing_payload": {
+    "amount_base_units": 123456789,
+    "receiver": "SYJ1111111111111111111111111111111111111111",
+    "sender": "SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd",
+    "timestamp": 1735689601.25
+  },
+  "timestamp": 1735689601.25,
+  "transaction_hash": "e59bd734b2735119c8acbc01133782aa7b80632c4ddc1252f999a8a4161caef1",
+  "transaction_hash_payload": {
+    "amount_base_units": 123456789,
+    "receiver": "SYJ1111111111111111111111111111111111111111",
+    "sender": "SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd",
+    "sender_public_key": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+    "signature": "e66e9a40bea0e745c354af08235f2d61e119f7bdfc9db8532a8c7f67138190d8197cb130b5a654f0e883fd4c6572d64d80e42e8562bd2a06c78018e3e02994c4",
+    "timestamp": 1735689601.25
+  },
+  "vector_format_version": 1
+}
+
+```
+V2 source: protocol/test-vectors/v2/primary.json (complete source fixture):
+```json
+{
+  "canonical_signing_payload": "{\"amount_base_units\":123456789,\"network_id\":\"237a1934769295c63fe47771a4996b17c3899e52f6bacf79ed7edefec90eaaf3\",\"nonce\":0,\"receiver\":\"SYJ1111111111111111111111111111111111111111\",\"sender\":\"SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd\",\"sender_public_key\":\"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8\",\"timestamp\":1735689601.25,\"version\":2}",
+  "effective_network_id": "237a1934769295c63fe47771a4996b17c3899e52f6bacf79ed7edefec90eaaf3",
+  "effective_network_id_canonical_json": "{\"consensus_protocol_version\":2,\"genesis_state_commitment\":\"36351980711cd88fe6ff134f0e4e858ee1a4572a9f44b7bde9f57213e7f1eb82\",\"historical_genesis_hash\":\"5c95d2d7b63bde94fbfcfe4c2a95850ca96e0fc649e93e545b8b32f3a9c7cc1b\",\"network_name\":\"sayanjali-syj-phase7-v1\"}",
+  "genesis_state_commitment": "36351980711cd88fe6ff134f0e4e858ee1a4572a9f44b7bde9f57213e7f1eb82",
+  "historical_genesis_hash": "5c95d2d7b63bde94fbfcfe4c2a95850ca96e0fc649e93e545b8b32f3a9c7cc1b",
+  "signature": "c70c07e257a8b5f45091dea4ec0ceee24db186e9fa3eb8ca2ed777b670e082d0540b1604a77a0da1499a5068a01c39314455d42c3d4ad5aa46d7417e6c26a0a9",
+  "signature_low_s": true,
+  "signature_verifies": true,
+  "signing_bytes_utf8_hex": "53594a2d54582d5349474e2d5632007b22616d6f756e745f626173655f756e697473223a3132333435363738392c226e6574776f726b5f6964223a2232333761313933343736393239356336336665343737373161343939366231376333383939653532663662616366373965643765646566656339306561616633222c226e6f6e6365223a302c227265636569766572223a2253594a31313131313131313131313131313131313131313131313131313131313131313131313131313131222c2273656e646572223a2253594a61663533336530323764396436636363303935386334373063323665613964393661396237366664222c2273656e6465725f7075626c69635f6b6579223a223739626536363765663964636262616335356130363239356365383730623037303239626663646232646365323864393539663238313562313666383137393834383361646137373236613363343635356461346662666330653131303861386664313762343438613638353534313939633437643038666662313064346238222c2274696d657374616d70223a313733353638393630312e32352c2276657273696f6e223a327d",
+  "signing_digest": "edbfdb74b27736cb4e1d09f9f641b8304d4c2da560e8fa1adc4b767a52574a31",
+  "signing_payload": {
+    "amount_base_units": 123456789,
+    "network_id": "237a1934769295c63fe47771a4996b17c3899e52f6bacf79ed7edefec90eaaf3",
+    "nonce": 0,
+    "receiver": "SYJ1111111111111111111111111111111111111111",
+    "sender": "SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd",
+    "sender_public_key": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+    "timestamp": 1735689601.25,
+    "version": 2
+  },
+  "transaction": {
+    "amount_base_units": 123456789,
+    "network_id": "237a1934769295c63fe47771a4996b17c3899e52f6bacf79ed7edefec90eaaf3",
+    "nonce": 0,
+    "receiver": "SYJ1111111111111111111111111111111111111111",
+    "sender": "SYJaf533e027d9d6ccc0958c470c26ea9d96a9b76fd",
+    "sender_public_key": "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8",
+    "signature": "c70c07e257a8b5f45091dea4ec0ceee24db186e9fa3eb8ca2ed777b670e082d0540b1604a77a0da1499a5068a01c39314455d42c3d4ad5aa46d7417e6c26a0a9",
+    "timestamp": 1735689601.25,
+    "tx_id": "f2d1b0239244c5c1b70805b15eba42a9e99ca32c764f17e267398136159136ac",
+    "version": 2
+  },
+  "tx_id": "f2d1b0239244c5c1b70805b15eba42a9e99ca32c764f17e267398136159136ac",
+  "wire_network_name": "syjnet-v2-237a1934769295c63fe47771a4996b17c3899e52f6bacf79ed7edefec90eaaf3"
+}
+
+```
+
+Independent reviewer procedure: construct B from the complete hex above, decode with fixed offsets and big-endian integers, compute both SHA-256 domains, verify ECDSA and sender derivation, then execute each case against fresh stated context. For historical fixtures use their transaction fields and historical canonical signing payloads; assert V3 ingress rejects rather than silently upgrading. Historical fixture timestamp 1735689601.25 is not a V3 integer timestamp. No claim of cross-client execution is made. The proposed error order, context, genesis schema and dispatch contract require founder review; A-23/A-24 remain open, D6.2 provisional, F/M parameterized. No merge or Build 2B authorization.
