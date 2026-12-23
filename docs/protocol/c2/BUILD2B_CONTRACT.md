@@ -1,7 +1,7 @@
 # SAYANJALI BLOCKCHAIN — Build 2B Implementation Contract
 
 **Contract status:** NOT AUTHORIZED  
-**Reason:** consensus-critical Build 2A decisions remain unresolved.
+**Reason:** founder directions are locked, but their consensus-critical specifications, verification and benchmarks remain incomplete; D6.2 is provisional.
 
 This is a conditional implementation contract. It is not an implementation and deliberately contains no unselected consensus constants.
 
@@ -21,7 +21,7 @@ The implementation must realize exactly one deterministic transition:
 
 `State[n-1] + Block[n] -> State[n]`
 
-Before coding, the final protocol must define transaction order, account creation, receiving into absent accounts, balance changes, nonce initialization/increment, minimum-balance checks, fee deduction/order, zero-value behavior, invalid transaction behavior, duplicate transaction behavior, duplicate account mutations, deletion/recreation, overflow/underflow and whole-block failure atomicity.
+Before coding, the final protocol must define transaction order, account creation, receiving into absent accounts, balance changes, nonce initialization/increment, minimum-balance checks, fee deduction/order, zero-value behavior, invalid transaction behavior, duplicate transaction behavior, duplicate account mutations, the prohibition on account deletion/closure and nonce-reset recreation, overflow/underflow and whole-block failure atomicity.
 
 A failed block must not partially publish state. Storage representation must not alter transition semantics.
 
