@@ -72,11 +72,11 @@ V8 has 1,000 deterministic accounts. V4 tests first-byte `0x00` and `0xFF` key p
 
 The selected semantics are recorded in `FOUNDER_DECISION_RECONCILIATION.md`. D1/D2 tests above prohibit account deletion/closure and any below-M post-state. Tests must prove account records and nonce history persist across restart/reorg and every accepted transition preserves M. The exact test oracle for creation, receiving, self-transfer, fee debit and coinbase remains **NEEDS SPECIFICATION**.
 
-D3 selects a plain 256-level SMT; proof/encoding/root details still need specification. D4/D5 select delta+undo and one atomic journal record; recovery, checkpoint and corruption test oracles remain to be specified. D6.1 selects header commitment covering authenticated account and monetary state; exact serialization remains open. D6.2 remains provisional.
+D3 selects a plain 256-level SMT; proof/encoding/root details still need specification. D4/D5 select delta+undo and one atomic journal record; recovery, checkpoint and corruption test oracles remain to be specified. D6.1 selects header commitment covering authenticated account and monetary state; exact serialization remains open. D6.2 is locked.
 
 Add future A-22 cases: subsidy exhausted + one valid ordinary transaction accepted; empty/coinbase-only block rejected; invalid transaction does not satisfy the minimum; miner-originated valid transaction is accepted only under the same rules; fee is paid to miner without increasing `MiningIssued` or `Supply`. Include self-fee-recycling in economic analysis; do not assert fee alone prevents spam. No tests or vectors are changed in this documentation-only PR.
 
 
 ## Founder decision reconciliation
 
-D1-D7, miner fee destination and A-22-A-24 directions are LOCKED; the acceptance matrix remains open until each corresponding normative specification and test oracle is complete. A locked direction is not a passing test. D6.2 remains PROVISIONAL. No acceptance item is Closed solely by the founder decision record. Include fee-recycling/self-mining, subsidy exhaustion, M invariants, network/genesis replay and V1/V2 compatibility cases. See `FOUNDER_DECISION_RECONCILIATION.md`.
+D1-D7, miner fee destination and A-22-A-24 directions are LOCKED; the acceptance matrix remains open until each corresponding normative specification and test oracle is complete. A locked direction is not a passing test. D6.2 is LOCKED. No acceptance item is Closed solely by the founder decision record. Include fee-recycling/self-mining, subsidy exhaustion, M invariants, network/genesis replay and V1/V2 compatibility cases. See `FOUNDER_DECISION_RECONCILIATION.md`.

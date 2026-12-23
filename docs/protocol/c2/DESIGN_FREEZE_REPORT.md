@@ -2,7 +2,7 @@
 
 > **Reconciliation — 23 December 2026**
 >
-> The Build 2A C-2 package was refreshed onto `main` at `1a39892e` on 23 December 2026. Zero of the 16 package files overlapped with `main` changes since merge base `95029796`, and the refresh merge applied without conflict. Toolchain policy wording is reconciled to the authoritative `go.mod` declaration: `go 1.27` with `toolchain go1.27.5`, applying to all CI including ARM64 verification. The historical October Go 1.27.1 CI result below is retained unchanged as historical evidence, not current toolchain policy. Founder directions D1–D7 and A-22–A-24 are locked; associated specifications and A-01–A-24 verification remain open. D6.2 is provisional. **Freeze status is unchanged: DESIGN NOT FROZEN — BUILD 2B BLOCKED.**
+> The Build 2A C-2 package was refreshed onto `main` at `1a39892e` on 23 December 2026. Zero of the 16 package files overlapped with `main` changes since merge base `95029796`, and the refresh merge applied without conflict. Toolchain policy wording is reconciled to the authoritative `go.mod` declaration: `go 1.27` with `toolchain go1.27.5`, applying to all CI including ARM64 verification. The historical October Go 1.27.1 CI result below is retained unchanged as historical evidence, not current toolchain policy. Founder directions D1–D7 and A-22–A-24 are locked; associated specifications and A-01–A-24 verification remain open. D6.2 is locked. **Freeze status is unchanged: DESIGN NOT FROZEN — BUILD 2B BLOCKED.**
 
 ## 1. Executive status
 
@@ -195,7 +195,7 @@ D2: LOCKED direction — specification OPEN
 D3: LOCKED direction — specification OPEN  
 D4: LOCKED direction — specification OPEN  
 D5: LOCKED direction — specification OPEN  
-D6.1: LOCKED; D6.2: PROVISIONAL  
+D6.1: LOCKED; D6.2: LOCKED  
 D7: LOCKED direction — specification/measurement OPEN
 
 ## 17. Protocol ambiguity status
@@ -230,7 +230,7 @@ At minimum: A-01, A-02, A-03, A-04, A-05, A-06, A-13, A-14, A-15, A-16, A-17, A-
 ## 21. Remaining confirmation and engineering gates
 
 1. Complete and independently verify specifications for locked D1-D7 and A-22-A-24.
-2. Obtain final founder confirmation for provisional D6.2.
+2. Complete genesis allocations, custody, identity and verification for locked D6.2.
 3. Benchmark before selecting numeric M/F and resource limits.
 4. Close consensus-critical ambiguity IDs only with normative specifications and test evidence.
 
@@ -244,7 +244,7 @@ No C-2 production implementation is authorized by this report.
 
 The founder has now locked D1-D7, fee destination and A-22-A-24. The detailed record is `FOUNDER_DECISION_RECONCILIATION.md`. The earlier D1-D7 “NOT DECIDED / PARTIAL” register in this report is historical and superseded as to selected direction. It remains accurate that the design is not frozen: exact consensus encodings, schemas, ordered transitions, proofs, journal/checkpoint/recovery contracts, activation and verification are still outstanding.
 
-D6.1 selects a V3 header commitment covering the authenticated state root and `GenesisSupply`, `MiningIssued`, `Supply`; it does not define the encoding. D6.2 new V3 genesis remains provisional. D7 numeric M/F and resource limits require benchmarks first.
+D6.1 selects a V3 header commitment covering the authenticated state root and `GenesisSupply`, `MiningIssued`, `Supply`; it does not define the encoding. D6.2 is locked: new V3 genesis, no migration; allocations and custody remain open. D7 numeric M/F and resource limits require benchmarks first.
 
 Fee destination is the miner. A-22 allows fee-only blocks after subsidy exhaustion only with at least one valid ordinary transaction. A miner may satisfy this with its own transaction and recover the fee in coinbase; fee payment therefore cannot be claimed as a standalone spam deterrent or security guarantee. Resource limits and miner economics require separate work.
 

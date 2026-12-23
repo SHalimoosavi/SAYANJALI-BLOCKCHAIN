@@ -2,7 +2,7 @@
 
 **Authority:** Founder decisions supplied by Syed Ali Hasan Moosavi.  
 **Applies to:** future V3/C-2 protocol design.  
-**Status:** founder directions LOCKED; specifications and verification OPEN; D6.2 PROVISIONAL; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.
+**Status:** founder directions LOCKED; specifications and verification OPEN; D6.2 LOCKED; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.
 
 A locked decision selects the direction only. It does not close the associated specification, prove code conformance, freeze vectors, or authorize implementation. Historical V1/V2 behavior remains unchanged.
 
@@ -16,7 +16,7 @@ A locked decision selects the direction only. It does not close the associated s
 | D4 | Per-block forward deltas plus undo; verified checkpoint replay, genesis fallback. | Delta/undo schema, branch linkage, checkpoint selection/verification, retention, replay bounds and fail-closed recovery. |
 | D5 | One atomic logical journal record per block. | Canonical record, length/checksum, parent/result linkage, fsync/durability, durable-tip publication and crash matrix. Checkpoints separately chunked. |
 | D6.1 | V3 header commits to authenticated state root covering account state and GenesisSupply, MiningIssued, Supply. | Header field and canonical bytes, root envelope, hash commitment, transition validation and activation boundary. |
-| D6.2 | New V3 genesis configuration. | **PROVISIONAL** pending explicit final founder confirmation; no genesis artifact, allocation, network identity or migration is approved. |
+| D6.2 | New V3 genesis, no migration. Founder confirms no one else holds or depends on current-chain coins. | Genesis artifact, allocations, custody, network identity and activation remain open. |
 | D7 | M and F remain parameterized; benchmark before numeric selection. | 70k/200k account and Android/Termux benchmarks, deterministic resource limits, miner economics and security analysis. |
 | Fees | Ordinary transaction fees go to block miner. | Exact fee debit/credit, ordering, overflow, coinbase and supply rules. |
 | A-22 | After subsidy exhaustion, fee-only blocks allowed only with at least one valid ordinary transaction. | Exhaustion boundary, valid transaction definition, coinbase and replay tests. |
@@ -29,7 +29,7 @@ For block subsidy R and valid ordinary transaction fees T, miner coinbase credit
 
 The exact V3 fee is F>0. Each ordinary transaction must encode F and authenticate it in both the signing payload and transaction identity. The validator requires exactly the active F. F is not numerically selected.
 
-D2 means every account after every accepted transition has balance >= M. No closure or deletion is permitted. The intended ordinary transfer affordability constraint is balance(sender) >= amount + F + M, including self-transfer; no self-transfer exemption is permitted. This does not by itself finish the transition specification: define whether self-transfer changes nonce and how amount/fee are debited and credited without violating M. An absent recipient may only be created if its resulting balance is >= M. Genesis allocations must meet M. An existing miner account must remain >= M after coinbase. A new miner account may be created only when P >= M; otherwise the block must not create a below-M account. Specify deterministic rejection/eligibility behavior and ensure no zero-balance or nonce-only account can arise.
+D2 means every account after every accepted transition has balance >= M. No closure or deletion is permitted. The intended ordinary transfer affordability constraint is balance(sender) >= amount + F + M, including self-transfer; no self-transfer exemption is permitted. Self-transfers are allowed, require amount + F + M and deduct only F; increment nonce once. New accounts have next nonce 0, first spend uses 0, then exactly +1; reject overflow. Signed transaction timestamps have no consensus expiry. Duplicate protection is sequential nonce, with no consensus transaction-ID set. V1/V2 remain unchanged. Detailed encoding and verification remain open. An absent recipient may only be created if its resulting balance is >= M. Genesis allocations must meet M. An existing miner account must remain >= M after coinbase. A new miner account may be created only when P >= M; otherwise the block must not create a below-M account. Specify deterministic rejection/eligibility behavior and ensure no zero-balance or nonce-only account can arise.
 
 After subsidy exhaustion R=0. Every such block must contain >=1 valid ordinary transaction. A block with no ordinary transaction is invalid. Since F>0, valid fee-only blocks produce fee revenue; however this is not a guaranteed economic cost to a miner.
 
@@ -95,7 +95,7 @@ Status means remaining specification/verification, not founder-decision status. 
 | A-15 | NEEDS SPECIFICATION | D5 selected; one logical atomic record bytes/durability boundary absent. | Crash at every write/fsync boundary; torn header/payload; durable tip never ahead of durable state. |
 | A-16 | NEEDS SPECIFICATION | Recovery outcomes and corruption matrix absent. | Every record byte-offset corruption; ACCEPT/IGNORE/ROLLBACK/REBUILD/HALT oracle. |
 | A-17 | NEEDS SPECIFICATION | D4 selected; branch undo/checkpoint/genesis fallback exact algorithm absent. | Shallow/deep reorg; missing undo; verified checkpoint fallback; genesis replay; compare clean replay roots. |
-| A-18 | PROVISIONAL / NEEDS FOUNDER CONFIRMATION | D6.2 new V3 genesis remains provisional. | No activation test can be normative until final decision; then genesis/network/migration/replay vectors. |
+| A-18 | NEEDS SPECIFICATION | D6.2 locked: new V3 genesis, no migration. | Genesis/network/replay vectors; allocations, custody and activation remain open. |
 | A-19 | NEEDS SPECIFICATION | D7; deterministic resource caps not selected. | Block/tx bytes, count, mutations, memory, CPU and propagation adversarial boundary tests. |
 | A-20 | NEEDS SPECIFICATION | D2 + fee/miner payout; complete state-transition economics/order absent. | Amount+F+M, self-transfer, coinbase, fee recycling, conservation, overflow and atomicity. |
 | A-21 | NEEDS SPECIFICATION | D6.1 selected; precise root boundary/header hash interaction absent. | Root coverage, header mutation, activation boundary, fork/reorg and V1/V2 compatibility. |
@@ -120,4 +120,4 @@ Status means remaining specification/verification, not founder-decision status. 
 
 This is a documentation reconciliation, not an implementation audit. The named source files and functions above were fetched on the PR branch and verified to exist. Their descriptions are limited to the code inspected. No tests, fuzzing, crash injection, independent implementation, economic simulation, performance benchmark, Android run or external security audit was performed for this change.
 
-**Final gate: DECISIONS LOCKED; SPECIFICATION/VERIFICATION OPEN; D6.2 PROVISIONAL; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.**
+**Final gate: DECISIONS LOCKED; SPECIFICATION/VERIFICATION OPEN; D6.2 LOCKED; DESIGN NOT FROZEN; BUILD 2B NOT AUTHORIZED.**

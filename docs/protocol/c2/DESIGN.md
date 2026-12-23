@@ -1,6 +1,6 @@
 # SAYANJALI BLOCKCHAIN — Build 2A C-2 Design
 
-**Founder direction status:** D1-D7, fee destination and A-22-A-24 are LOCKED as directions. **Specifications and verification remain OPEN. D6.2 remains PROVISIONAL. DESIGN NOT FROZEN. BUILD 2B NOT AUTHORIZED.**
+**Founder direction status:** D1-D7, fee destination and A-22-A-24 are LOCKED as directions. **Specifications and verification remain OPEN. D6.2 is LOCKED. DESIGN NOT FROZEN. BUILD 2B NOT AUTHORIZED.**
 
 ## Design boundary
 
@@ -12,7 +12,7 @@ Never delete account records. Preserve account identity and nonce history; no cl
 
 ## D2 — Minimum balance (LOCKED)
 
-Every account in accepted V3 state must retain at least M; no account closure. M is parameterized pending benchmarks. Creation, receiving, transfer, self-transfer, nonce, coinbase and overflow ordering remain NEEDS SPECIFICATION. No operation may leave an account below M or delete it. The intended transfer affordability rule includes amount + exact fee F + retained M, including self-transfer; the exact debit/credit algorithm must be specified before implementation.
+Every account in accepted V3 state must retain at least M; no account closure. M is parameterized pending benchmarks. The locked nonce rule is next nonce 0 for new accounts, first spend 0, then +1 with overflow rejected. Self-transfer is allowed and nets -F. Detailed creation, receiving, transfer, coinbase and overflow ordering remains NEEDS SPECIFICATION. No operation may leave an account below M or delete it. The intended transfer affordability rule includes amount + exact fee F + retained M, including self-transfer; the exact debit/credit algorithm must be specified before implementation.
 
 ## D3 — Tree shape (LOCKED)
 
@@ -32,9 +32,9 @@ One atomic logical journal record per block, containing the block, state delta a
 
 The V3 header commits to the authenticated state root covering account state and global monetary fields `GenesisSupply`, `MiningIssued`, and `Supply`. Exact field encoding, root envelope, hash preimage and activation rules remain NEEDS SPECIFICATION.
 
-### D6.2 (PROVISIONAL)
+### D6.2 (LOCKED)
 
-A new V3 genesis configuration is the provisional direction only. It is not final approval of genesis bytes, allocation, network identity, migration lineage or launch. Obtain explicit final founder confirmation before treating it as selected.
+New V3 genesis, no migration, is locked. Founder confirms no one else holds or depends on current-chain coins. Genesis bytes, allocations, custody, network identity and launch remain open.
 
 ## D7 — Parameters (LOCKED)
 
@@ -46,7 +46,7 @@ All ordinary transaction fees go to the block miner. For subsidy R and ordinary 
 
 A-22 permits fee-only blocks after subsidy exhaustion, but each must contain at least one valid ordinary transaction. A-23 requires exact protocol fee F>0 encoded in and covered by the V3 signature and transaction identity. F remains parameterized. A-24 requires distinct mandatory V3 signing and transaction-identity domains, each bound to V3 network and genesis identity/commitment. Exact domains and preimages remain NEEDS SPECIFICATION.
 
-Every ordinary transfer, including self-transfer, must preserve sender minimum M after amount and F. An absent recipient may be created only if resulting balance >=M. Coinbase is applied after ordinary transactions. An absent miner account may be created only if payout R+T >=M; an existing miner account must remain >=M. Exact invalid-block handling and nonce behavior remain NEEDS SPECIFICATION.
+Every ordinary transfer, including self-transfer, must preserve sender minimum M after amount and F. An absent recipient may be created only if resulting balance >=M. Coinbase is applied after ordinary transactions. An absent miner account may be created only if payout R+T >=M; an existing miner account must remain >=M. Exact invalid-block handling and transition ordering remain NEEDS SPECIFICATION; the nonce rule itself is locked.
 
 ### Fee recycling limitation
 
@@ -58,4 +58,4 @@ V1/V2 behavior and vectors remain unchanged. Current V2 has no fee field and rej
 
 ## Build 2B gate
 
-Do not begin Build 2B until the locked directions have complete normative schemas, canonical encodings, ordered transitions, proof/recovery rules, acceptance tests, deterministic resource bounds, V1/V2 compatibility evidence and benchmark results. D6.2 additionally requires final founder confirmation. No ambiguity is Closed merely because its direction is locked.
+Do not begin Build 2B until the locked directions have complete normative schemas, canonical encodings, ordered transitions, proof/recovery rules, acceptance tests, deterministic resource bounds, V1/V2 compatibility evidence and benchmark results. D6.2 still requires a complete genesis specification and verification. No ambiguity is Closed merely because its direction is locked.

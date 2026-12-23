@@ -52,4 +52,4 @@ Phase 9 is a specification contract, not a security certification. Independent s
 
 ## Founder-selected V3/C-2 direction
 
-The founder has locked the C-2/V3 directions recorded in `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`. This does not change the implementation status above: production V3 state SMT, header state-root commitment, signed fee F, V3 signing/identity domains, delta/undo persistence, atomic block journal and fee-only post-exhaustion blocks remain not implemented / not verified. D6.2 new V3 genesis remains provisional. Design is not frozen and Build 2B is not authorized.
+The founder has locked the C-2/V3 directions recorded in `docs/protocol/c2/FOUNDER_DECISION_RECONCILIATION.md`. This does not change the implementation status above: production V3 state SMT, header state-root commitment, signed fee F, V3 signing/identity domains, delta/undo persistence, atomic block journal and fee-only post-exhaustion blocks remain not implemented / not verified. D6.2 is locked: new V3 genesis, no migration. Genesis allocations and custody remain open. Design is not frozen and Build 2B is not authorized.

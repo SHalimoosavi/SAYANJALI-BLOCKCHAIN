@@ -100,7 +100,7 @@ Block header serialization, transaction root, state root, receipt root, parent l
 
 ## 16. Remaining production-block specification questions
 
-The V3 state-root header commitment is selected by D6.1, but exact root envelope, field encoding, hash domain, proof format, block-size limit, evidence encoding, metadata fields and snapshot format remain NEEDS SPECIFICATION. V1/V2 header bytes remain unchanged. D6.2 remains PROVISIONAL.
+The V3 state-root header commitment is selected by D6.1, but exact root envelope, field encoding, hash domain, proof format, block-size limit, evidence encoding, metadata fields and snapshot format remain NEEDS SPECIFICATION. V1/V2 header bytes remain unchanged. D6.2 is locked: new V3 genesis, no migration.
 
 ## 17. Review checklist
 
@@ -111,4 +111,4 @@ The V3 state-root header commitment is selected by D6.1, but exact root envelope
 
 ## Founder-selected V3 header commitment (specification remains open)
 
-D6.1 selects a V3 header commitment to the authenticated state root, including account state and `GenesisSupply`, `MiningIssued`, and `Supply`. This is a future V3 requirement, not a statement that the current header or V3 constructor implements it. Exact field placement, canonical header serialization, hash preimage, root envelope, validation order and activation boundary remain **NEEDS SPECIFICATION**. V1/V2 header serialization and hashes remain unchanged. D6.2 new V3 genesis remains provisional.
+D6.1 selects a V3 header commitment to the authenticated state root, including account state and `GenesisSupply`, `MiningIssued`, and `Supply`. This is a future V3 requirement, not a statement that the current header or V3 constructor implements it. Exact field placement, canonical header serialization, hash preimage, root envelope, validation order and activation boundary remain **NEEDS SPECIFICATION**. V1/V2 header serialization and hashes remain unchanged. D6.2 is locked: new V3 genesis, no migration.
