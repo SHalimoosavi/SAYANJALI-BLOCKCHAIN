@@ -63,7 +63,7 @@
 | `assets/badges/badge-status.svg` | Static badge: status: active development |
 | `assets/badges/badge-production.svg` | Static badge: production: not ready |
 | `assets/badges/badge-mainnet.svg` | Static badge: mainnet: not ready |
-| `assets/badges/badge-license.svg` | Static badge: license: MIT |
+| `assets/badges/badge-license.svg` | Static badge: license: BSL 1.1 (draft) |
 | `assets/badges/badge-languages.svg` | Static badge: code: Go and Python |
 | `assets/banners/section-architecture.svg` | Section header: Architecture |
 | `assets/banners/section-lifecycle.svg` | Section header: Transaction lifecycle |
