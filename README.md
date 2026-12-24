@@ -96,4 +96,4 @@ Do not publish vulnerabilities, credentials, private keys or wallet recovery mat
 
 ## License
 
-The repository includes an MIT license with a separate trademark notice. See [LICENSE](LICENSE) for the actual terms and scope.
+The proposed [Business Source License 1.1](LICENSE) is source-available. This draft permits independent official SYJ network nodes and provides for conversion to Apache License 2.0. Other production use requires a commercial license. Rights clearance and legal review are pending. Earlier MIT versions remain under MIT. See [license history](LICENSE-HISTORY.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [trademarks](TRADEMARKS.md).
