@@ -6,7 +6,7 @@
 SAYANJALI BLOCKCHAIN is an actively developed Layer-1 project with a Go node, Python reference implementation and dashboard. It is not production-ready or mainnet-ready. V3 design proposals are not all implemented. See the version matrix and current code for scope.
 
 ## Ownership and history
-The root LICENSE identifies SAYANJALI NEXUS PRIVATE LIMITED and limits its MIT grant to MVP source code, excluding names and logos. This is not proof of title to every file. The main-history API returned 392 commits: author names Syed Ali Hasan Moosavi (386), SHalimoosavi (1), MANayab (5). No Co-authored-by trailers were found in those commit messages; this does not prove absence of other contributors. MANayab authored merged PR #17 (SQLite explorer persistence), head 85adf0072683f71744d1ad93852b19e18dda75e1. Obtain the contributor's written authorization for the intended new terms or exclude/retain the original licensing for their contributions after counsel review. Commit identities are not proof of ownership.
+The root LICENSE identifies SAYANJALI NEXUS PRIVATE LIMITED and limits its MIT grant to MVP source code, excluding names and logos. This is not proof of title to every file. The main-history API returned 392 commits: author names Syed Ali Hasan Moosavi (386), SHalimoosavi (1), MANayab (5). No Co-authored-by trailers were found in those commit messages; this does not prove absence of other contributors. MANayab authored merged PR #17 (SQLite explorer persistence), head 85adf0072683f71744d1ad93852b19e18dda75e1. MANayab permission has NOT been obtained. This is a merge blocker: obtain and verify signed authorization for the intended new terms, or have counsel approve exclusion/retention of original licensing for those contributions before merge. Commit identities are not proof of ownership.
 
 Prefer the company as holder of rights it actually owns, with founder credit separately. Obtain signed founder-to-company assignment covering existing works, rights, territory, duration, consideration and future work as appropriate under applicable law; verify employment, contractor and contributor agreements and board authority. Do not assert company ownership of unassigned work. Review AI-generated material, tool terms, human authorship and third-party provenance with counsel. No assumption that AI output is exclusively owned.
 
@@ -81,7 +81,7 @@ All refs, tags, releases, forks, package distribution, exact surviving lines, th
 
 ## Owner decision and draft transition
 
-Owner selects BSL 1.1, Option B, company licensor, four years per version, Apache 2.0. Owner reports MANayab signed permission. Record this as owner-reported; obtain and retain the executed instrument and verify scope and authority with counsel before merge. No document was inspected. Do not assume third-party rights are covered.
+Owner selects BSL 1.1, Option B, company licensor, four years per version, Apache 2.0. MANayab permission has NOT been obtained. This is a merge blocker. Obtain and retain signed authorization and verify scope and authority with counsel before merge, or obtain counsel approval for a documented alternative that preserves existing rights. No document was inspected. Do not assume third-party rights are covered.
 
 Draft LICENSE and notices are prepared for review, not an authorization to relicense third-party material. No program logic changed. The historical MIT license is preserved in docs/licenses/MIT-historical.txt. The final MIT commit remains to be determined at transition.
 
@@ -114,3 +114,7 @@ Option B permits independent official-network node operation, including validati
 ## Post-PR #64 reconciliation
 
 PR #64 is merged. Its visual asset package is now part of the main baseline. The new assets, generator, fonts and source materials require provenance review; the merge does not establish ownership or permission to relicense them. The README visual layout and readiness warnings are retained in this draft. No legal clearance is implied. The historical MIT grant remains effective for previously distributed copies. Record the last MIT and first BSL publication only at an approved transition.
+
+### Merge blocker — contributor authorization
+
+MANayab permission: NOT OBTAINED. Do not merge the BSL transition until signed authorization is obtained and verified, or counsel approves a documented alternative for the affected contributions. Historical MIT rights remain intact.
