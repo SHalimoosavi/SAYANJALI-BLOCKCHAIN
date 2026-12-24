@@ -6,12 +6,10 @@
 
 SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development, maintained by SAYANJALI NEXUS PRIVATE LIMITED, with a Go node and a Python reference implementation.
 
-<p>
 [![Production Validation](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml)
 [![Build 1 C-1 Verification](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml)
 [![Go race and coverage](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-</p>
 
 > **NOT PRODUCTION-READY. NOT MAINNET-READY.**
 >
