@@ -36,3 +36,44 @@ Full per-file source/header and copied-code review, dependency licence texts at 
 
 ## Questions for owner and counsel
 Who owns pre-incorporation work and has it been assigned? Was MANayab's contribution covered by a signed agreement? Should independent operators and commercial node providers run freely? Is commercial licensing a goal, and for which services? Which jurisdiction and contributor agreement should govern? Review Indian copyright assignment formalities, AI-assisted work, trademark ownership and registration status, patent rights, and historic MIT grants. Do not implement until owner approval and legal clearance.
+
+
+## Owner direction and audit progress
+
+Owner requests BSL 1.1 for future production control, company as licensor subject to signed assignments, and founder attribution. No assignment or contributor permission is presumed. Do not change the licence until the outstanding audit is complete and counsel clears it.
+
+### MANayab commit inventory (GitHub author search; main-indexed results)
+
+- 9b1141b5e566cc2c38acfc95acd18d141f2f7fa9 — initial SQLite persistence; go.mod, go.sum, internal/explorer/model/model.go, internal/explorer/repository/repository.go, internal/explorer/repository/repository_test.go, internal/explorer/schema/001_initial.sql, internal/explorer/schema/migrations.go.
+- be601b62e5bec425dc80756d8c90f7d0f9239326 — internal/explorer/repository/repository.go (remove impossible length checks).
+- db42e7e7dd1b784c47c88f6bc37bfb0c8b1fab47 — internal/explorer/repository/repository.go (affected address lookup).
+- 87b42368dae504148b2ac72593600592a339621b — internal/explorer/repository/repository_test.go.
+- 85adf0072683f71744d1ad93852b19e18dda75e1 — internal/explorer/repository/repository_test.go.
+
+The initial commit created all five listed internal/explorer files. Subsequent commits modify repository and test files. These are provenance candidates, not a line-by-line attribution of the current tree. Later edits, copied lines, all-ref author identities and surviving lines require blame/diff verification. Do not infer permission from a merge or from GitHub author metadata.
+
+### BSL 1.1 legal parameters (proposal only)
+
+MariaDB's official text and adopting FAQ permit an additional use grant that expands rights, and a GPL-compatible change licence. Apache License 2.0 is GPLv3-compatible (not GPLv2-compatible); confirm exact choice with counsel. The BSL text must otherwise remain unchanged. Conversion occurs on the earlier of the Change Date and the fourth anniversary of first publicly available distribution under BSL of that version. Maintain a version publication register. This is source-available, not open source before conversion. Existing MIT grants remain effective for previously distributed MIT copies.
+
+Sources: https://mariadb.com/bsl11/ and https://mariadb.com/bsl-faq-adopting/ .
+
+### Additional Use Grant alternatives — legal review required
+
+A: You may use the Licensed Work for development, testing, evaluation and operation of non-production nodes. Production use requires a separate commercial license from the Licensor.
+
+B: You may use the Licensed Work for development, testing, evaluation and operation of non-production nodes, and independently operate nodes on the official SYJ network, including validation and propagation. Other production use requires a separate commercial license from the Licensor.
+
+These are proposals, not operative grants. Define official network, hosted services, paid RPC, custodial services, network identification and forks with counsel. B intentionally permits commercial operators to run qualifying nodes; do not imply all commercial node operation requires payment.
+
+### Draft contributor permission request — counsel review, not executed
+
+Dear contributor, SAYANJALI NEXUS PRIVATE LIMITED is reviewing the licensing of SAYANJALI BLOCKCHAIN. Please identify the contributions you own and any employer or third-party rights. We request a signed agreement permitting the company to reproduce, modify, distribute and license the identified contributions under BSL 1.1 and separately negotiated commercial terms, with attribution and existing MIT grants preserved. Please confirm whether you are authorized to grant these rights. No permission is assumed until a written agreement is signed. Counsel will prepare the final instrument.
+
+### Draft founder assignment — counsel review, not executed
+
+I, Syed Ali Hasan Moosavi, assign to SAYANJALI NEXUS PRIVATE LIMITED the copyright and associated rights that I own in the works specifically identified in the attached schedule, including rights to reproduce, adapt, distribute, communicate and license those works, worldwide for the full copyright term, subject to existing third-party rights and prior MIT grants. The parties shall specify consideration, effective date, identified works and any future-work arrangements in the executed instrument. Founder and author attribution is to be preserved where agreed. This draft does not transfer rights not owned by the assignor. Counsel must review applicable law, including Indian assignment formalities, consideration, duration, territory and non-exercise provisions, and company authorization before signature.
+
+### Remaining clearance
+
+All refs, tags, releases, forks, package distribution, exact surviving lines, third-party source and asset provenance, and exact dependency licence texts remain unverified. No license change has been made. Last MIT commit must be recorded at actual transition, not guessed. Block merge pending signed assignments, third-party permissions, grant choice and legal review.
