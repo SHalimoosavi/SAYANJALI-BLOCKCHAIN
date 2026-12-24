@@ -1,10 +1,13 @@
-import os,io,math,base64,shutil,subprocess,zipfile,glob,re,collections,xml.dom.minidom
+import os,io,math,base64,shutil,subprocess,zipfile,glob,re,collections,xml.dom.minidom,tempfile
+from pathlib import Path
 from xml.sax.saxutils import escape
 import cairosvg
 from PIL import Image
-R='/home/claude/out/SAYANJALI-BLOCKCHAIN-ASSETS'
-LOGO='/mnt/user-data/uploads/29237.jpg'
-shutil.rmtree(R,ignore_errors=True)
+# Generate into a new temporary directory; never delete the checked-in package.
+PACKAGE = Path(__file__).resolve().parents[1]
+LOGO = str(PACKAGE / 'assets/logo/sayanjali-nexus-logo-original.jpg')
+R = os.path.join(tempfile.mkdtemp(prefix='sayanjali-assets-'), 'SAYANJALI-BLOCKCHAIN-ASSETS')
+os.makedirs(R, exist_ok=True)
 BG,BG2,PANEL,GOLD,WHITE,GREY,CYAN='#08112A','#10204A','#132248','#D4A84B','#F4F7FB','#A7B4CC','#57C7E3'
 FONT="Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 CAT=[]
@@ -196,7 +199,7 @@ write('VALIDATION_REPORT.md','placeholder')
 allf=[f for f in glob.glob(R+'/**/*',recursive=True) if os.path.isfile(f)]
 c=collections.Counter(f.rsplit('.',1)[-1] for f in allf)
 write('VALIDATION_REPORT.md',f'# Validation report\n\n## Totals\n\nFiles: {len(allf)}. '+', '.join(f'{k}: {v}' for k,v in sorted(c.items()))+f'.\nSVG count includes editable copies in `source/svg/`.\n\n## Results\n\n- Missing catalog targets: {len(miss)}.\n- Broken image paths in integration guide: {len(refs)}.\n- Byte-identical duplicate PNG/GIF files: {sum(v-1 for v in h.values())}.\n- Logo copy identical to the upload: {open(LOGO,"rb").read()==open(P("assets/logo/sayanjali-nexus-logo-original.jpg"),"rb").read()}.\n- {mm}\n- '+'\n'.join(res)+'\n\n## Known limitations\n\n- The supplied logo is a 100×100 JPEG with a white background. A vector or high-resolution transparent original would improve the banners and social preview.\n- SVG text uses system fonts, so widths vary slightly; PNGs were rendered with Inter.\n- Wide diagrams have small text on phones; use `architecture-mobile`.\n- Not tested on GitHub itself. Project tests were not run, so no test status is claimed.\n- Banners embed the logo as base64 raster data.\n')
-z=shutil.make_archive('/mnt/user-data/outputs/SAYANJALI-BLOCKCHAIN-ASSETS','zip','/home/claude/out','SAYANJALI-BLOCKCHAIN-ASSETS')
-assert zipfile.ZipFile(z).testzip() is None
-x='/tmp/x';shutil.rmtree(x,ignore_errors=True);zipfile.ZipFile(z).extractall(x)
-print(dict(c),len(allf),len(CAT),miss,refs,bad,os.path.getsize(z)//1024,'KB; extracted',sum(len(f) for _,_,f in os.walk(x)))
+z=shutil.make_archive(os.path.join(os.path.dirname(R),'SAYANJALI-BLOCKCHAIN-ASSETS'),'zip',os.path.dirname(R),os.path.basename(R))
+with zipfile.ZipFile(z) as archive:
+    assert archive.testzip() is None
+print(dict(c),len(allf),len(CAT),miss,refs,bad,os.path.getsize(z)//1024,'KB; output:',z)
