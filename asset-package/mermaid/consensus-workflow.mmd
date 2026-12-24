@@ -1,0 +1,7 @@
+%% Proof-of-work mining
+flowchart TD
+  A[Required difficulty] --> B[Assemble block]
+  B --> C[Try a nonce]
+  C --> D{Hash meets difficulty?}
+  D -->|no| C
+  D -->|yes| E[Validate and accept]

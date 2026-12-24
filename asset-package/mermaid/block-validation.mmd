@@ -1,0 +1,12 @@
+%% Block validation; a failure at any check rejects
+flowchart TD
+  A[Candidate block] --> B{Index and parent hash}
+  B --> C{Timestamp rules}
+  C --> D{Issuance remains}
+  D --> E{Difficulty and proof of work}
+  E --> F{Transactions and state}
+  F -->|all pass| G[Persist]
+  G --> H{More accumulated work?}
+  H -->|yes| I[New active tip]
+  H -->|no| J[Kept as side branch]
+  F -->|any check fails| X[Reject]

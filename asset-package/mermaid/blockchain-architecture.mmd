@@ -1,0 +1,11 @@
+%% Go architecture; dashed node is design only
+flowchart TB
+  CLI["cmd/syjd"] --> NODE["internal/node"]
+  NODE --> P2P["internal/p2pnode"]
+  NODE --> MP["internal/mempool"]
+  NODE --> CH["internal/chain"]
+  CH --> CON["internal/consensus"]
+  CH --> ST["internal/state"]
+  CH --> DB["internal/storage"]
+  PROP["Proposed only: Cosmos SDK + CometBFT"]:::proposed
+  classDef proposed stroke-dasharray: 5 5

@@ -1,6 +1,6 @@
 # Licensing audit — preliminary, owner review required
 
-**Status: incomplete; no licence change authorized.** This is a preliminary assessment, not legal advice or a clearance opinion. Do not relicense until ownership and dependency review is complete. Base: main at 080268eb (verify full SHA in branch history). PR #64 is separate and remains draft.
+**Status: incomplete; no licence change authorized.** This is a preliminary assessment, not legal advice or a clearance opinion. Do not relicense until ownership and dependency review is complete. Base: main at 080268eb (verify full SHA in branch history). PR #64 has since merged into main at b4f8944a7ae194ea68185501810e9770e91578b0.
 
 ## Project
 SAYANJALI BLOCKCHAIN is an actively developed Layer-1 project with a Go node, Python reference implementation and dashboard. It is not production-ready or mainnet-ready. V3 design proposals are not all implemented. See the version matrix and current code for scope.
@@ -87,7 +87,7 @@ Draft LICENSE and notices are prepared for review, not an authorization to relic
 
 ## Distribution inventory (GitHub API)
 
-At review, main was 080268eb2ad7baaf2d6f019366e9d8f8d5237d47. The tags endpoint returned these refs (object SHAs, not necessarily peeled commits):
+At the original inventory, main was 080268eb2ad7baaf2d6f019366e9d8f8d5237d47; PR #64 subsequently merged at b4f8944a7ae194ea68185501810e9770e91578b0. Inventory is historical and must be refreshed before transition. The tags endpoint returned these refs (object SHAs, not necessarily peeled commits):
 - v0.1.0-mvp df0a7f3c11b1ae34cc35cb1e7b909f314c102ad0
 - v0.2.0 d2af9ceab63d51bbf7d4700a46ed91d05a8244d6
 - v0.2.1 cb59b002cc7c668769cfbdecd7bb373760623917
@@ -110,3 +110,7 @@ Go indirect modules in go.mod: go-humanize, uuid, go-isatty, go-strftime, bigfft
 ## Grant scope
 
 Option B permits independent official-network node operation, including validation and propagation, even where that operation is production use. Other production uses require a commercial license. Counsel should define official network, hosted RPC, custodial services, forks and mixed-use deployments before publication. No network is represented as production-ready by this grant.
+
+## Post-PR #64 reconciliation
+
+PR #64 is merged. Its visual asset package is now part of the main baseline. The new assets, generator, fonts and source materials require provenance review; the merge does not establish ownership or permission to relicense them. The README visual layout and readiness warnings are retained in this draft. No legal clearance is implied. The historical MIT grant remains effective for previously distributed copies. Record the last MIT and first BSL publication only at an approved transition.
