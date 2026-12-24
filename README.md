@@ -157,6 +157,9 @@ Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not publ
 
 The [MIT License](LICENSE) covers the MVP source code as described in that file. It does not grant rights to the SAYANJALI, SYJ Token or SAYANJALI NEXUS names, logos or trademarks.
 
+
+[![Shiphue Discovery Score](https://shiphue.com/api/badge/sayanjali-blockchain.svg)](https://shiphue.com/projects/sayanjali-blockchain?ref=badge)
+
 ---
 
 **SAYANJALI NEXUS PRIVATE LIMITED**  
