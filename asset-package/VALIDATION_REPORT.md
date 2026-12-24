@@ -57,3 +57,11 @@ SVG count includes editable copies in `source/svg/`.
 - Wide diagrams have small text on phones; use `architecture-mobile`.
 - Not tested on GitHub itself. Project tests were not run, so no test status is claimed.
 - Banners embed the logo as base64 raster data.
+
+## README integration review (PR #64)
+
+- Checked the new root README's relative file and directory references against the branch's recursive Git tree: all 41 resolved (excluding in-page anchors and external URLs).
+- Reviewed the README against the protocol version matrix, Go block header, V3 constructor and validation code, protocol constants, quickstart, license and workflow definitions. Diagrams remain simplified illustrations, not executable specifications.
+- The generator now reads the checked-in logo and writes to a fresh temporary directory. Its execution and regenerated output have not been verified in this review environment.
+- GitHub light/dark and phone-width rendering, GIF motion and Mermaid rendering on GitHub remain unverified. Earlier validation results above are from the original package generator, not rerun in this review.
+- CI results are per commit; see PR checks for current status. No passing result is asserted here.
