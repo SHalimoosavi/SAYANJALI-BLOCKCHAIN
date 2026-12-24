@@ -77,3 +77,36 @@ I, Syed Ali Hasan Moosavi, assign to SAYANJALI NEXUS PRIVATE LIMITED the copyrig
 ### Remaining clearance
 
 All refs, tags, releases, forks, package distribution, exact surviving lines, third-party source and asset provenance, and exact dependency licence texts remain unverified. No license change has been made. Last MIT commit must be recorded at actual transition, not guessed. Block merge pending signed assignments, third-party permissions, grant choice and legal review.
+
+
+## Owner decision and draft transition
+
+Owner selects BSL 1.1, Option B, company licensor, four years per version, Apache 2.0. Owner reports MANayab signed permission. Record this as owner-reported; obtain and retain the executed instrument and verify scope and authority with counsel before merge. No document was inspected. Do not assume third-party rights are covered.
+
+Draft LICENSE and notices are prepared for review, not an authorization to relicense third-party material. No program logic changed. The historical MIT license is preserved in docs/licenses/MIT-historical.txt. The final MIT commit remains to be determined at transition.
+
+## Distribution inventory (GitHub API)
+
+At review, main was 080268eb2ad7baaf2d6f019366e9d8f8d5237d47. The tags endpoint returned these refs (object SHAs, not necessarily peeled commits):
+- v0.1.0-mvp df0a7f3c11b1ae34cc35cb1e7b909f314c102ad0
+- v0.2.0 d2af9ceab63d51bbf7d4700a46ed91d05a8244d6
+- v0.2.1 cb59b002cc7c668769cfbdecd7bb373760623917
+- v0.3.0 842986cbf8d076be2da2a86cfbe2a688f416f02a
+- v0.3.1 a14b7e69830759776eec906cdf1dc039892c9907
+- v0.4.0 74fbc5d95a751c3d11b6fc4bdbb1fec82c02de9d
+- v0.9.3-security-remediation 0f288d4a8582089df2bd89103ca1bd733ee7cd32
+- v0.9.5-security-state-hardening 4271a2bdc2e8252584a7551b2b94f3d40e1260bc
+- v0.9.6-build1-c1 48643aca7d5b09814d5cf7c5c765136b3bd81c94
+- v0.9.6-build1.1-c1 c3b61d9a0a249633a98ea9c04e143e9eecd3006a
+
+Release list returned nine releases, no attached assets in returned records. GitHub source archives may still be distributed. Repository metadata reported two forks; fork listing was unavailable. Tags and releases require per-version license verification; branch listing was retrieved but full all-ref history and fork contents have not been audited. Do not interpret this inventory as proof that every historical artifact was MIT.
+
+## Dependency audit progress
+
+Go direct: secp256k1/v4 v4.4.1 (ISC, upstream module listing); modernc.org/sqlite v1.60.1 (upstream project reports BSD-3-Clause; verify exact version and bundled notices). SQLite upstream also reports embedded third-party material; inspect its version-specific LICENSE-3RD-PARTY and SBOM, not just the top-level license. Sources: https://pkg.go.dev/github.com/decred/dcrd/dcrec/secp256k1/v4@v4.4.1 and https://pkg.go.dev/modernc.org/sqlite@v1.60.1 .
+
+Go indirect modules in go.mod: go-humanize, uuid, go-isatty, go-strftime, bigfft, x/sys, modernc libc, mathutil and memory. Python direct pins are in requirements.txt; requirements.lock.txt repeats these pins and is not a complete transitive lock. Exact-version license texts, Python transitives, bundled notices, asset provenance and historical dependency graphs remain to be verified. This is not a completed audit.
+
+## Grant scope
+
+Option B permits independent official-network node operation, including validation and propagation, even where that operation is production use. Other production uses require a commercial license. Counsel should define official network, hosted RPC, custodial services, forks and mixed-use deployments before publication. No network is represented as production-ready by this grant.
