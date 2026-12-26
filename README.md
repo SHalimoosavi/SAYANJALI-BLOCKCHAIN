@@ -9,7 +9,7 @@ SAYANJALI BLOCKCHAIN is a Layer-1 blockchain project in active development, main
 [![Production Validation](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/production-validation.yml)
 [![Build 1 C-1 Verification](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/build1-c1-verification.yml)
 [![Go race and coverage](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml/badge.svg?branch=main)](https://github.com/SHalimoosavi/SAYANJALI-BLOCKCHAIN/actions/workflows/audit-go-coverage.yml)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![BSL 1.1 draft](https://img.shields.io/badge/license-BSL%201.1-blue.svg)](LICENSE)
 
 > **NOT PRODUCTION-READY. NOT MAINNET-READY.**
 >
@@ -155,8 +155,7 @@ Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not publ
 
 ## License and trademarks
 
-The [MIT License](LICENSE) covers the MVP source code as described in that file. It does not grant rights to the SAYANJALI, SYJ Token or SAYANJALI NEXUS names, logos or trademarks.
-
+The proposed [Business Source License 1.1](LICENSE) is source-available, not open source before conversion. This draft permits independent official SYJ network nodes and provides for conversion to Apache License 2.0. Other production use requires a commercial license. Rights clearance and legal review are pending. Earlier MIT versions remain under MIT. See [license history](LICENSE-HISTORY.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [trademarks](TRADEMARKS.md).
 
 [![Shiphue Discovery Score](https://shiphue.com/api/badge/sayanjali-blockchain.svg)](https://shiphue.com/projects/sayanjali-blockchain?ref=badge)
 
