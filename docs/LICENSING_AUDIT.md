@@ -193,3 +193,8 @@ Assignor signature/date: __________________
 For the company, authorized representative / authority / signature / date: __________________
 
 **Status: unsigned; not an executed assignment.** Counsel and the parties must complete the schedule and legal terms before execution.
+
+
+## External verification record — 26 December 2026
+
+See [LICENSING_VERIFICATION.md](LICENSING_VERIFICATION.md) for results reported by another assistant against commit `67773a7`, not independently rerun here. The Go checks used a temporary reduced go.mod and excluded the explorer repository; the race detector was not run. Link checks excluded package-relative documentation paths. Dependency detection was automated and requires human review. All items under **Still open** in that report remain open; this record is not legal clearance or a full test pass of the repository. No grant change is authorized.
