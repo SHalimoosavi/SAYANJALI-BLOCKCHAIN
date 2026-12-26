@@ -177,3 +177,19 @@ python -m pytest -q
 python asset-package/source/build.py
 \# Inspect exact dependency LICENSE/NOTICE files, release archives, package registries and asset source records separately.
 ```
+
+## Founder copyright assignment — final draft for counsel (UNSIGNED)
+
+**Assignor:** Syed Ali Hasan Moosavi. **Assignee:** SAYANJALI NEXUS PRIVATE LIMITED, by its duly authorized representative. Effective date and consideration: to be completed by counsel before execution.
+
+Subject to the completed and signed Schedule A, the Assignor assigns to the Assignee all copyright owned by the Assignor in the scheduled works, including the exclusive rights to reproduce, adapt, translate, distribute, communicate to the public and license or sublicense those works, in all media, worldwide, for the full remaining copyright term, subject to existing licences and third-party rights. The Assignee may enforce assigned rights to the extent permitted by law. No right not owned by the Assignor is transferred. Prior MIT grants remain unaffected. No trademark, patent, third-party or future-work rights are assigned unless expressly identified and agreed in writing.
+
+The parties will execute reasonable further instruments to give effect to this assignment. Attribution and any moral rights are subject to applicable law and the terms agreed by the parties. Counsel must settle consideration, non-exercise provisions, applicable law, execution formalities, authority and any required stamping before signature. No warranty of title beyond rights actually owned is implied by this draft.
+
+**Schedule A (to be completed before execution):** identify each work, repository, commit or file range, authorship and evidence of ownership; exclude third-party material and identify prior grants. Do not sign with an empty schedule.
+
+Assignor signature/date: __________________
+
+For the company, authorized representative / authority / signature / date: __________________
+
+**Status: unsigned; not an executed assignment.** Counsel and the parties must complete the schedule and legal terms before execution.
