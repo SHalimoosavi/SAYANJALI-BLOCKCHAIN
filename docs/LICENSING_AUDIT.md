@@ -198,3 +198,7 @@ For the company, authorized representative / authority / signature / date: _____
 ## External verification record — 26 December 2026
 
 See [LICENSING_VERIFICATION.md](LICENSING_VERIFICATION.md) for results reported by another assistant against commit `67773a7`, not independently rerun here. The Go checks used a temporary reduced go.mod and excluded the explorer repository; the race detector was not run. Link checks excluded package-relative documentation paths. Dependency detection was automated and requires human review. All items under **Still open** in that report remain open; this record is not legal clearance or a full test pass of the repository. No grant change is authorized.
+
+### Verification evidence scope
+
+The linked [verification report](LICENSING_VERIFICATION.md) was supplied by the owner and records another assistant's checks at `67773a7` on 26 December 2026, not checks rerun by this assistant. Its Go results used a temporary reduced go.mod; the explorer repository was not built or tested. The reported blame counts and MIT tags are historical evidence, not legal clearance. The report's **Still open** items remain open: five Go module licences, explorer build/test, full licence and notice texts, counsel review of certifi MPL-2.0 obligations, asset provenance, forks and published packages. No item is closed by attaching the report.
