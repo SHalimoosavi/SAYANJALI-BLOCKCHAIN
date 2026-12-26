@@ -135,9 +135,9 @@ Existing V2 vectors MUST remain reproducible. Production fee/expiry fields requi
 - maximum-size boundary;
 - malformed/unknown version.
 
-## 13. Open questions
+## 13. Remaining V3 specification questions
 
-Maximum encoded transaction size; exact expiry representation; fee/gas accounting; minimum gas price; fee burn; failed-transaction fee semantics; address versioning; signature format upgrade path; and production transaction schema version are **TBD — requires governance, economic, and security review**.
+Maximum encoded transaction size, exact expiry representation if retained, F integer width/range, V3 signing/identity preimages, network/genesis binding, fee affordability/failure semantics, address versioning, signature format and production schema remain NEEDS SPECIFICATION. The founder has selected fixed exact F>0; dynamic fee and fee-burn options are not selected. V1/V2 payloads and signatures remain unchanged.
 
 ## 14. Review checklist
 
@@ -146,3 +146,11 @@ Maximum encoded transaction size; exact expiry representation; fee/gas accountin
 - [ ] Network identity is mandatory.
 - [ ] Nonce and replay checks are deterministic.
 - [ ] No final economic parameter is selected.
+
+## Founder-selected V3 transaction requirements (specification remains open)
+
+V3 transactions must encode the exact active protocol fee F>0. The fee field is part of the canonical V3 signing payload and transaction identity; signatures must use a V3-specific signing domain and transaction identity must use a distinct V3-specific domain. Both domains must bind the V3 network and genesis identity/commitment. Exact domain strings, field widths/order, canonical preimages and test vectors remain to be specified. V1/V2 payloads, IDs, signatures and vectors must remain unchanged; V1/V2 must not be silently upgraded to this format.
+
+The V3 validator requires fee exactly equal to F. All fees go to the block miner. Fee accounting must be atomic with the accepted transaction; total fee transfers do not increase `MiningIssued` or `Supply`. The miner coinbase credit is subsidy plus fees and is applied after ordinary transactions. After subsidy exhaustion, a block must include at least one valid ordinary transaction. The self-originated transaction/fee-recovery case must be tested and included in economic analysis; fees alone are not a spam/security guarantee.
+
+D1/D2 also require that account records are never deleted and every account remains at least M, with no closure. For V3, self-transfer is allowed and the sender must have at least amount + F + M, including when sender and recipient are identical; its net balance effect is -F. A new account starts with next nonce 0; the first transaction uses 0 and each accepted transaction increments it by one, rejecting overflow. Sequential nonce validation is the only consensus replay mechanism; no consensus transaction-ID set is required. The signed transaction timestamp has no consensus expiry; the C-1 block timestamp rule is unchanged. D6.2 is locked: new V3 genesis, no migration. Remaining encoding and specification details are open; V1/V2 behavior above is historical and unchanged.

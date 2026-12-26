@@ -336,3 +336,7 @@ Each is **TBD — requires governance, economic, security, or legal review**.
 - [ ] No mainnet genesis is created.
 - [ ] No final economic or distribution parameters are selected.
 - [ ] Negative vectors G-NEG-001 through G-NEG-017 are specified.
+
+## V3 genesis decision status
+
+D6.2 is **LOCKED**: V3 starts from a new genesis, with no migration of V1/V2 state. This does not approve a genesis artifact, network identity, allocation, custody arrangement or launch configuration. Do not treat this V2-target genesis specification as a finalized V3 genesis. A V3-specific schema, authenticated initial-state commitment, network/genesis binding, and migration/activation rules require a separate specification and explicit final founder confirmation. No mainnet genesis is created or approved by this note.

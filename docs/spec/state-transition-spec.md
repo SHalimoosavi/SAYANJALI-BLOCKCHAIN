@@ -90,7 +90,7 @@ A migration MUST NOT depend on external mutable data.
 
 ## 12. Light-client proofs
 
-A light client SHOULD be able to verify account/state claims using a finalized block commitment plus an authenticated proof path. Proof encoding, tree algorithm, and witness limits are **TBD — requires security/runtime review**.
+A light client SHOULD be able to verify account/state claims using a finalized block commitment plus an authenticated proof path. D3 locks the V3 state tree shape as a plain 256-level SMT; exact key/leaf/node encoding, proof format, witness limits and verification rules remain **NEEDS SPECIFICATION**.
 
 ## 13. Supply invariant
 
@@ -125,9 +125,9 @@ Current V2 chain-state reconstruction is a reference mechanism. Migration to aut
 
 Genesis-to-state-root; single transfer; multiple transactions; nonce conflict; fee failure; issuance; validator transition; delegation; unbonding; governance execution; migration; snapshot restore; proof verification; and supply ceiling.
 
-## 18. Open questions
+## 18. Remaining V3 specification questions
 
-Tree algorithm, key encoding, versioned leaf format, proof limits, pruning schedule, failed-fee semantics, archive retention, module namespace rules, and migration activation rules remain TBD.
+The tree direction is locked as a plain 256-level SMT (D3), and account deletion/closure is prohibited (D1/D2). Exact key/leaf/proof encoding, resource limits, failed-fee semantics, archive retention, module namespace and activation/migration rules remain NEEDS SPECIFICATION. D6.2 is locked: new V3 genesis, no migration.
 
 ## 19. Review checklist
 
@@ -136,3 +136,11 @@ Tree algorithm, key encoding, versioned leaf format, proof limits, pruning sched
 - [ ] Genesis is specified but no mainnet genesis exists.
 - [ ] All state domains are authenticated.
 - [ ] Migration is explicit and versioned.
+
+## Founder-selected V3 state transition constraints (specification remains open)
+
+D1/D2 are locked: account records are never deleted, no account is closed, and every account in accepted V3 state must retain at least M. The V3 authenticated state commitment must cover account state and the global monetary fields `GenesisSupply`, `MiningIssued`, and `Supply`; D6.1 requires this commitment in the V3 block header. The production tree is a plain 256-level SMT (D3).
+
+Fees are exact signed F>0 and paid to the block miner. For subsidy R and ordinary fees T, miner coinbase credit is R+T and is applied after ordinary transactions. Fees do not increase `MiningIssued` or `Supply`. After subsidy exhaustion, at least one valid ordinary transaction is required per block. Since a miner can originate a transaction and recover its fee in coinbase, fees alone do not guarantee spam resistance or miner security income.
+
+These are founder-selected constraints, not a complete transition algorithm. For V3, self-transfer is allowed with balance >= amount + F + M and net -F. New accounts start with next nonce 0; the first transaction uses 0, then increments by one, rejecting overflow. Sequential nonce is the only consensus replay mechanism; no consensus transaction-ID set is required. Exact account-creation mechanics, coinbase eligibility, failure atomicity and state-root update order remain **NEEDS SPECIFICATION**. Numeric M/F and deterministic resource bounds require benchmarks before selection. V1/V2 behavior remains unchanged.
