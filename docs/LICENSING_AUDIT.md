@@ -6,7 +6,7 @@
 SAYANJALI BLOCKCHAIN is an actively developed Layer-1 project with a Go node, Python reference implementation and dashboard. It is not production-ready or mainnet-ready. V3 design proposals are not all implemented. See the version matrix and current code for scope.
 
 ## Ownership and history
-The root LICENSE identifies SAYANJALI NEXUS PRIVATE LIMITED and limits its MIT grant to MVP source code, excluding names and logos. This is not proof of title to every file. The main-history API returned 392 commits: author names Syed Ali Hasan Moosavi (386), SHalimoosavi (1), MANayab (5). No Co-authored-by trailers were found in those commit messages; this does not prove absence of other contributors. MANayab authored merged PR #17 (SQLite explorer persistence), head 85adf0072683f71744d1ad93852b19e18dda75e1. MANayab authorization: signed (owner-reported, 26 December 2026), document not inspected. Scope and authority remain subject to legal verification before merge. Commit identities are not proof of ownership.
+The root LICENSE identifies SAYANJALI NEXUS PRIVATE LIMITED and limits its MIT grant to MVP source code, excluding names and logos. This is not proof of title to every file. The main-history API returned 392 commits: author names Syed Ali Hasan Moosavi (386), SHalimoosavi (1), MANayab (5). No Co-authored-by trailers were found in those commit messages; this does not prove absence of other contributors. MANayab authored merged PR #17 (SQLite explorer persistence), head 85adf0072683f71744d1ad93852b19e18dda75e1. Signed authorization confirmed by the repository owner on 26 December 2026. The document is held by the owner and has not been inspected by the AI assistant. Scope and authority remain subject to legal verification before merge. Commit identities are not proof of ownership.
 
 Prefer the company as holder of rights it actually owns, with founder credit separately. Obtain signed founder-to-company assignment covering existing works, rights, territory, duration, consideration and future work as appropriate under applicable law; verify employment, contractor and contributor agreements and board authority. Do not assert company ownership of unassigned work. Review AI-generated material, tool terms, human authorship and third-party provenance with counsel. No assumption that AI output is exclusively owned.
 
@@ -35,7 +35,7 @@ Asset package includes original logo JPG, generated SVG/PNG/GIF, Mermaid sources
 Full per-file source/header and copied-code review, dependency licence texts at exact resolved versions, all history refs and merged outside PRs, fork/tag/release/package inventory, and asset provenance remain to be completed. No assertion of zero forks, releases or third-party code. Main-history author counts are not an all-refs audit.
 
 ## Questions for owner and counsel
-Who owns pre-incorporation work and has it been assigned? Was MANayab's contribution covered by a signed agreement? Should independent operators and commercial node providers run freely? Is commercial licensing a goal, and for which services? Which jurisdiction and contributor agreement should govern? Review Indian copyright assignment formalities, AI-assisted work, trademark ownership and registration status, patent rights, and historic MIT grants. Do not implement until owner approval and legal clearance.
+Who owns pre-incorporation work and has it been assigned? Counsel to confirm that the signed MANayab authorization's signatory, scope and date cover all MANayab contributions. Should independent operators and commercial node providers run freely? Is commercial licensing a goal, and for which services? Which jurisdiction and contributor agreement should govern? Review Indian copyright assignment formalities, AI-assisted work, trademark ownership and registration status, patent rights, and historic MIT grants. Do not implement until owner approval and legal clearance.
 
 
 ## Owner direction and audit progress
@@ -76,12 +76,12 @@ I, Syed Ali Hasan Moosavi, assign to SAYANJALI NEXUS PRIVATE LIMITED the copyrig
 
 ### Remaining clearance
 
-All refs, tags, releases, forks, package distribution, exact surviving lines, third-party source and asset provenance, and exact dependency licence texts remain unverified. No license change has been made. Last MIT commit must be recorded at actual transition, not guessed. Block merge pending signed assignments, third-party permissions, grant choice and legal review.
+All refs, tags, releases, forks, package distribution, exact surviving lines, third-party source and asset provenance, and exact dependency licence texts remain unverified. No license change has been made. Last MIT commit must be recorded at actual transition, not guessed. Block merge pending founder assignment, counsel review of the signed authorization, third-party permissions, grant approval and legal review.
 
 
 ## Owner decision and draft transition
 
-Owner selects BSL 1.1, Option B, company licensor, four years per version, Apache 2.0. MANayab authorization: signed (owner-reported, 26 December 2026), document not inspected. Counsel must verify scope and authority before merge. No document was inspected. Do not assume third-party rights are covered.
+Owner selects BSL 1.1, Option B, company licensor, four years per version, Apache 2.0. Signed authorization confirmed by the repository owner on 26 December 2026. The document is held by the owner and has not been inspected by the AI assistant. Counsel must verify scope and authority before merge. No document was inspected. Do not assume third-party rights are covered.
 
 Draft LICENSE and notices are prepared for review, not an authorization to relicense third-party material. No program logic changed. The historical MIT license is preserved in docs/licenses/MIT-historical.txt. The final MIT commit remains to be determined at transition.
 
@@ -117,11 +117,11 @@ PR #64 is merged. Its visual asset package is now part of the main baseline. The
 
 ### Merge blocker — contributor authorization
 
-MANayab authorization: signed (owner-reported, 26 December 2026), document not inspected. Do not merge until counsel verifies scope and authority or approves a documented alternative. Historical MIT rights remain intact.
+Signed authorization confirmed by the repository owner on 26 December 2026. The document is held by the owner and has not been inspected by the AI assistant. Do not merge until counsel verifies scope and authority or approves a documented alternative. Historical MIT rights remain intact.
 
 ## 26 December 2026 — review record
 
-Owner reports signed MANayab authorization, held privately; document not inspected. No signature, personal details or document is included. Counsel must verify (1) coverage of all five hashes listed above, (2) permission for BSL 1.1 relicensing and separate commercial licensing, (3) SAYANJALI NEXUS PRIVATE LIMITED as beneficiary, (4) signer identity and control of the account, and (5) ownership and any employer or third-party claims. Owner report is not legal clearance.
+Signed authorization confirmed by the repository owner on 26 December 2026. The document is held by the owner and has not been inspected by the AI assistant. No signature, personal details or document is included. Open item: counsel to confirm that its signatory, scope and date cover all MANayab contributions, including the five candidate hashes, BSL and commercial licensing rights, company beneficiary and any third-party claims. Owner confirmation is not independent verification.
 
 ### Proposed Additional Use Grant definition — not operative; counsel review
 “Official SYJ Network” means the network identified by the pair of network ID and genesis identity in a versioned public registry published by SAYANJALI NEXUS PRIVATE LIMITED through its designated official repository. The registry must identify the encoding and derivation rules, exact identifiers, network class and effective version; no identifier is fixed by this draft. The company may publish or amend the registry only through its documented authorized approval process, with a dated, auditable release; changes apply prospectively and do not revoke rights already granted. A node qualifies only when configured to validate the registered production genesis and network ID and follow that network's published consensus rules. Independent operators, including commercial operators, may run qualifying nodes for validation and propagation. This grant does not itself authorize other production uses such as paid hosted RPC, custodial services, exchange or wallet products; separate permission is required to the extent those uses are not otherwise licensed. Non-production testnets are covered by the non-production grant, not by the production registry. Forks with a different genesis, network ID or consensus rules do not qualify under this grant; the BSL's other rights and existing MIT grants remain unaffected. An exchange or wallet operator may separately operate a qualifying node, but that does not extend the grant to its other services. Counsel must settle mixed-use boundaries and registry governance before adoption. No production identifier or V3 genesis value is approved here.
@@ -148,3 +148,32 @@ python -m pip freeze --all > /tmp/syj-python-environment.txt
 python -m pip inspect > /tmp/syj-python-inspect.json
 ```
 Use a clean environment matching the project's supported Python version and install requirements first; pip output describes that environment, not necessarily every historical distribution. For each resolved Go module inspect its downloaded version's LICENSE and NOTICE and bundled third-party files; for each Python distribution inspect the exact wheel's dist-info licenses and notices, including uvicorn standard extras and platform markers. Record versions, hashes, license text, obligations and compatibility in THIRD_PARTY_NOTICES.md; do not infer compatibility from package names. Check historical release artifacts and external packages separately. Asset owner must supply source files, creation records, font licenses and any stock/AI tool terms for logo, images and copied code. No provenance or dependency clearance is asserted without that evidence.
+
+## 26 December 2026 — scope and verification update
+
+Main at fce2e441929c42b02b47360df385e856f8744e5b was already merged into this branch; no new merge needed. README retains the Shiphue badge. No program logic changed.
+
+PR #60 (draft, docs/v3-genesis-identity-audit, d688b74957e1adfbcb2bc2be913b53c78fb7f986) proposes V3 genesis commitment and derived network identity; it is not an approved production genesis. The proposed registry depends on a finalized identity scheme (including #60 if V3 is adopted), not on that draft being merged today. No mainnet exists. Before any production designation, publish the canonical genesis bytes or artifact, hash algorithm and expected hash, network ID derivation, consensus version and activation, and signed registry release in the official repository. Verify the node's computed genesis hash and network ID against the release and its consensus rules. Company-authorized maintainers publish; company approval and an auditable, dated release are required for prospective changes. A changed genesis or ID requires a new registry entry, not silent replacement. Counsel and owner must approve governance, signing authority, mixed-use boundaries and wording; no grant change is authorized by this proposal.
+
+Proposed treatment: non-production testnets under the non-production grant; commercial operators may independently validate and propagate on the registered official network. Paid hosted RPC, exchange, wallet and custody services are not automatically granted by node permission; separately license production services where required. Operators may run a qualifying node without extending that permission to their other products. Forks with different identity or consensus rules do not qualify for the official-network grant; other BSL rights and prior MIT grants remain intact. Whether incidental RPC, monitoring, third-party access or a compatible fork counts as a separate production service remains open for counsel and owner.
+
+The founder assignment above is an unsigned lawyer-review draft, not an executed transfer. Schedule and consideration remain to be completed by the parties and counsel. No private authorization document is attached.
+
+### Additional verification commands
+Run on a full clone; these commands are instructions, not completed checks:
+```sh
+git fetch origin --tags
+git switch chore/relicense
+git pull --ff-only
+git log --all --format='%H %an <%ae>' --author=MANayab
+for c in 9b1141b5e566cc2c38acfc95acd18d141f2f7fa9 be601b62e5bec425dc80756d8c90f7d0f9239326 db42e7e7dd1b784c47c88f6bc37bfb0c8b1fab47 87b42368dae504148b2ac72593600592a339621b 85adf0072683f71744d1ad93852b19e18dda75e1; do git show --format=fuller --stat "$c"; done
+git tag -l
+gh release list --limit 1000
+gh api --paginate repos/SHalimoosavi/SAYANJALI-BLOCKCHAIN/forks
+go list -m -json all > /tmp/syj-go-modules.json
+python -m pip inspect > /tmp/syj-python-inspect.json
+go test ./...; go vet ./...; go build ./...
+python -m pytest -q
+python asset-package/source/build.py
+\# Inspect exact dependency LICENSE/NOTICE files, release archives, package registries and asset source records separately.
+```
