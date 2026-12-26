@@ -157,6 +157,8 @@ Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not publ
 
 The proposed [Business Source License 1.1](LICENSE) is source-available, not open source before conversion. This draft permits independent official SYJ network nodes and provides for conversion to Apache License 2.0. Other production use requires a commercial license. Rights clearance and legal review are pending. Earlier MIT versions remain under MIT. See [license history](LICENSE-HISTORY.md), [third-party notices](THIRD_PARTY_NOTICES.md) and [trademarks](TRADEMARKS.md).
 
+[![Shiphue Discovery Score](https://shiphue.com/api/badge/sayanjali-blockchain.svg)](https://shiphue.com/projects/sayanjali-blockchain?ref=badge)
+
 ---
 
 **SAYANJALI NEXUS PRIVATE LIMITED**  
